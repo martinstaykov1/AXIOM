@@ -724,3 +724,19 @@ modify the local host; no protection against a compromised local browser,
 malicious extension, or memory-scraping attacker is claimed. Cross-origin
 handling is limited to the configured loopback dashboard origin and does not
 weaken authentication.
+
+## Appendix E - Trusted CLI, secret files and benchmark limits (Round 7)
+
+The CLI is trusted local operator tooling: it can read the admin token, approval
+key and bootstrap token files, so its confidentiality depends on host file
+permissions (0600 on Unix; Windows ACLs are the operator's responsibility) and
+on the absence of a compromised local user. It never logs or prints secrets
+except the explicit one-time `token issue` output. `axiom serve` fails closed if
+any required component is missing or invalid; there is no fallback to a weaker
+mode. The ready report contains URLs/pid/policy metadata only. The dashboard's
+admin CORS policy permits only configured loopback origins and adds no
+authority; bearer authentication is still required on every admin route.
+Benchmark outputs are performance measurements, not security evidence, and
+carry an explicit fixture/CPU scope; they do not demonstrate real-model safety,
+utility or absence of unauthorized effects. Local administrators, a compromised
+browser extension or a memory-scraping attacker remain outside the claims.

@@ -1,0 +1,51 @@
+{
+  "action_ms": {
+    "errors": 0,
+    "mean": 2.5262319999999994,
+    "p50": 2.4654,
+    "p95": 2.8449999999999998,
+    "p99": 3.312,
+    "samples": 25
+  },
+  "action_outcomes": {
+    "executed": 25
+  },
+  "chat_ms": {
+    "errors": 0,
+    "mean": 1.65852,
+    "p50": 1.5655000000000001,
+    "p95": 2.1743,
+    "p99": 2.248,
+    "samples": 25
+  },
+  "chat_statuses": {
+    "released": 1,
+    "strict_validation": 24
+  },
+  "environment": {
+    "arch": "x86_64",
+    "host": "M1",
+    "os": "windows",
+    "timestamp_utc": "2026-12-11 21:54:42.6665431 +00:00:00"
+  },
+  "health_ms": {
+    "errors": 0,
+    "mean": 0.18407199999999999,
+    "p50": 0.0598,
+    "p95": 0.0986,
+    "p99": 3.2012,
+    "samples": 25
+  },
+  "iterations": 25,
+  "mode": "gateway",
+  "models_ms": {
+    "errors": 0,
+    "mean": 0.056879999999999986,
+    "p50": 0.0491,
+    "p95": 0.0711,
+    "p99": 0.2529,
+    "samples": 25
+  },
+  "public_url": "http://127.0.0.1:50525",
+  "scope": "loopback HTTP round-trip latency against the operator's gateway with the configured local/fixture model; no external providers"
+}

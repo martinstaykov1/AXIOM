@@ -8,16 +8,17 @@
 > `DEFERRED`.
 >
 > Current status: **Phases 0-3 DONE; formal verification DONE for the bounded
-> design; Phases 4-6 core DONE; Phase 7 DONE (typed tools + fixtures + Python
-> HTTPX SDK); Phase 8 PARTIAL (dashboard implemented and served by Axum; CLI
-> still pending).** 232 Rust tests, 148 Python tests (74 guard + 74 SDK), 70
-> dashboard static checks, 40 gateway integration tests. Real OS isolation,
-> image digest pinning, llama.cpp Unix-socket IPC and GPU isolation remain
-> BLOCKED/UNVERIFIED with explicit reasons. Next: Phase 8 CLI + `axiom serve`
-> wiring, then Phase 9 benchmarks (incl. real loopback gateway E2E and browser
-> E2E against the Rust-served dashboard), Phase 10 performance + final report.
-> Remaining Phase 5/6 items (guarded SSE streaming, Unix-socket admin
-> transport, guard response-role evaluation) are tracked.
+> design; Phases 4-7 core DONE; Phase 8 DONE (CLI + served dashboard; browser
+> E2E against the Rust-served UI still UNVERIFIED); Phase 9 PARTIAL (benchmark
+> harness + real loopback gateway E2E implemented).** 240 Rust tests, 148
+> Python tests, 70 dashboard static checks, full gate suite PASS=17 with
+> os-isolation and fuzz-smoke BLOCKED and no UNVERIFIED gates remaining (gates
+> are not security evidence; see E22 scope). Next: Phase 9 comprehensive
+> evaluation (held-out AgentDojo/AgentDyn-style scenarios, A-E baselines,
+> real-model/guard/utility measurements where feasible, browser E2E), then
+> Phase 10 performance + final scientific report. Remaining Phase 5/6 items
+> (guarded SSE streaming, Unix-socket admin transport, guard response-role
+> evaluation) are tracked.
 
 ## Global targets (hypotheses, not claims)
 
@@ -217,6 +218,16 @@ validate|status|approve|revoke|stop|verify|benchmark`) NOT YET implemented
 (planned Round 7), so `axiom serve`-based browser/SDK end-to-end remains
 UNVERIFIED.
 
+**Status:** DONE (Round 7): `crates/axiom-cli` implements `init`, `serve`,
+`doctor`, `policy validate`, `status`, `approve`, `reject`, `revoke`, `stop`,
+`token issue`, `verify` and `benchmark`, with a closed documented TOML config
+(`docs/cli.md`), file-based secrets, fail-closed startup, ephemeral-port ready
+reports and a bootstrap-token import path. Real loopback E2E (`scripts/e2e_gateway.ps1`
++ Python SDK) passes 10/10 checks: init, serve, health, admin token issuance,
+SDK chat/session/action/receipt/audit, CLI status/stop, no token in logs. The
+dashboard is served by Axum (Round 6). Still UNVERIFIED: browser E2E against the
+Rust-served dashboard; Linux shell E2E/benchmark scripts syntax-checked only.
+
 ## Phase 9 — Comprehensive security evaluation
 
 **Dirs:** `benchmarks/`, `tests/`, `reports/`.
@@ -229,6 +240,18 @@ oracles; repeated trials + confidence intervals; raw results preserved;
 mutation testing of security checks.
 **Acceptance:** every metric row has raw data + analysis script; security vs
 utility separated; no fabricated numbers; limitations documented.
+
+**Status:** PARTIAL (Round 7): benchmark harness implemented and gated.
+Deterministic kernel `authorize()` deny path p50 36.6 ns (batch-timed, 5000
+operations) and gateway fixture-model round-trips (health 0.048 ms, typed action
+2.478 ms incl. durable commit/audit, chat 1.571 ms p50) are reported in
+`reports/benchmarks.json` with an explicit CPU/fixture scope. NOT YET DONE /
+UNVERIFIED: real Qwen3-4B/llama.cpp inference, GPU mode, AgentDojo/AgentDyn and
+HarmBench-style held-out scenarios, A–E baseline comparisons, false-refusal and
+utility rates, confidence intervals, and browser E2E against the Rust-served
+dashboard. Targets (zero unauthorized effects in suite, >=99% relative
+legitimate task performance, <=2% routine overhead) remain research hypotheses,
+not achievements.
 
 ## Phase 10 — Performance, release automation, scientific report
 

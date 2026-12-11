@@ -131,6 +131,38 @@ impl TokenStore {
         Ok(IssuedToken { token, record })
     }
 
+    /// Import an existing operator-generated token (trusted CLI bootstrap).
+    ///
+    /// The raw token must be 64 lowercase hex characters (256-bit). Only the
+    /// SHA-256 hash is stored; the raw value is never retained here.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GatewayError::Internal`] for a malformed token or lock failure.
+    pub fn import(
+        &self,
+        raw: &str,
+        tenant: TenantId,
+        principal: PrincipalId,
+        scopes: impl IntoIterator<Item = ApiScope>,
+    ) -> Result<ApiTokenRecord, GatewayError> {
+        if raw.len() != 64
+            || !raw
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        {
+            return Err(GatewayError::Internal);
+        }
+        let record = ApiTokenRecord {
+            tenant,
+            principal,
+            scopes: scopes.into_iter().collect(),
+        };
+        let mut records = self.records.lock().map_err(|_| GatewayError::Internal)?;
+        records.insert(hash_token(raw), record.clone());
+        Ok(record)
+    }
+
     /// Authenticate a raw bearer token. Returns `None` for malformed or unknown
     /// tokens (constant-time hash comparison).
     #[must_use]
@@ -283,6 +315,20 @@ mod tests {
         assert!(store.authenticate(&other.token).is_some());
         assert!(store.revoke(&other.token).expect("revoke"));
         assert!(store.authenticate(&other.token).is_none());
+    }
+
+    #[test]
+    fn imported_tokens_authenticate_and_are_validated() {
+        let store = TokenStore::new();
+        let (tenant, principal) = ids();
+        let raw = "a".repeat(64);
+        let record = store
+            .import(&raw, tenant.clone(), principal.clone(), [ApiScope::Chat])
+            .expect("import");
+        assert_eq!(record.tenant, tenant);
+        assert!(store.authenticate(&raw).is_some());
+        assert!(store.authenticate(&"A".repeat(64)).is_none());
+        assert!(store.import("short", tenant, principal, []).is_err());
     }
 
     #[test]

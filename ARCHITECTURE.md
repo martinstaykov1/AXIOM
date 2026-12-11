@@ -248,13 +248,26 @@ Implemented in Phase 5 (`axiom-adapters`, `axiom-gateway`):
   irreversible/idempotent inbox and ledger, and synthetic malicious/confidential
   fixtures under `fixtures/`. Tool result payloads are not yet returned into
   model context (tracked).
-- Dashboard (Phase 8, partial): static HTML/CSS/TypeScript embedded in the
-  gateway binary and served at `/dashboard/` with strict CSP, nosniff,
-  no-store, referrer policy and frame-denial; the shell carries no data and has
-  no execution authority, tokens are operator-entered at runtime, and the
-  separate admin listener carries a narrow loopback-dashboard-origin CORS
-  policy (no credentials, no extra authority). CLI/`axiom serve` wiring is not
-  implemented yet.
+- Dashboard (Phase 8): static HTML/CSS/TypeScript embedded in the gateway
+  binary and served at `/dashboard/` with strict CSP, nosniff, no-store,
+  referrer policy and frame-denial; the shell carries no data and has no
+  execution authority, tokens are operator-entered at runtime, and the separate
+  admin listener carries a narrow loopback-dashboard-origin CORS policy (no
+  credentials, no extra authority).
+- Trusted CLI and serving (Phase 8): `axiom init` generates a closed documented
+  TOML configuration plus file-based secrets (admin token, approval HMAC key,
+  bootstrap API token); `axiom serve` builds the broker/store/policy/tools/model
+  router/guard from it and fails closed on any invalid or missing component,
+  reports actual bound URLs through a secret-free ready file (ephemeral ports
+  supported), and acknowledges an emergency stop on Ctrl+C. Remaining CLI
+  commands operate the public/admin HTTP APIs (status, approvals, revoke, stop,
+  token issue) or run verification/benchmarks. The raw bootstrap API token is
+  imported as a hash; token values are never logged.
+- Benchmarks (Phase 9, partial): `axiom benchmark` measures the deterministic
+  kernel deny path (batch-timed) and loopback gateway fixture-model round-trips;
+  `scripts/run_benchmarks.*` orchestrates a real serve instance and writes
+  machine-readable reports with explicit scope. Real-model/agent-scenario
+  evaluations are not implemented yet.
 
 ## 9. Storage and audit
 

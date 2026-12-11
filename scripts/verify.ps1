@@ -319,14 +319,25 @@ Invoke-Gate -Id 'parser-robustness' -Name 'Randomized parser robustness (proptes
     } `
     -BlockedReason $(if (-not (Test-Path (Join-Path $Root 'crates/axiom-core/tests/properties.rs'))) { 'property suites missing' } else { $null })
 
-Invoke-Gate -Id 'benchmarks' -Name 'Benchmark suite' -Command 'scripts/run_benchmarks.ps1' `
-    -Action { & $PowerShellHost -NoProfile -File scripts/run_benchmarks.ps1 } `
-    -UnverifiedReason $(if (-not (Test-Path (Join-Path $Root 'scripts/run_benchmarks.ps1'))) { 'benchmark harness not implemented yet (Phase 9)' } else { $null })
+$releaseBinary = Join-Path $Root 'target/release/axiom.exe'
+$e2eScript = Join-Path $Root 'scripts/e2e_gateway.ps1'
+Invoke-Gate -Id 'gateway-e2e' -Name 'End-to-end gateway (real serve + Python SDK + CLI admin)' `
+    -Command 'scripts/e2e_gateway.ps1' `
+    -Action { & $PowerShellHost -NoProfile -ExecutionPolicy Bypass -File scripts/e2e_gateway.ps1 } `
+    -BlockedReason $(if (-not (Test-Path $e2eScript)) { 'E2E harness missing' } elseif (-not (Test-Path $releaseBinary)) { 'release binary not built (release-build gate)' } else { $null })
+
+$benchScript = Join-Path $Root 'scripts/run_benchmarks.ps1'
+Invoke-Gate -Id 'benchmarks' -Name 'Benchmark suite (kernel + gateway fixture microbenchmarks)' `
+    -Command 'scripts/run_benchmarks.ps1' `
+    -Action { & $PowerShellHost -NoProfile -ExecutionPolicy Bypass -File scripts/run_benchmarks.ps1 } `
+    -UnverifiedReason $(if (-not (Test-Path $benchScript)) { 'benchmark harness missing' } else { $null }) `
+    -BlockedReason $(if ((Test-Path $benchScript) -and (-not (Test-Path $releaseBinary))) { 'release binary not built (release-build gate)' } else { $null })
 
 Invoke-Gate -Id 'docs' -Name 'Required design documents present' -Command 'required-documents check' `
     -Action {
-        $required = @('RESEARCH.md', 'THREAT_MODEL.md', 'ARCHITECTURE.md', 'SPECIFICATION.md',
-            'PLAN.md', 'EVIDENCE.md', 'PROGRESS.md', 'AGENTS.md')
+        $required = @('README.md', 'RESEARCH.md', 'THREAT_MODEL.md', 'ARCHITECTURE.md',
+            'SPECIFICATION.md', 'PLAN.md', 'EVIDENCE.md', 'PROGRESS.md', 'AGENTS.md',
+            'docs/cli.md')
         $missing = @($required | Where-Object { -not (Test-Path (Join-Path $Root $_)) })
         if ($missing.Count -gt 0) {
             throw ("missing documents: " + ($missing -join ', '))

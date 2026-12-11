@@ -20,6 +20,9 @@ axiom-runtime = { path = "../axiom-runtime", version = "=0.1.0" }
 clap.workspace = true
 tokio.workspace = true
 serde.workspace = true
+reqwest.workspace = true
+getrandom.workspace = true
+hex.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tracing.workspace = true

@@ -200,14 +200,26 @@ run_gate parser-robustness "Randomized parser robustness" "PROPTEST_CASES=5000 c
   cargo test -p axiom-core -p axiom-policy --test properties --locked
 unset PROPTEST_CASES
 
-if [[ -f "$ROOT/benchmarks/run_benchmarks.sh" ]]; then
-  run_gate benchmarks "Benchmark suite" "bash benchmarks/run_benchmarks.sh" "" bash benchmarks/run_benchmarks.sh
+if [[ -x "$ROOT/target/release/axiom" && -f "$ROOT/scripts/e2e_gateway.sh" ]]; then
+  run_gate gateway-e2e "End-to-end gateway (real serve + Python SDK + CLI admin)" \
+    "bash scripts/e2e_gateway.sh" "" bash "$ROOT/scripts/e2e_gateway.sh"
 else
-  record_gate benchmarks "Benchmark suite" "UNVERIFIED" "bash benchmarks/run_benchmarks.sh" "null" "null" "" "benchmark harness not implemented yet"
+  record_gate gateway-e2e "End-to-end gateway (real serve + Python SDK + CLI admin)" "BLOCKED" \
+    "bash scripts/e2e_gateway.sh" "null" "null" "" \
+    "requires a completed release build (target/release/axiom) and scripts/e2e_gateway.sh"
+fi
+
+if [[ -x "$ROOT/target/release/axiom" && -f "$ROOT/scripts/run_benchmarks.sh" ]]; then
+  run_gate benchmarks "Benchmark suite (kernel + gateway fixture microbenchmarks)" \
+    "bash scripts/run_benchmarks.sh" "" bash "$ROOT/scripts/run_benchmarks.sh"
+else
+  record_gate benchmarks "Benchmark suite (kernel + gateway fixture microbenchmarks)" "BLOCKED" \
+    "bash scripts/run_benchmarks.sh" "null" "null" "" \
+    "requires a completed release build (target/release/axiom) and scripts/run_benchmarks.sh"
 fi
 
 missing=0
-for f in RESEARCH.md THREAT_MODEL.md ARCHITECTURE.md SPECIFICATION.md PLAN.md EVIDENCE.md PROGRESS.md AGENTS.md; do
+for f in README.md RESEARCH.md THREAT_MODEL.md ARCHITECTURE.md SPECIFICATION.md PLAN.md EVIDENCE.md PROGRESS.md AGENTS.md docs/cli.md; do
   [[ -f "$ROOT/$f" ]] || missing=1
 done
 if [[ $missing -eq 0 ]]; then

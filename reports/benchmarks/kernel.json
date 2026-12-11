@@ -1,0 +1,25 @@
+{
+  "batch_size": 1000,
+  "decisions": {
+    "capability_missing": 5000
+  },
+  "environment": {
+    "arch": "x86_64",
+    "host": "M1",
+    "os": "windows",
+    "timestamp_utc": "2026-12-11 21:54:42.2472377 +00:00:00"
+  },
+  "iterations": 5000,
+  "latency_ns": {
+    "errors": 0,
+    "mean": 37.660000000000004,
+    "p50": 37.0,
+    "p95": 40.8,
+    "p99": 40.8,
+    "samples": 5
+  },
+  "mode": "kernel",
+  "policy": "C:\\Users\\marti\\Downloads\\dfg\\policies\\lab.toml",
+  "policy_version": "1",
+  "scope": "pure authorize() deny path with an empty capability set; no I/O, model, clock or randomness"
+}

@@ -40,5 +40,5 @@ pub use guard::{
     GuardProfile, GuardRole, GuardVerdict,
 };
 pub use routes::{ActionResponse, ApprovalRequiredInfo, Authenticated, PublicReceipt};
-pub use server::Gateway;
+pub use server::{Gateway, GatewayAddrs};
 pub use state::{AppState, ModelRouteInfo, ModelRouter};

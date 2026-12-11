@@ -511,3 +511,82 @@ Phase 3 (broker) not started - next round.
    decision remain tracked Phase 6 leftovers.
 5. Linux OS isolation stays BLOCKED until a rootless-Podman host exists; do
    not fabricate isolation evidence.
+
+## Round 7 - 2026-12-12 (goal round 7/100)
+
+### Done
+- **Phase 8 CLI** (`crates/axiom-cli`, 7 tests: 2 unit + 5 real-binary smoke):
+  implemented `init`, `serve`, `doctor`, `policy validate`, `status`,
+  `approve`, `reject`, `revoke`, `stop` (requires `--yes`), `token issue`,
+  `verify`, `benchmark`. Closed documented TOML configuration with file-based
+  secrets only (admin token, approval HMAC key, bootstrap API token; 0600 on
+  Unix), fail-closed `serve` construction (policy, secrets, tool roots/mappings,
+  model routes, guard), actual-bound-URL ready report (ephemeral ports), and
+  Ctrl+C emergency-stop acknowledgment. Added gateway `bind`/`serve_on`,
+  `GatewayAddrs` and a tested `TokenStore::import` bootstrap path.
+  Documentation: root `README.md`, `docs/cli.md` (commands, config schema,
+  security model); docs gate now requires both.
+- **Real loopback end-to-end PASS** (`scripts/e2e_gateway.ps1` + `.py`): real
+  `axiom serve` process, health probe, admin-plane scoped-token issuance via
+  CLI, Python SDK chat (STRICT trusted template), session creation, typed
+  read-document action, receipt lookup, audit read, CLI status, CLI/SDK
+  emergency stop, no bearer token in server logs, clean shutdown — 10/10
+  checks PASS in 0.85 s during the full gate run. This supersedes the earlier
+  UNVERIFIED "SDK against a real gateway" item.
+- **Benchmark harness (Phase 9 start)**: `axiom benchmark` kernel/gateway modes;
+  `scripts/run_benchmarks.ps1` (Windows) and `scripts/run_benchmarks.sh`
+  (Linux, syntax-checked) orchestrate a real serve instance and write
+  `reports/benchmarks/{kernel,gateway}.json`, `reports/benchmarks.json`,
+  `reports/benchmarks.md`. Measured on this host: kernel `authorize()` deny
+  path p50 **36.6 ns** (batch-timed, Windows Instant grain ~100 ns), gateway
+  fixture-model health p50 0.048 ms, models 0.046 ms, typed action p50
+  **2.478 ms** (includes durable SQLite commit + audit), chat p50 **1.571 ms**.
+  Scope is explicit: CPU/fixture microbenchmarks only; no real Qwen/llama.cpp,
+  AgentDojo/AgentDyn, cross-model baselines, utility/false-refusal rates,
+  confidence intervals or full guard overhead. Benchmark gate now executes the
+  harness (PASS) rather than being UNVERIFIED, with that scope disclosed in the
+  report.
+- **Gates**: full suite **PASS=17 FAIL=0 BLOCKED=2 UNVERIFIED=0**; **240 Rust
+  tests**, 148 Python tests, 70 dashboard checks; fmt/clippy clean; new gates
+  `gateway-e2e` and `benchmarks`; docs gate expanded.
+
+### Failures / corrections recorded
+- `Decision::Allow` is a struct variant; the benchmark initially matched it as a
+  unit variant (compile error) — fixed to `Allow { .. }`.
+- Kernel latency initially reported in microseconds and rounded to `0.0` for
+  most samples because Windows `Instant` resolution (~100 ns) is coarser than
+  one decision. Measurement was corrected to batch-timed nanoseconds
+  (1000 decisions per timing batch, 5 batches, total 5000 decisions); no
+  product behavior changed. The first batched run produced p50 36.8 ns; the
+  gate run recorded 36.6 ns.
+- Clippy items fixed: too-many-arguments (introduced `InitOptions`), collapsible
+  `if`s, derivable `Default`, dead helpers removed, and an explicit
+  `#![allow(unreachable_pub)]` for the binary's internal modules with a
+  comment (binary crate items are not externally reachable).
+- Verify scripts still referenced the old `benchmarks/run_benchmarks.sh` path;
+  updated to `scripts/run_benchmarks.*` and added `gateway-e2e` gates for both
+  PowerShell and bash runners. Bash E2E/benchmark scripts are syntax-checked
+  (`bash -n`) but were not executed on a Linux host.
+- Honest limitations: browser E2E against the Rust-served dashboard remains
+  UNVERIFIED (Round 6 browser QA used the mock gateway); Linux E2E unexecuted;
+  real-model/agent-scenario/utility benchmarks and the stated performance/
+  utility targets are not evaluated; benchmark PASS means the harness ran, not
+  that safety or performance targets were met.
+
+### Next actions (Round 8)
+1. **Phase 9 comprehensive evaluation**: held-out synthetic AgentDojo/AgentDyn
+   style scenario suite with independent effect-based oracles, run through the
+   real `axiom serve` with deliberately adversarial/malicious fixture models and
+   tool fixtures; compare A (unprotected synthetic baseline), B (prompt-based
+   filter mock), C (AXIOM deterministic enforcement), D (AXIOM + empirical guard
+   where the real classifier can run); report unauthorized effects/leakage,
+   task completion, false refusal, latency with repeated trials/CI; preserve raw
+   JSON and clearly separate security from availability/utility.
+2. Guard response-role/context protocol and end-to-end ASSISTANT evaluation with
+   the real Granite Guardian service; measure per-request guard overhead.
+3. Browser E2E (Playwright) against the Rust-served dashboard + real gateway;
+   add a `dashboard-browser` gate where feasible.
+4. Performance: profile the typed-action path (SQLite durability/audit cost),
+   repeat benchmarks with confidence intervals; avoid weakening any check.
+5. Draft the Phase 10 scientific report structure and consolidate evidence;
+   keep Linux OS isolation BLOCKED until a rootless-Podman host exists.

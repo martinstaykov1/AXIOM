@@ -439,6 +439,60 @@ Round 6 evidence commit. Exact timings/environment: `reports/gates.json`.
 | benchmarks | UNVERIFIED | harness not implemented (Phase 9) |
 | docs | PASS | required documents present |
 
+## E21 - Phase 8 CLI, `axiom serve` wiring and real loopback E2E (Round 7)
+
+Artifact: `crates/axiom-cli` (7 tests: 2 unit + 5 binary smoke tests),
+`scripts/e2e_gateway.ps1`/`.py` (Windows) and `scripts/e2e_gateway.sh` (Linux,
+syntax-checked; execution UNVERIFIED), `docs/cli.md`, `README.md`.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E21.1 | CLI implements the required administrative surface: `init`, `serve`, `doctor`, `policy validate`, `status`, `approve`, `reject`, `revoke`, `stop`, `token issue`, `verify`, `benchmark`; closed documented TOML config with secrets only by file path; fail-closed `serve` construction (policy, approval key, admin token, bootstrap token, tool roots/mappings, model routes, guard). | PASS | `axiom --help`; `cli_smoke.rs` (5 binary tests: help/version, policy validate, init+doctor, kernel benchmark, stop requires `--yes`); `docs/cli.md` |
+| E21.2 | `axiom serve` builds the full stack (SQLite/WAL broker, lab policy, approval HMAC key, typed tools, fixture model, scoped token bootstrap) and serves public + separate admin planes; supports ephemeral ports and writes a secret-free ready report; `Ctrl+C` acknowledges an emergency stop. | PASS | `serve.rs`; gateway `bind`/`serve_on` + `TokenStore::import` unit test; real E2E below |
+| E21.3 | **Real loopback end-to-end**: real `axiom serve` process + admin-plane token issuance via CLI + Python SDK (chat STRICT template, session, typed read-document action, receipt lookup, audit, emergency stop) + CLI status/stop, and no bearer token appears in server logs. | PASS | `scripts/e2e_gateway.ps1` output: 10/10 checks PASS (`axiom_init`, `gateway_ready`, `profile_strict`, `healthz`, `token_issued`, `python_sdk_e2e`, `cli_status`, `cli_emergency_stop`, `no_token_in_logs`, `server_terminated`). This supersedes the earlier UNVERIFIED items E18.4 (SDK against real gateway) and E19.5 is partially addressed (serving verified; browser against Rust-served UI still UNVERIFIED). |
+| E21.4 | Linux E2E/benchmark scripts exist and are syntax-checked (`bash -n`). They were not executed on the reference Linux host in this environment. | UNVERIFIED | `scripts/e2e_gateway.sh`, `scripts/run_benchmarks.sh`, `bash -n` exit 0 |
+| E21.5 | Browser (Playwright) E2E against the Rust-served dashboard and real gateway. | UNVERIFIED | Dashboard was browser-tested against the mock gateway in Round 6; real-served browser flow remains Phase 9 work |
+
+## E22 - Benchmark harness: kernel + gateway fixture microbenchmarks (Round 7)
+
+Artifact: `axiom benchmark` (kernel/gateway modes), `scripts/run_benchmarks.ps1`
+and `scripts/run_benchmarks.sh`, `reports/benchmarks.json`,
+`reports/benchmarks/{kernel,gateway}.json`, `reports/benchmarks.md`.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E22.1 | Deterministic `authorize()` deny-path latency batch-timed (Windows `Instant` grain ~100 ns, so 1000 decisions per timing batch): 5000 operations, p50 **36.6 ns**, p95 39.7 ns, p99 39.7 ns on the dev host. Scope is explicitly the deny path with an empty capability set (no I/O/model/clock). | PASS | `reports/benchmarks/kernel.json`; gate summary |
+| E22.2 | Gateway end-to-end fixture-model latency (loopback, durable SQLite commit + audit): health p50 0.048 ms, models p50 0.046 ms, typed action proposal p50 **2.478 ms** p95 2.585 ms p99 2.650 ms, chat completion p50 **1.571 ms** p95 2.186 ms p99 2.311 ms (25 iterations each; single run, no confidence intervals). | PASS (fixture scope) | `reports/benchmarks/gateway.json`; `reports/benchmarks.md` |
+| E22.3 | Benchmarks are **not** security evidence and do not measure: real Qwen3-4B/llama.cpp inference (tokens/s, TTFT, VRAM), GPU mode, AgentDojo/AgentDyn/HarmBench-style scenario outcomes, A–E baseline comparisons, false-refusal/utility rates, repeated trials/confidence intervals, or full guard overhead (Granite Guardian classifier measured separately at ~1.44–1.55 s/item in `guard/RESULTS.md`). Targets of >=99% utility and <=2% routine overhead are **not evaluated**. | UNVERIFIED | explicit scope fields in `reports/benchmarks.json` |
+
+## E23 - Full gate suite snapshot after Round 7
+
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
+(full) on the Round 7 working tree; clean-tree re-run committed with the Round 7
+evidence commit. Exact timings/environment: `reports/gates.json`.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| fmt | PASS | `cargo fmt --all -- --check` |
+| clippy | PASS | `cargo clippy --workspace --all-targets -- -D warnings` |
+| tests | PASS | **240 Rust tests**, 0 failed |
+| release-build | PASS | workspace release build (includes the `axiom` binary) |
+| cargo-audit | PASS | no unfixed advisories |
+| cargo-deny | PASS | advisories/bans/licenses/sources ok |
+| tlc-axiom | PASS | TLA+ matrix (2 correct configs + 8 mutants) |
+| tlc-smoke | PASS | toolchain smoke |
+| tlc-conformance | PASS | formal/Rust trace conformance (E7) |
+| lab-policy | PASS | committed lab policy validates/issuances |
+| python-tests | PASS | **148 pytest tests** (74 guard + 74 SDK) |
+| dashboard-static | PASS | dashboard static security/structure check (70 checks) |
+| guard-real-model | PASS | real pinned Granite Guardian spot check (CPU) |
+| parser-robustness | PASS | proptest 5000 cases (E8.4) |
+| gateway-e2e | PASS | real `serve` + Python SDK + CLI admin E2E (10/10 checks) |
+| benchmarks | PASS | kernel + gateway fixture microbenchmarks executed; scope disclosed |
+| os-isolation | BLOCKED | no rootless Podman/Linux namespaces on this host (E13.4) |
+| fuzz-smoke | BLOCKED | cargo-fuzz runtime unsupported on this Windows-GNU host (E8.2) |
+| docs | PASS | required documents incl. README and `docs/cli.md` |
+
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a
