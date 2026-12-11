@@ -7,9 +7,12 @@
 > Status values: `TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED`, `UNVERIFIED`,
 > `DEFERRED`.
 >
-> Current status: **Phase 0 DONE; Phase 1 DONE (docs + pinned formal toolchain
-> verified); Phase 2 DONE for `axiom-core`/`axiom-policy` (112 tests green,
-> clippy/fmt clean); Phase 3 (broker) starting next round.**
+> Current status: **Phases 0-3 DONE.** Phase 3 delivered the execution broker
+> (SQLite WAL store, linearization point, receipts, approvals, revocation,
+> emergency stop, crash recovery, hash-chained audit; 28 broker tests) and the
+> formal `formal/Axiom.tla` model (2 correct configurations + 8 invariant-
+> breaking mutants under TLC). Next: trace-conformance tests, then Phase 4
+> (local runtime and OS-isolation evidence) and Phase 5 (gateway/adapters).
 
 ## Global targets (hypotheses, not claims)
 
@@ -81,6 +84,16 @@ keyed by policy version with epoch invalidation.
 replay/concurrency (serialization) and crash-recovery simulation (kill between
 commit and execution) — no auto-retry of irreversible effects; SQLite integrity
 check; audit chain verification detects tampering.
+
+**Status:** DONE (Round 2): `axiom-broker` with 28 tests (13 store unit + 15
+pipeline integration: allow/deny/approval/single-use approval/redirected
+approval/expiry/revocation/stop/no-adapter fail-closed/adapter failure/timeout
+uncertainty/recovery/concurrency/policy reload/tenant isolation/audit chain).
+The formal model `formal/Axiom.tla` with `Axiom.cfg`, `configs/dual.cfg` and
+eight mutant configs was model-checked by TLC 2.19; evidence in
+`formal/tlc-summary.md` and `EVIDENCE.md` E5. Deferred to Round 3:
+formal/Rust trace-conformance tests, fuzz targets, and bounded caches
+(performance phase).
 
 ## Phase 4 — Local runtime and OS isolation
 
@@ -168,8 +181,13 @@ gates PASS; remaining failures disclosed; goal completion evidence assembled.
 
 ## Cross-cutting workstreams
 
-- **Formal verification** (Phase 2–3, 9): `formal/Axiom.tla`, multiple cfg
-  files, reachability witnesses + mutated invariant runs, trace conformance.
+- **Formal verification** (Phase 2–3, 9): `formal/Axiom.tla` implemented
+  (sessions, grants, proposals, approvals, execution, revocation, shutdown,
+  policy update, crash recovery; invariants I1-I8 + receipt integrity).
+  Two correct TLC configurations pass exhaustively on their bounded state
+  spaces; eight intentional mutants each produce a counterexample for the
+  removed check (non-vacuous enforcement). Trace-conformance tests between the
+  formal model and the Rust kernel are the next formal task (Round 3).
 - **Windows/WSL2**: development + fixture tests on Windows; portable reference
   (Podman/isolation) `BLOCKED` on Windows, validated on Linux/WSL2 where
   feasible.

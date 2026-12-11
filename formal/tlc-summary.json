@@ -1,0 +1,321 @@
+{
+    "schema_version":  1,
+    "generated_at":  "2026-12-11T20:21:29.9285817Z",
+    "commit_sha":  "da107bbd6c2fc12e166f4d31f7d5ccb1cee6b508",
+    "java":  "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "java_source":  "bundled .tools JDK",
+    "tla2tools_sha256":  "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+    "model":  "formal/Axiom.tla",
+    "overall":  "PASS",
+    "duration_seconds":  126.72,
+    "runs":  [
+                 {
+                     "name":  "small-correct",
+                     "config":  "Axiom.cfg",
+                     "expectation":  "pass",
+                     "expected_invariant":  null,
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  0,
+                     "states_generated":  883549,
+                     "states_distinct":  114620,
+                     "depth":  21,
+                     "violated_invariants":  [
+
+                                             ],
+                     "duration_seconds":  10.86,
+                     "coverage":  {
+                                      "Init":  {
+                                                   "states":  1,
+                                                   "transitions":  1
+                                               },
+                                      "CreateSession":  {
+                                                            "states":  11,
+                                                            "transitions":  12
+                                                        },
+                                      "RevokeSession":  {
+                                                            "states":  443,
+                                                            "transitions":  32904
+                                                        },
+                                      "Approve":  {
+                                                      "states":  7790,
+                                                      "transitions":  19136
+                                                  },
+                                      "Execute":  {
+                                                      "states":  128,
+                                                      "transitions":  320
+                                                  },
+                                      "FinalizeIntent":  {
+                                                             "states":  3339,
+                                                             "transitions":  60048
+                                                         },
+                                      "Recover":  {
+                                                      "states":  3918,
+                                                      "transitions":  60048
+                                                  },
+                                      "AdvanceTime":  {
+                                                          "states":  24287,
+                                                          "transitions":  48176
+                                                      },
+                                      "EmergencyStop":  {
+                                                            "states":  28105,
+                                                            "transitions":  56954
+                                                        },
+                                      "PolicyUpdate":  {
+                                                           "states":  15227,
+                                                           "transitions":  33266
+                                                       },
+                                      "SelfGrantAction":  {
+                                                              "states":  0,
+                                                              "transitions":  0
+                                                          },
+                                      "UnauthorizedPolicyChangeAction":  {
+                                                                             "states":  0,
+                                                                             "transitions":  0
+                                                                         },
+                                      "ReplayUncertainAction":  {
+                                                                    "states":  0,
+                                                                    "transitions":  0
+                                                                }
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/small-correct.log"
+                 },
+                 {
+                     "name":  "dual-correct",
+                     "config":  "configs/dual.cfg",
+                     "expectation":  "pass",
+                     "expected_invariant":  null,
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  0,
+                     "states_generated":  18003199,
+                     "states_distinct":  1509716,
+                     "depth":  22,
+                     "violated_invariants":  [
+
+                                             ],
+                     "duration_seconds":  44.74,
+                     "coverage":  {
+                                      "Init":  {
+                                                   "states":  1,
+                                                   "transitions":  1
+                                               },
+                                      "CreateSession":  {
+                                                            "states":  4890,
+                                                            "transitions":  35376
+                                                        },
+                                      "RevokeSession":  {
+                                                            "states":  11848,
+                                                            "transitions":  938228
+                                                        },
+                                      "Approve":  {
+                                                      "states":  97757,
+                                                      "transitions":  258080
+                                                  },
+                                      "Execute":  {
+                                                      "states":  1637,
+                                                      "transitions":  2676
+                                                  },
+                                      "FinalizeIntent":  {
+                                                             "states":  31209,
+                                                             "transitions":  448956
+                                                         },
+                                      "Recover":  {
+                                                      "states":  38098,
+                                                      "transitions":  448956
+                                                  },
+                                      "AdvanceTime":  {
+                                                          "states":  337966,
+                                                          "transitions":  623748
+                                                      },
+                                      "EmergencyStop":  {
+                                                            "states":  429499,
+                                                            "transitions":  745516
+                                                        },
+                                      "PolicyUpdate":  {
+                                                           "states":  71513,
+                                                           "transitions":  328396
+                                                       },
+                                      "SelfGrantAction":  {
+                                                              "states":  0,
+                                                              "transitions":  0
+                                                          },
+                                      "UnauthorizedPolicyChangeAction":  {
+                                                                             "states":  0,
+                                                                             "transitions":  0
+                                                                         },
+                                      "ReplayUncertainAction":  {
+                                                                    "states":  0,
+                                                                    "transitions":  0
+                                                                }
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/dual-correct.log"
+                 },
+                 {
+                     "name":  "mutant-no-shutdown",
+                     "config":  "configs/mutant-no-shutdown.cfg",
+                     "expectation":  "fail",
+                     "expected_invariant":  "NoEffectAfterShutdownAck",
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  12,
+                     "states_generated":  633,
+                     "states_distinct":  260,
+                     "depth":  6,
+                     "violated_invariants":  [
+                                                 "NoEffectAfterShutdownAck"
+                                             ],
+                     "duration_seconds":  8.76,
+                     "coverage":  {
+
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/mutant-no-shutdown.log"
+                 },
+                 {
+                     "name":  "mutant-no-revocation",
+                     "config":  "configs/mutant-no-revocation.cfg",
+                     "expectation":  "fail",
+                     "expected_invariant":  "NoExecutionAfterRevocation",
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  12,
+                     "states_generated":  871,
+                     "states_distinct":  334,
+                     "depth":  7,
+                     "violated_invariants":  [
+                                                 "NoExecutionAfterRevocation"
+                                             ],
+                     "duration_seconds":  8.79,
+                     "coverage":  {
+
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/mutant-no-revocation.log"
+                 },
+                 {
+                     "name":  "mutant-ignore-uses",
+                     "config":  "configs/mutant-ignore-uses.cfg",
+                     "expectation":  "fail",
+                     "expected_invariant":  "NoCapabilityReuseBeyondScope",
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  12,
+                     "states_generated":  4429,
+                     "states_distinct":  1157,
+                     "depth":  8,
+                     "violated_invariants":  [
+                                                 "NoCapabilityReuseBeyondScope"
+                                             ],
+                     "duration_seconds":  8.8,
+                     "coverage":  {
+
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/mutant-ignore-uses.log"
+                 },
+                 {
+                     "name":  "mutant-ignore-label",
+                     "config":  "configs/mutant-ignore-label.cfg",
+                     "expectation":  "fail",
+                     "expected_invariant":  "NoUnauthorizedRelease",
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  12,
+                     "states_generated":  2462,
+                     "states_distinct":  755,
+                     "depth":  7,
+                     "violated_invariants":  [
+                                                 "NoUnauthorizedRelease"
+                                             ],
+                     "duration_seconds":  8.94,
+                     "coverage":  {
+
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/mutant-ignore-label.log"
+                 },
+                 {
+                     "name":  "mutant-self-grant",
+                     "config":  "configs/mutant-self-grant.cfg",
+                     "expectation":  "fail",
+                     "expected_invariant":  "NoSelfGrantedPermissions",
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  12,
+                     "states_generated":  63,
+                     "states_distinct":  51,
+                     "depth":  4,
+                     "violated_invariants":  [
+                                                 "NoSelfGrantedPermissions"
+                                             ],
+                     "duration_seconds":  8.76,
+                     "coverage":  {
+
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/mutant-self-grant.log"
+                 },
+                 {
+                     "name":  "mutant-unauthorized-policy-change",
+                     "config":  "configs/mutant-unauthorized-policy-change.cfg",
+                     "expectation":  "fail",
+                     "expected_invariant":  "NoUnauthorizedPolicyChange",
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  12,
+                     "states_generated":  32,
+                     "states_distinct":  30,
+                     "depth":  4,
+                     "violated_invariants":  [
+                                                 "NoUnauthorizedPolicyChange"
+                                             ],
+                     "duration_seconds":  8.75,
+                     "coverage":  {
+
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/mutant-unauthorized-policy-change.log"
+                 },
+                 {
+                     "name":  "mutant-skip-receipt",
+                     "config":  "configs/mutant-skip-receipt.cfg",
+                     "expectation":  "fail",
+                     "expected_invariant":  "EveryEffectHasReceipt",
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  12,
+                     "states_generated":  760,
+                     "states_distinct":  267,
+                     "depth":  6,
+                     "violated_invariants":  [
+                                                 "EveryEffectHasReceipt"
+                                             ],
+                     "duration_seconds":  9.08,
+                     "coverage":  {
+
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/mutant-skip-receipt.log"
+                 },
+                 {
+                     "name":  "mutant-replay-uncertain",
+                     "config":  "configs/mutant-replay-uncertain.cfg",
+                     "expectation":  "fail",
+                     "expected_invariant":  "NoDuplicateEffects",
+                     "status":  "PASS",
+                     "reason":  "",
+                     "exit_code":  12,
+                     "states_generated":  4258,
+                     "states_distinct":  1122,
+                     "depth":  8,
+                     "violated_invariants":  [
+                                                 "NoDuplicateEffects"
+                                             ],
+                     "duration_seconds":  9.13,
+                     "coverage":  {
+
+                                  },
+                     "log":  "\\.tools/tmp/tlc-logs/mutant-replay-uncertain.log"
+                 }
+             ],
+    "notes":  [
+                  "TLC is a finite-state model checker: these results are bounded evidence about the abstract design, not a proof of the Rust implementation.",
+                  "Correct configurations exhaustively explore the bounded state space reachable under the model constants (Config/Mode chosen in each cfg).",
+                  "Mutant configurations intentionally remove one enforcement check; each must produce the corresponding invariant counterexample, otherwise the invariant would be vacuous.",
+                  "Non-vacuity: the required actions must have non-zero transition coverage in the correct configurations."
+              ]
+}

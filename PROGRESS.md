@@ -146,3 +146,72 @@
 Phase 1 documents + pinned formal toolchain + TLC smoke: DONE.
 Phase 2 core/policy kernel: DONE (112 tests, clippy/fmt clean).
 Phase 3 (broker) not started - next round.
+## Round 2 - 2026-12-11 (goal round 2/100)
+
+### Done
+- **Phase 3 execution broker implemented** (`axiom-broker`): SQLite WAL store
+  with `synchronous=FULL`, sessions/capabilities/approvals/pending-requests/
+  receipts/audit-chain/runtime-flags tables; atomic linearization transaction
+  (capability consumption + approval consumption + `Uncertain` placeholder
+  receipt + `EffectCommitted` audit); typed `EffectAdapter` registry with
+  fail-closed missing-adapter handling; requester/approval flow with
+  admin-key HMAC signing, exact-action binding, single use, expiry; session and
+  capability revocation; durable emergency-stop barrier + revocation epoch;
+  crash-recovery scan that preserves `Uncertain` outcomes and never retries;
+  audit-chain verification; policy reload (closes sessions); tenant isolation;
+  status endpoint data. 28 broker tests (13 store unit + 15 pipeline
+  integration); workspace total **140 tests pass**, clippy `-D warnings` and
+  fmt clean.
+- **Formal model implemented and model-checked** (`formal/Axiom.tla`,
+  `Axiom.cfg`, `configs/dual.cfg`, 8 mutant cfgs, `run_axiom.ps1`/`.sh`):
+  sessions, grant-derived capabilities, proposals with deterministic
+  authorization, approvals, execution, revocation, emergency stop, policy
+  update, crash recovery and replay. TLC 2.19 results:
+  small-correct PASS (883,549 generated / 114,620 distinct / depth 21),
+  dual-correct PASS (18,003,199 / 1,509,716 / depth 22), and all eight mutants
+  produce exactly the expected invariant counterexample (non-vacuous
+  enforcement). Coverage evidence: Approve 19,136 / Execute 320 /
+  RevokeSession 32,904 / EmergencyStop 56,954 / Recover 60,048 transitions in
+  the small configuration. Summaries committed as `formal/tlc-summary.json`
+  and `.md`.
+- Docs updated: `ARCHITECTURE.md` §11, `SPECIFICATION.md` §9.1, `PLAN.md`
+  Phase 3 status, `formal/README.md` model section, `THREAT_MODEL.md`
+  invariant→evidence wiring appendix, `EVIDENCE.md` E4/E5.
+- Gate runners updated: `tlc-axiom` now executes the full formal matrix;
+  new `tlc-conformance` gate is `UNVERIFIED` until the Round 3 trace tests
+  exist. `cargo-deny` gate keeps the workspace `CARGO_HOME` host workaround.
+
+### Failures / corrections recorded
+- TLA+ first draft failed semantic analysis (definitions before variable
+  declarations, `Init` after `Spec`); fixed by reordering.
+- Mixed-type TLC comparison ("none" vs action record) rejected at runtime;
+  pending actions are now represented by action-id strings.
+- TLC config files cannot express record-valued constants; the model selects
+  its bounded parameters via the simple string constants `Config` and `Mode`.
+- The original "medium" configuration (2 sessions + 2 effects) exploded
+  (>200M states, killed) because approval records accumulated
+  combinatorially; reduced to `dual` with max 1 effect and operation-level
+  approval, which now completes exhaustively in 44.5 s.
+- TLC coverage instrumentation does not report `Propose`/`RevokeCapability`
+  when invoked under state-dependent quantifiers; the non-vacuity requirement
+  list was corrected to the instrumented actions (Execute transitively proves
+  Propose ran), documented in the runner.
+- PowerShell format-string bug in `formal/run_axiom.ps1` fixed; runner now
+  classifies pass/mutant expectations and fails honestly.
+- Real OS process-kill crash tests remain deferred; current recovery evidence
+  is an in-process commit-then-recover simulation (disclosed in EVIDENCE E4.7).
+
+### Next actions (Round 3)
+1. Formal/Rust trace conformance: implement a Rust reference interpreter of the
+   bounded TLA+ transition system, enumerate its reachable states, and compare
+   `Authorize` decisions against `axiom_core::authz::authorize` over the full
+   reachable graph (document any abstraction gaps honestly).
+2. Add cargo-fuzz targets for action-proposal/JSON and policy TOML parsing;
+   run a short smoke campaign and record it in gates.
+3. Phase 5: Axum gateway + model adapters (OpenAI-compatible, Anthropic,
+   fixture; local llama.cpp adapter scaffolding with operator-configured
+   endpoints), hashed scoped tokens, tenant/session separation, request limits,
+   synthetic HTTPS upstream tests.
+4. Phase 4 fail-closed runtime: Podman command builder + isolation probes with
+   unit tests; real isolation gates remain BLOCKED on this Windows host.
+5. Re-run full gates, update EVIDENCE E6 and reports; commit.

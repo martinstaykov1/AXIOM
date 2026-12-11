@@ -245,13 +245,26 @@ and outside the security claims.
 
 ## 11. Formal core
 
-`formal/Axiom.tla` models sessions, grants, proposals, approvals, execution,
-revocation, shutdown, policy updates, replay and crash recovery at an abstract
-state-machine level. TLC checks bounded configurations of the invariants
-(I1–I8, plus receipt/audit). Trace-based conformance tests replay TLC traces
-through the Rust core's `authorize`/capability logic and compare decisions.
-TLA+ is finite-state model checking of the *design*; it is not a proof of the
-Rust implementation. Remaining obligations are recorded in `EVIDENCE.md`.
+`formal/Axiom.tla` (implemented in Phase 3) models sessions, grant-derived
+capabilities, proposals, approvals, execution, revocation, emergency stop,
+policy updates and crash recovery (committed/intent → finalized or uncertain,
+with no replay path) at an abstract state-machine level. TLC 2.19 checks two
+bounded "correct" configurations exhaustively and eight intentional mutant
+configurations in which one enforcement check is removed; each mutant must
+produce a counterexample for the corresponding invariant, which demonstrates
+that the invariant is non-vacuous. The checked invariants are
+`NoEffectWithoutAuthority`, `NoSelfGrantedPermissions`,
+`NoExecutionAfterRevocation`, `NoEffectAfterShutdownAck`,
+`NoUnauthorizedRelease`, `NoUnauthorizedPolicyChange`,
+`NoCapabilityReuseBeyondScope`, `NoCrossTenantAccess`, plus
+`EveryEffectHasReceipt`, `NoDuplicateEffects` and `TypeOK`.
+
+Trace-conformance testing between the formal model and the Rust kernel is the
+next formal task (Round 3): it will cross-check decisions generated over the
+model's reachable state graph against `axiom_core::authz::authorize`. TLA+ is
+finite-state model checking of the *design*; it is not a proof of the Rust
+implementation. Remaining obligations and exact state counts are recorded in
+`EVIDENCE.md` and `formal/tlc-summary.md`.
 
 ## 12. Observability and performance
 

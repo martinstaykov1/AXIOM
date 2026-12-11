@@ -232,6 +232,11 @@ Invoke-Gate -Id 'tlc-smoke' -Name 'TLA+ TLC smoke check' -Command 'formal/smoke/
     -BlockedReason $(if (-not (Test-Path $tlaJar)) { 'pinned TLC toolchain missing; run scripts/setup_formal.ps1' } `
         elseif (-not (Test-Path (Join-Path $Root 'formal/smoke/run_smoke.ps1'))) { 'formal/smoke runner missing' } else { $null })
 
+Invoke-Gate -Id 'tlc-conformance' -Name 'Formal/Rust trace conformance' `
+    -Command 'cargo test -p axiom-broker --test formal_conformance --locked' `
+    -Action { cargo test -p axiom-broker --test formal_conformance --locked } `
+    -UnverifiedReason $(if (-not (Test-Path (Join-Path $Root 'crates/axiom-broker/tests/formal_conformance.rs'))) { 'trace-conformance tests not implemented yet (Round 3 task)' } else { $null })
+
 Invoke-Gate -Id 'lab-policy' -Name 'Repository lab policy validates' `
     -Command 'cargo test -p axiom-policy --test lab_policy --locked' `
     -Action { cargo test -p axiom-policy --test lab_policy --locked }

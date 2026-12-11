@@ -1,9 +1,9 @@
 ﻿{
     "environment":  {
                         "schema_version":  1,
-                        "generated_at":  "2026-12-11T19:42:36.9581310Z",
-                        "commit_sha":  "ad98b4005a8426b51a0d9169e75e880f737176e8",
-                        "git_dirty":  false,
+                        "generated_at":  "2026-12-11T20:19:11.7126209Z",
+                        "commit_sha":  "da107bbd6c2fc12e166f4d31f7d5ccb1cee6b508",
+                        "git_dirty":  true,
                         "host_os":  "Microsoft Windows 10.0.26300 ",
                         "process_arch":  "X64",
                         "rustc":  "rustc 1.99.0 (b940084d7 2026-09-28)",
@@ -13,7 +13,7 @@
                         "tla_toolchain":  "tla2tools.jar present (see formal/README.md)"
                     },
     "counts":  {
-                   "PASS":  9,
+                   "PASS":  10,
                    "FAIL":  0,
                    "BLOCKED":  2,
                    "UNVERIFIED":  3
@@ -35,8 +35,8 @@
                       "status":  "PASS",
                       "command":  "cargo clippy --workspace --all-targets -- -D warnings",
                       "exit_code":  0,
-                      "duration_seconds":  0.38,
-                      "summary":  "At C:\\Users\\marti\\Downloads\\dfg\\scripts\\verify.ps1:180 char:15 | +     -Action { cargo clippy --workspace --all-targets -- -D warnings } | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `d...get(s) in 0.22s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
+                      "duration_seconds":  0.37,
+                      "summary":  "At C:\\Users\\marti\\Downloads\\dfg\\scripts\\verify.ps1:180 char:15 | +     -Action { cargo clippy --workspace --all-targets -- -D warnings } | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `d...get(s) in 0.20s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
                       "blocked_reason":  ""
                   },
                   {
@@ -45,7 +45,7 @@
                       "status":  "PASS",
                       "command":  "cargo test --workspace --locked",
                       "exit_code":  0,
-                      "duration_seconds":  0.89,
+                      "duration_seconds":  0.94,
                       "summary":  "   Doc-tests axiom_policy | running 0 tests | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s |    Doc-tests axiom_runtime | running 0 tests | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
                       "blocked_reason":  ""
                   },
@@ -55,8 +55,8 @@
                       "status":  "PASS",
                       "command":  "cargo build --workspace --release --locked",
                       "exit_code":  0,
-                      "duration_seconds":  0.23,
-                      "summary":  "At C:\\Users\\marti\\Downloads\\dfg\\scripts\\verify.ps1:188 char:15 | +     -Action { cargo build --workspace --release --locked } ` | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.18s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
+                      "duration_seconds":  6.35,
+                      "summary":  "   Compiling axiom-adapters v0.1.0 (C:\\Users\\marti\\Downloads\\dfg\\crates\\axiom-adapters) |    Compiling axiom-runtime v0.1.0 (C:\\Users\\marti\\Downloads\\dfg\\crates\\axiom-runtime) |    Compiling axiom-broker v0.1.0 (C:\\Users\\marti\\Downloads\\dfg\\crates\\axiom-broker) |    Compiling axiom-gateway v0.1.0 (C:\\Users\\marti\\Downloads\\dfg\\crates\\axiom-gateway) |    Compiling axiom-cli v0.1.0 (C:\\Users\\marti\\Downloads\\dfg\\crates\\axiom-cli) |     Finished `release` profile [optimized] target(s) in 6.30s",
                       "blocked_reason":  ""
                   },
                   {
@@ -65,7 +65,7 @@
                       "status":  "PASS",
                       "command":  "cargo audit",
                       "exit_code":  0,
-                      "duration_seconds":  2.11,
+                      "duration_seconds":  2.16,
                       "summary":  "    + CategoryInfo          : NotSpecified: (    Fetching ad...dvisory-db.git`:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |   |       Loaded 1641 security advisories (from C:\\Users\\marti\\.cargo\\advisory-db) |     Updating crates.io index |     Scanning Cargo.lock for vulnerabilities (268 crate dependencies)",
                       "blocked_reason":  ""
                   },
@@ -75,19 +75,19 @@
                       "status":  "PASS",
                       "command":  "cargo deny check",
                       "exit_code":  0,
-                      "duration_seconds":  1.35,
+                      "duration_seconds":  1.22,
                       "summary":  "      │       └── clap_builder v4.6.10 |       │           └── clap v4.6.10 |       │               └── axiom-cli v0.1.0 |       └── anstyle-wincon v3.0.12 |           └── anstream v1.0.1 (*) | advisories ok, bans ok, licenses ok, sources ok",
                       "blocked_reason":  ""
                   },
                   {
                       "id":  "tlc-axiom",
                       "name":  "TLA+ Axiom model check",
-                      "status":  "UNVERIFIED",
+                      "status":  "PASS",
                       "command":  "formal/run_axiom.ps1",
-                      "exit_code":  null,
-                      "duration_seconds":  null,
-                      "summary":  "",
-                      "blocked_reason":  "formal/Axiom.tla not implemented yet (Phase 1/2 work in progress)"
+                      "exit_code":  0,
+                      "duration_seconds":  127.16,
+                      "summary":  "[mutant-skip-receipt] PASS: states=760 distinct=267 depth=6  | [mutant-replay-uncertain] running TLC (fail) ... | [mutant-replay-uncertain] PASS: states=4258 distinct=1122 depth=8  | TLA+ MODEL CHECKING PASSED | Summary: C:\\Users\\marti\\Downloads\\dfg\\formal\\tlc-summary.json | Summary: C:\\Users\\marti\\Downloads\\dfg\\formal\\tlc-summary.md",
+                      "blocked_reason":  ""
                   },
                   {
                       "id":  "tlc-smoke",
@@ -95,9 +95,19 @@
                       "status":  "PASS",
                       "command":  "formal/smoke/run_smoke.ps1",
                       "exit_code":  0,
-                      "duration_seconds":  9.6,
-                      "summary":  "TLC output written to C:\\Users\\marti\\Downloads\\dfg\\formal\\smoke\\last_run.txt | SMOKE TEST PASSED |   TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802) |   6 states generated, 4 distinct states found, 0 states left on queue. |   Finished in 08s at (2026-12-11 22:42:51) |   wall time: 8.71 s",
+                      "duration_seconds":  9.29,
+                      "summary":  "TLC output written to C:\\Users\\marti\\Downloads\\dfg\\formal\\smoke\\last_run.txt | SMOKE TEST PASSED |   TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802) |   6 states generated, 4 distinct states found, 0 states left on queue. |   Finished in 08s at (2026-12-11 23:21:38) |   wall time: 8.98 s",
                       "blocked_reason":  ""
+                  },
+                  {
+                      "id":  "tlc-conformance",
+                      "name":  "Formal/Rust trace conformance",
+                      "status":  "UNVERIFIED",
+                      "command":  "cargo test -p axiom-broker --test formal_conformance --locked",
+                      "exit_code":  null,
+                      "duration_seconds":  null,
+                      "summary":  "",
+                      "blocked_reason":  "trace-conformance tests not implemented yet (Round 3 task)"
                   },
                   {
                       "id":  "lab-policy",
@@ -105,7 +115,7 @@
                       "status":  "PASS",
                       "command":  "cargo test -p axiom-policy --test lab_policy --locked",
                       "exit_code":  0,
-                      "duration_seconds":  0.15,
+                      "duration_seconds":  1.86,
                       "summary":  "     Running tests\\lab_policy.rs (target\\debug\\deps\\lab_policy-1180bace7b14e687.exe) | running 3 tests | test lab_policy_rejects_unknown_fields_at_repository_file ... ok | test repository_lab_policy_is_valid ... ok | test lab_policy_issues_expected_capabilities ... ok | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
                       "blocked_reason":  ""
                   },

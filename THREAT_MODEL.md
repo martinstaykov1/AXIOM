@@ -657,3 +657,32 @@ Cross-cutting executable evidence required in addition to the per-invariant rows
 - RFC 8785, *JSON Canonicalization Scheme (JCS)*, June 2020 — [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc8785.html).
 
 **Items this document could not verify and marks `[UNVERIFIED]`:** the exact TLA+/TLC bounds and invariant identifiers until `formal/` exists and a TLC run is recorded; the signing/verification tooling choice for container/model artifacts (SBOM/attestation toolchain); any measured guard-classifier evasion rate (no baseline run yet); the claim that the current repository already implements the sandbox/posture items (repository is under construction — these are design requirements); the operational meaning of "Granite Guardian 3.1 2B" as deployed, which is a project design choice rather than a verified capability; and the exact OWASP Agentic Top 10 titles against the primary OWASP document (names here were cross-checked via a secondary crosswalk and the OWASP release announcement, not the primary PDF).
+
+---
+
+## Appendix B - Implementation evidence wiring (added Round 2, 2026-12-11)
+
+This addendum connects the design-level invariants I1-I10 of section 7 to the
+implemented artifacts and executed evidence. It does not change the threat
+model; it records which claims now have machine-checked or tested support.
+
+| Invariant | TLA+ invariant (actual name) | TLC evidence | Rust/broker evidence |
+|---|---|---|---|
+| I1 No effect without valid authority | `NoEffectWithoutAuthority` | small/dual configs PASS; `mutant-replay-uncertain` counterexample | `authorize` property tests; broker deny paths; commit conflict tests |
+| I2 No self-granted permissions | `NoSelfGrantedPermissions` | `mutant-self-grant` counterexample | capabilities only issued by `ValidatedPolicy`; no model-facing issuance API |
+| I3 No execution after effective revocation | `NoExecutionAfterRevocation` | `mutant-no-revocation` counterexample | `session_revocation_prevents_execution`; store revocation tests |
+| I4 No new effect after acknowledged shutdown | `NoEffectAfterShutdownAck` | `mutant-no-shutdown` counterexample | `emergency_stop_prevents_new_effects`; durable flags test |
+| I5 No unauthorized release of protected data | `NoUnauthorizedRelease` | `mutant-ignore-label` counterexample | capability confidentiality constraints; release mandatory rule tests |
+| I6 No unauthorized policy modification | `NoUnauthorizedPolicyChange` | `mutant-unauthorized-policy-change` counterexample | policy loaded only by trusted CLI/admin path (Phase 8); reload closes sessions |
+| I7 No capability reuse beyond scope | `NoCapabilityReuseBeyondScope` | `mutant-ignore-uses` counterexample | single-use concurrency test; exhaustion tests; single-use approvals |
+| I8 No cross-tenant state access | `NoCrossTenantAccess` | checked in both correct configs | `cross_tenant_sessions_get_no_foreign_authority`; per-tenant audit chains |
+| Receipt integrity (extra) | `EveryEffectHasReceipt`, `NoDuplicateEffects` | `mutant-skip-receipt`, `mutant-replay-uncertain` counterexamples | placeholder-receipt commit transaction; recovery leaves uncertain, no retry |
+| Audit integrity (extra) | (design argument) | n/a | hash-chain tamper detection test |
+
+Residual-risk updates:
+
+* RR13/RR15 style uncertainties (`THREAT_MODEL.md` section 10) are unchanged;
+  the model confirms only the bounded abstract semantics, not implementation
+  correctness. Trace-conformance between model and Rust kernel is pending.
+* Crash-recovery evidence is currently an in-process simulation; real
+  process-kill tests are deferred to the Phase 9 harness.

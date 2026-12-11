@@ -9,12 +9,14 @@ description = "AXIOM broker: sole authority for protected effects, durable state
 [dependencies]
 axiom-core = { path = "../axiom-core", version = "=0.1.0" }
 axiom-policy = { path = "../axiom-policy", version = "=0.1.0" }
+async-trait.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 rusqlite.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 time.workspace = true
+tokio.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

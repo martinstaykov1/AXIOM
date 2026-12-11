@@ -357,3 +357,59 @@ update both scripts and this table, then run both scripts with `-Force`
 (`--force`) and the smoke runner on each supported OS. The installers verify
 size + SHA-256 (and SHA-1 for the jar) and fail loudly on any mismatch, including
 wrong cached downloads.
+
+---
+
+## AXIOM model checking (`formal/Axiom.tla`)
+
+Status: **implemented and executed (Round 2, 2026-12-11)** on the pinned
+toolchain above. This section is about the *design model*, not about the
+toolchain.
+
+Files:
+
+| File | Purpose |
+|---|---|
+| `Axiom.tla` | Abstract AXIOM authority state machine (sessions, grant-derived capabilities, proposals, approvals, execution, revocation, shutdown, policy updates, crash recovery, replay). |
+| `Axiom.cfg` | Canonical TLC configuration: "small" bounded instance, correct semantics, all invariants. |
+| `configs/dual.cfg` | Second correct configuration (two sessions/principals). |
+| `configs/mutant-*.cfg` | Eight intentional invariant-breaking mutations (one removed check each). |
+| `run_axiom.ps1` | Verified Windows runner: runs the matrix, checks non-vacuous coverage, expects each mutant counterexample, writes summaries, non-zero exit on any mismatch. |
+| `run_axiom.sh` | Linux/WSL2 mirror (syntax-checked; runtime UNVERIFIED on the Windows dev host). |
+| `tlc-summary.json` / `tlc-summary.md` | Machine-readable / human-readable results of the last run (pinned jar hash + Java version + commit). |
+
+How to run:
+
+```powershell
+pwsh -File formal/run_axiom.ps1      # full matrix (about 2 minutes incl. JVM startup)
+```
+
+Parameters are chosen by the config constants `Config` ("small" | "dual") and
+`Mode` ("correct" | mutant name). All other model data is internal to
+`Axiom.tla`; this is a deliberate workaround because TLC config files cannot
+express record-valued constants.
+
+Results (TLC 2.19, exhaustive bounded exploration):
+
+| Configuration | Result | States generated | Distinct | Depth | Time |
+|---|---|---|---|---|---|
+| small-correct | PASS | 883,549 | 114,620 | 21 | 10.8 s |
+| dual-correct | PASS | 18,003,199 | 1,509,716 | 22 | 44.5 s |
+| 8 mutants | PASS (each expected counterexample found) | 32 - 4,433 | 30 - 1,153 | 4 - 8 | ~8.8 s each |
+
+Non-vacuity is enforced by the runner: required actions must have non-zero
+transition coverage in the correct configurations (e.g. small: Approve 19,136;
+Execute 320; RevokeSession 32,904; EmergencyStop 56,954; Recover 60,048).
+
+Scope and limitations:
+
+* TLC exhaustively explores the bounded state space described by the config;
+  this is finite-state model checking of the abstract design.
+* It is **not** a proof of the Rust implementation. Trace-conformance tests
+  between this model and `axiom_core::authz::authorize` are the next formal
+  task and remain UNVERIFIED.
+* The model abstracts away time (discrete clock ticks), payload contents and
+  the MAC cryptography (approvals are assumed unforgeable; the Rust MAC
+  implementation is covered separately by unit/property tests).
+* Each TLC run spends ~8.7 s in JVM/SecureRandom startup on this host; the
+  model-checking itself is seconds (see the toolchain section above).

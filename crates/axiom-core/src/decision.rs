@@ -70,7 +70,7 @@ impl DenyCode {
 }
 
 /// Why an approval is required.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ApprovalReason {
     /// Operator policy requires approval for this operation class.

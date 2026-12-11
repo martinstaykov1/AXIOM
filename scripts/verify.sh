@@ -132,6 +132,13 @@ else
   record_gate tlc-smoke "TLA+ TLC smoke check" "BLOCKED" "bash formal/smoke/run_smoke.sh" "null" "null" "" "pinned TLC toolchain or smoke runner missing"
 fi
 
+if [[ -f "$ROOT/crates/axiom-broker/tests/formal_conformance.rs" ]]; then
+  run_gate tlc-conformance "Formal/Rust trace conformance" "cargo test -p axiom-broker --test formal_conformance --locked" "" \
+    cargo test -p axiom-broker --test formal_conformance --locked
+else
+  record_gate tlc-conformance "Formal/Rust trace conformance" "UNVERIFIED" "cargo test -p axiom-broker --test formal_conformance --locked" "null" "null" "" "trace-conformance tests not implemented yet (Round 3 task)"
+fi
+
 run_gate lab-policy "Repository lab policy validates" "cargo test -p axiom-policy --test lab_policy --locked" "" \
   cargo test -p axiom-policy --test lab_policy --locked
 

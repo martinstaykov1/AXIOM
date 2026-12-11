@@ -322,6 +322,20 @@ execute typed adapter (bounded timeout) → write final receipt + audit event.
   system reports them as in-flight/uncertain rather than pretending to cancel
   them.
 
+### 9.1 Durable representation and audit coupling
+
+The broker stores sessions, capabilities (with usage/revocation counters),
+approvals, pending approval requests, operation receipts, hash-chained audit
+events and runtime flags (shutdown, revocation epoch, policy version) in
+SQLite with `journal_mode=WAL` and `synchronous=FULL`. The linearization
+transaction writes the consumed capability, operation intent, `Uncertain`
+placeholder receipt and `EffectCommitted` audit event atomically; finalization
+writes the adapter outcome and corresponding audit event in one transaction.
+Crash recovery scans for unfinalized committed receipts, records the scan in
+the audit chain, and performs no automatic retry of any effect. Approval rows
+are consumed exactly once in the same transaction as the capability; a replayed
+or mis-bound approval therefore fails closed.
+
 ## 10. Information-flow rules
 
 1. Trusted provenance assigns labels at ingest: authenticated API user content =

@@ -108,6 +108,81 @@ Additional executed facts this round:
 | E3.3 | Gate runner writes machine-readable + human-readable reports with commit SHA, host, Rust/Python versions, durations, statuses and non-PASS reasons | PASS | `reports/gates.json`, `reports/gates.md` |
 | E3.4 | Host workaround required for `cargo-deny` too: default `CARGO_HOME` is read-only for its advisory DB under the execution sandbox; verify scripts use a workspace-local `.cargo-home` for this gate only (git-ignored). | PASS (workaround) | `scripts/verify.ps1` cargo-deny action |
 | E3.5 | Flaky property test found and fixed: `any_binding_change_rejected` could generate a zero XOR mutation (no change) and then assert rejection. Fix constrains the strategy to a guaranteed mutation (`1..=255`), preserving the property "any change must be rejected"; the test now passes deterministically. | PASS | `crates/axiom-policy/tests/properties.rs` |
+## E4 - Phase 3 execution broker (Round 2)
+
+Commands (with `TMP/TEMP/TMPDIR=<repo>/.tmp`):
+
+```powershell
+cargo test -p axiom-broker --all-targets --locked
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E4.1 | `axiom-broker` implements the normative pipeline: trusted context assembly → pure `authorize` → requester/approval handling → revalidation and atomic commit at the linearization point → typed adapter execution → receipt finalization → hash-chained audit. | PASS | `crates/axiom-broker/src/broker.rs`; 15 integration tests |
+| E4.2 | SQLite store configured WAL + `synchronous=FULL` + foreign keys + busy timeout; receipts/capabilities/audit persist across close/reopen. | PASS | `store.rs` `commit_effect_consumes_capability_and_finalize_is_durable` (reopens the database file and verifies receipt + use counter + audit chain) |
+| E4.3 | The commit transaction is atomic: capability consumption (`uses+1` subject to `uses<max_uses`, non-revoked, unexpired), approval consumption, `Uncertain` placeholder receipt and `EffectCommitted` audit either all occur or none do; conflict changes nothing. | PASS | `exhausted_capability_commit_conflicts`, `expired_capability_commit_conflicts`; integration `missing_adapter_fails_closed_without_committing` (no adapter ⇒ no consumption, no receipt) |
+| E4.4 | Concurrent proposals against a single-use capability result in exactly one execution and seven denials (8 concurrent tasks, 4-worker runtime). | PASS | `concurrent_proposals_consume_a_single_use_capability_once`: executed=1, denied=7, adapter calls=1, uses=1 |
+| E4.5 | Approval flow: requirement is returned for approval-gated operations; only the admin-key path can sign; approval is bound to the exact canonical action + session + policy version/digest + nonce + expiry; it is single-use; redirected/expired/reused approvals fail closed. | PASS | `approval_flow_requires_and_then_executes`, `approval_must_match_the_exact_action`, `expired_approval_request_cannot_be_signed`; store tests `pending_approval_flow_signs_and_issues_approval` |
+| E4.6 | Session revocation and emergency stop deny all new effects; stop is durable and bumps the revocation epoch. | PASS | `session_revocation_prevents_execution`, `emergency_stop_prevents_new_effects`, store `emergency_stop_is_durable_and_bumps_epoch` |
+| E4.7 | Crash-recovery semantics: a committed effect that was never finalized is reported `Uncertain` by the recovery scan, is never retried, and the scan is audited. Adapter timeouts leave the receipt `Uncertain` (no blind retry). | PASS (in-process simulation) | `store::recovery_preserves_uncertain_receipts_and_audits_scan`; integration `adapter_timeout_leaves_uncertain_outcome_and_recovery_preserves_it`. Real OS process-kill crash tests are deferred to the Phase 9 harness and remain UNVERIFIED. |
+| E4.8 | Audit hash chain detects tampering; chain verification covers session creation, capability issuance, decisions, commits, finalizations, approvals, revocations, stops, recovery and policy reloads. | PASS | `tampered_audit_event_breaks_chain_verification`; all integration tests call `verify_audit_chain` |
+| E4.9 | Policy reload closes active sessions (fail closed); tenant isolation prevents cross-tenant capability acquisition; missing adapters fail closed before consumption. | PASS | `policy_reload_closes_existing_sessions`, `cross_tenant_sessions_get_no_foreign_authority`, `missing_adapter_fails_closed_without_committing` |
+| E4.10 | Workspace test suite: **140 tests pass** (83 core + 5 core props + 18 policy + 3 policy props + 3 lab-policy + 13 broker unit + 15 broker integration), 0 failed; clippy `-D warnings` and fmt clean. | PASS | `cargo test --workspace --locked`; gate report |
+
+## E5 - Phase 3 formal model (Round 2)
+
+Toolchain: Eclipse Temurin JDK 21.0.13.1+2, `tla2tools.jar` v1.7.4 (TLC 2.19),
+SHA-256 `936a2620...50e88` (see E1.4). Model: `formal/Axiom.tla`; runner:
+`formal/run_axiom.ps1`; machine summary: `formal/tlc-summary.json`; human
+summary: `formal/tlc-summary.md`.
+
+Model scope: session creation, grant-derived capability issuance, proposals
+with deterministic authorization, approval request/grant/consume, execution at
+the linearization point, capability/session revocation, emergency stop, policy
+update (closes sessions), crash recovery (committed → finalized or uncertain;
+no replay path), and intentional mutant variants. Invariants checked:
+`NoEffectWithoutAuthority`, `NoSelfGrantedPermissions`,
+`NoExecutionAfterRevocation`, `NoEffectAfterShutdownAck`,
+`NoUnauthorizedRelease`, `NoUnauthorizedPolicyChange`,
+`NoCapabilityReuseBeyondScope`, `NoCrossTenantAccess`,
+`EveryEffectHasReceipt`, `NoDuplicateEffects`, `TypeOK`.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E5.1 | Correct "small" configuration (1 session, 4 grants, 4 actions, max 2 effects, clock ≤ 2, policy version ≤ 1): all invariants hold, exhaustive bounded exploration. | PASS | TLC: **883,549 states generated, 114,620 distinct, depth 21, 10.84 s**, `No error has been found` |
+| E5.2 | Correct "dual" configuration (2 sessions/principals, 3 grants, max 1 effect, clock ≤ 2, policy version ≤ 1): all invariants hold, exhaustive bounded exploration. | PASS | TLC: **18,003,199 states generated, 1,509,716 distinct, depth 22, 44.5 s** |
+| E5.3 | Non-vacuity: the actions needed for the security argument actually occur in the correct configurations (coverage transitions > 0). | PASS | small: CreateSession 12, Approve 19,136, Execute 320, RevokeSession 32,904, EmergencyStop 56,954, AdvanceTime 48,176, PolicyUpdate 33,266, Recover 60,048, FinalizeIntent 60,048; dual: all required actions > 0 (Approve 258,080, Execute 2,676, ...) |
+| E5.4 | Intentional invariant-breaking mutants each produce a TLC counterexample for the specific removed check (so each invariant is necessary, not vacuous). | PASS | 8 mutants: no-shutdown → `NoEffectAfterShutdownAck`; no-revocation → `NoExecutionAfterRevocation`; ignore-uses → `NoCapabilityReuseBeyondScope`; ignore-label → `NoUnauthorizedRelease`; self-grant → `NoSelfGrantedPermissions`; unauthorized-policy-change → `NoUnauthorizedPolicyChange`; skip-receipt → `EveryEffectHasReceipt`; replay-uncertain → `NoDuplicateEffects` |
+| E5.5 | The formal runner is reproducible: pinned artifact hash and Java version recorded in the summary; configs are committed; exit status is non-zero on any unexpected result. | PASS (Windows path) | `formal/run_axiom.ps1` exit 0; `formal/tlc-summary.json`; bash runner `formal/run_axiom.sh` syntax-checked only (runtime UNVERIFIED on this Windows-only host) |
+| E5.6 | TLA+ results are finite-state checks of an abstract design, not a proof of the Rust implementation; trace-conformance tests between model and kernel are not yet implemented. | UNVERIFIED | explicit scope limitation recorded in `formal/tlc-summary.md`, `ARCHITECTURE.md` §11 and here; planned Round 3 |
+## E6 - Full gate suite snapshot after Round 2
+
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
+(full, including the complete TLA+ matrix) executed on the Round 2 working
+tree. Exact timings, commit SHA and environment are in `reports/gates.json`
+(a clean-tree re-run is committed with the Round 2 evidence commit).
+
+| Gate | Status | Evidence |
+|---|---|---|
+| fmt | PASS | `cargo fmt --all -- --check` |
+| clippy | PASS | `cargo clippy --workspace --all-targets -- -D warnings` |
+| tests | PASS | **140 tests**, 0 failed (all workspace targets) |
+| release-build | PASS | `cargo build --workspace --release --locked` |
+| cargo-audit | PASS | no unfixed advisories |
+| cargo-deny | PASS | advisories/bans/licenses/sources ok (`deny.toml`) |
+| tlc-axiom | PASS | full TLA+ matrix: 2 correct configs + 8 mutants (127 s) |
+| tlc-smoke | PASS | toolchain smoke: 6 states, no error |
+| tlc-conformance | UNVERIFIED | model/Rust trace-conformance not implemented yet (Round 3) |
+| lab-policy | PASS | committed `policies/lab.toml` validates + issues expected capabilities |
+| python-tests | UNVERIFIED | no Python tests yet (Phases 6-7) |
+| os-isolation | BLOCKED | no rootless Podman / Linux namespaces on this Windows host |
+| fuzz-smoke | BLOCKED | fuzz targets not implemented yet (Round 3) |
+| benchmarks | UNVERIFIED | harness not implemented (Phase 9) |
+| docs | PASS | required documents present |
+
+Summary: **PASS=10 FAIL=0 BLOCKED=2 UNVERIFIED=3**.
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a
@@ -125,3 +200,8 @@ Additional executed facts this round:
    confidence intervals; negative or absent results are disclosed.
 6. GPU validation (RTX 4070 SUPER) is an optional separate track and remains
    `UNVERIFIED` until executed.
+7. Crash-recovery evidence in Round 2 is an in-process simulation (commit followed
+   by a recovery scan); real OS process-kill crash tests are deferred to the
+   Phase 9 harness.
+8. Formal/Rust trace conformance and fuzz targets are not implemented yet; the
+   corresponding gates are `UNVERIFIED`/`BLOCKED`.

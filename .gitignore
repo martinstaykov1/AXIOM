@@ -51,7 +51,8 @@ api-tokens.json
 formal/smoke/last_run.txt
 formal/smoke/states/
 formal/tlc/*.out
-formal/tlc/states/
+formal/tlc/
+
 
 # Editor / OS
 .DS_Store
