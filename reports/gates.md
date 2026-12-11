@@ -1,32 +1,29 @@
 ﻿# AXIOM verification gates
 
-Generated: 2026-12-11T20:22:01.1418206Z  
-Commit: `1f814f14e44f0341eca2da651e5d192523e9df10` (dirty: False)  
+Generated: 2026-12-11T20:36:21.0866106Z  
+Commit: `3841b7f50ea6d31011ea38ba0358198965e803a5` (dirty: True)  
 Host: Microsoft Windows 10.0.26300   Rust: rustc 1.99.0 (b940084d7 2026-09-28)  Python: Python 3.12.10  
 
 | Gate | Status | Command | Duration (s) |
 |---|---|---|---|
-| fmt | **PASS** | `cargo fmt --all -- --check` | 0.14 |
-| clippy | **PASS** | `cargo clippy --workspace --all-targets -- -D warnings` | 0.31 |
-| tests | **PASS** | `cargo test --workspace --locked` | 1.07 |
-| release-build | **PASS** | `cargo build --workspace --release --locked` | 0.21 |
-| cargo-audit | **PASS** | `cargo audit` | 1.95 |
-| cargo-deny | **PASS** | `cargo deny check` | 1.09 |
-| tlc-axiom | **PASS** | `formal/run_axiom.ps1` | 147.62 |
-| tlc-smoke | **PASS** | `formal/smoke/run_smoke.ps1` | 9.01 |
-| tlc-conformance | **UNVERIFIED** | `cargo test -p axiom-broker --test formal_conformance --locked` |  |
-| lab-policy | **PASS** | `cargo test -p axiom-policy --test lab_policy --locked` | 0.17 |
+| fmt | **PASS** | `cargo fmt --all -- --check` | 0.17 |
+| clippy | **PASS** | `cargo clippy --workspace --all-targets -- -D warnings` | 0.32 |
+| tests | **PASS** | `cargo test --workspace --locked` | 21.62 |
+| release-build | **PASS** | `cargo build --workspace --release --locked` | 0.24 |
+| cargo-audit | **PASS** | `cargo audit` | 2.1 |
+| cargo-deny | **PASS** | `cargo deny check` | 1.11 |
+| tlc-axiom | **PASS** | `formal/run_axiom.ps1` | 135.47 |
+| tlc-smoke | **PASS** | `formal/smoke/run_smoke.ps1` | 9.07 |
+| tlc-conformance | **PASS** | `cargo test -p axiom-broker --test formal_conformance --locked` | 19.7 |
+| lab-policy | **PASS** | `cargo test -p axiom-policy --test lab_policy --locked` | 0.16 |
 | python-tests | **UNVERIFIED** | `python -m pytest guard sdk/python` |  |
 | os-isolation | **BLOCKED** | `sudo scripts/os_isolation_test.sh` |  |
-| fuzz-smoke | **BLOCKED** | `cargo fuzz run ...` |  |
+| fuzz-smoke | **BLOCKED** | `cargo +nightly fuzz run action_proposal -- -max_total_time=30` |  |
+| parser-robustness | **PASS** | `PROPTEST_CASES=5000 cargo test -p axiom-core -p axiom-policy --test properties --locked` | 18.46 |
 | benchmarks | **UNVERIFIED** | `scripts/run_benchmarks.ps1` |  |
-| docs | **PASS** | `required-documents check` | 0.01 |
+| docs | **PASS** | `required-documents check` | 0.02 |
 
 ## Non-PASS gates and reasons
-
-### tlc-conformance - UNVERIFIED
-
-Reason: trace-conformance tests not implemented yet (Round 3 task)
 
 ### python-tests - UNVERIFIED
 
@@ -38,7 +35,7 @@ Reason: rootless Podman + Linux namespaces are unavailable on this Windows host;
 
 ### fuzz-smoke - BLOCKED
 
-Reason: fuzz targets not implemented yet (Phase 2 follow-up)
+Reason: cargo-fuzz runtime unavailable on this host: libfuzzer-sys requires MSVC on Windows and ASan is unsupported for x86_64-pc-windows-gnu (no MSVC linker installed); targets committed and runnable on Linux/MSVC (fuzz/README.md)
 
 ### benchmarks - UNVERIFIED
 

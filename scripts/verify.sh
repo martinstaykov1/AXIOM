@@ -154,11 +154,22 @@ else
   record_gate os-isolation "OS isolation tests" "UNVERIFIED" "bash scripts/os_isolation_test.sh" "null" "null" "" "isolation test harness not implemented yet"
 fi
 
-if have cargo-fuzz && [[ -d "$ROOT/fuzz" ]]; then
-  run_gate fuzz-smoke "Fuzz smoke" "cargo fuzz list" "" cargo fuzz list
+if [[ -f "$ROOT/fuzz/Cargo.toml" ]]; then
+  if [[ "$(uname -s)" == "Linux" ]] && have cargo-fuzz; then
+    run_gate fuzz-smoke "Parser fuzzing (coverage-guided)" "cargo +nightly fuzz run action_proposal -- -max_total_time=30" "" \
+      cargo +nightly fuzz run action_proposal -- -max_total_time=30
+  else
+    record_gate fuzz-smoke "Parser fuzzing (coverage-guided)" "BLOCKED" "cargo +nightly fuzz run ..." "null" "null" "" \
+      "requires Linux or MSVC host with libFuzzer runtime; see fuzz/README.md"
+  fi
 else
-  record_gate fuzz-smoke "Fuzz smoke" "BLOCKED" "cargo fuzz list" "null" "null" "" "cargo-fuzz/fuzz targets not available"
+  record_gate fuzz-smoke "Parser fuzzing (coverage-guided)" "BLOCKED" "cargo +nightly fuzz run ..." "null" "null" "" "fuzz targets missing"
 fi
+
+export PROPTEST_CASES=5000
+run_gate parser-robustness "Randomized parser robustness" "PROPTEST_CASES=5000 cargo test -p axiom-core -p axiom-policy --test properties --locked" "" \
+  cargo test -p axiom-core -p axiom-policy --test properties --locked
+unset PROPTEST_CASES
 
 if [[ -f "$ROOT/benchmarks/run_benchmarks.sh" ]]; then
   run_gate benchmarks "Benchmark suite" "bash benchmarks/run_benchmarks.sh" "" bash benchmarks/run_benchmarks.sh

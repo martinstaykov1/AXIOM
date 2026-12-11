@@ -1,0 +1,14 @@
+schema = 1
+policy_version = 1
+[mandatory]
+require_approval_operations = ["send_message"]
+[[grants]]
+id = "g"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "read_document"
+resource = "doc:report"
+destination = "documents"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 3

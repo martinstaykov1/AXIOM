@@ -81,4 +81,45 @@ proptest! {
         let approval = sign(&key);
         prop_assert!(key.verify(&approval).is_ok());
     }
+
+    /// Arbitrary UTF-8 inputs to the policy parser must never panic; they either
+    /// validate or are rejected.
+    #[test]
+    fn arbitrary_policy_toml_is_handled_total(text in "\\PC{0,5000}") {
+        let _ = axiom_policy::ValidatedPolicy::load_str(&text);
+    }
+
+    /// Truncations and small insertions of a valid policy document must never
+    /// panic; accepted documents must satisfy the documented invariants.
+    #[test]
+    fn mutated_valid_policy_is_handled_total(
+        cut_ratio in 0u8..=100u8,
+        extra in "[a-z0-9 _:{}.,']{0,60}",
+    ) {
+        let valid = r#"
+schema = 1
+policy_version = 1
+[mandatory]
+require_approval_operations = ["send_message"]
+max_transfer_minor_units = 1000
+allowed_currencies = ["USD"]
+[[grants]]
+id = "g"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "read_document"
+resource = "doc:report"
+destination = "documents"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 3
+"#;
+        let cut = (valid.chars().count() * usize::from(cut_ratio)) / 100;
+        let mutated: String = valid.chars().take(cut).collect::<String>() + &extra;
+        if let Ok(policy) = axiom_policy::ValidatedPolicy::load_str(&mutated) {
+            // Accepted policies are bounded and internally consistent.
+            assert!(policy.grant_count() <= axiom_policy::MAX_GRANTS);
+            assert!(policy.snapshot().version.get() >= 1);
+        }
+    }
 }

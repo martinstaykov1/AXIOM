@@ -35,6 +35,10 @@ sdk/python/.venv/
 # Node / dashboard build output
 node_modules/
 dashboard/dist/
+fuzz/target/
+fuzz/artifacts/
+fuzz/corpus/*/crash-*
+fuzz/corpus/*/timeout-*
 
 # Local AXIOM runtime state (may contain secrets / personal data)
 /.axiom/

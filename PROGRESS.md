@@ -215,3 +215,66 @@ Phase 3 (broker) not started - next round.
 4. Phase 4 fail-closed runtime: Podman command builder + isolation probes with
    unit tests; real isolation gates remain BLOCKED on this Windows host.
 5. Re-run full gates, update EVIDENCE E6 and reports; commit.
+## Round 3 - 2026-12-11 (goal round 3/100)
+
+### Done
+- **Formal/Rust trace conformance implemented** (`crates/axiom-broker/tests/
+  formal_conformance.rs`): the bounded `formal/Axiom.tla` transition system
+  (Config="small", Mode="correct") was ported to Rust, explored exhaustively,
+  and compared against the production kernel for every reachable state,
+  session and action.
+  - Distinct reachable states: **114,620 - exactly TLC's exhaustive count**.
+  - Authorization decisions compared: **458,432**, categories Allow/Deny/
+    RequireApproval: **zero mismatches**.
+  - Model invariants re-checked over all reachable states; 12 session-less
+    states explained (authorization requires a session).
+  - TLC's "states generated" counter differs by 10,064 from the direct sum of
+    successors over the identical state set; the delta is reported by the test
+    and disclosed in EVIDENCE E7.4 (metric counting difference; the
+    conformance target is the distinct state set + decisions).
+- **Fuzzing**: added `fuzz/` cargo-fuzz crate with `action_proposal` and
+  `policy_toml` targets, seed corpus, pinned `libfuzzer-sys 0.4.13`, README.
+  The cargo-fuzz runtime is **BLOCKED on this host** (exact reasons: ASan
+  unsupported for `x86_64-pc-windows-gnu`; `--sanitizer none` fails because
+  `libfuzzer-sys` uses MSVC-only `__pragma`; no MSVC linker). Targets are
+  committed and runnable on Linux/MSVC; the gate reports BLOCKED, never PASS.
+- **Interim parser robustness**: added proptest suites for arbitrary policy
+  TOML, mutated/truncated valid policy documents, arbitrary JSON and truncated
+  proposal documents; new gate `parser-robustness` runs them with
+  `PROPTEST_CASES=5000` (PASS, ~18 s).
+- Gate runners updated: `tlc-conformance` gate now PASS; `fuzz-smoke` BLOCKED
+  with the precise host limitation; `parser-robustness` gate added.
+- Legacy `UnverifiedReason`-based conformance gate and docs updated (EVIDENCE
+  E7/E8/E9, ARCHITECTURE §11, PLAN formal status, fuzz/README.md).
+- **Full gate suite: PASS=12 FAIL=0 BLOCKED=2 UNVERIFIED=2.**
+- Workspace tests: **142 pass** (140 + 2 conformance), clippy `-D warnings`
+  clean, fmt clean.
+
+### Failures / corrections recorded
+- The conformance test initially asserted equality of TLC's "states generated"
+  counter. Investigation showed TLC's counter includes duplicate generation
+  bookkeeping and differs by a constant (10,064) from the direct successor sum,
+  while the distinct reachable state set matches exactly. The assertion now
+  targets the semantic property (state set + decisions) and reports the
+  counter delta explicitly; this is disclosed, not hidden.
+- Clippy found `needless_range_loop`/`manual_contains` in the new test; fixed
+  by iterating with `enumerate()` and `contains()`; semantics unchanged and
+  conformance re-run green.
+- cargo-fuzz attempts produced two documented incompatible-toolchain failures;
+  no fuzzing evidence is claimed.
+
+### Next actions (Round 4)
+1. Phase 5 adapters: `ModelAdapter` trait; deterministic fixture adapter;
+   OpenAI-compatible and Anthropic adapters with hardened reqwest/rustls
+   client (disabled redirects, validated TLS, connect/total deadlines, body
+   limits, quotas, operator-configured endpoints only); no real provider calls
+   without explicit credentials/budget.
+2. Phase 5 gateway: Axum app with `GET /v1/models`, non-streaming
+   `POST /v1/chat/completions` subset, session creation, typed action
+   proposals, execution status and authorized audit routes; hashed scoped API
+   tokens, tenant separation, request limits, loopback default; wire to broker;
+   tower oneshot integration tests.
+3. Phase 4 fail-closed runtime builder: Podman command construction as a pure
+   function with invariant checks + `axiom doctor` probes; isolation test
+   harness remains BLOCKED on this host but unit tests can run.
+4. Then guards (Phase 6), typed tools + SDK (Phase 7), CLI/dashboard (Phase 8).

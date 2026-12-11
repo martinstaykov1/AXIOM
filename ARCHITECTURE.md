@@ -259,12 +259,15 @@ that the invariant is non-vacuous. The checked invariants are
 `NoCapabilityReuseBeyondScope`, `NoCrossTenantAccess`, plus
 `EveryEffectHasReceipt`, `NoDuplicateEffects` and `TypeOK`.
 
-Trace-conformance testing between the formal model and the Rust kernel is the
-next formal task (Round 3): it will cross-check decisions generated over the
-model's reachable state graph against `axiom_core::authz::authorize`. TLA+ is
-finite-state model checking of the *design*; it is not a proof of the Rust
-implementation. Remaining obligations and exact state counts are recorded in
-`EVIDENCE.md` and `formal/tlc-summary.md`.
+Trace-conformance is implemented (`crates/axiom-broker/tests/formal_conformance.rs`):
+the bounded model is ported to Rust, its reachable state set matches TLC's
+exactly (114,620 distinct states for the small configuration), and all 458,432
+(state, session, action) authorization decisions over that graph agree with
+`axiom_core::authz::authorize` (Allow / Deny / RequireApproval categories).
+TLA+ is still finite-state model checking of the *design*, not a proof of the
+Rust implementation; abstraction gaps (MAC cryptography, payloads, real time,
+boundedness) are listed in `EVIDENCE.md` E7. Remaining obligations and exact
+state counts are recorded in `EVIDENCE.md` and `formal/tlc-summary.md`.
 
 ## 12. Observability and performance
 

@@ -183,6 +183,69 @@ tree. Exact timings, commit SHA and environment are in `reports/gates.json`
 | docs | PASS | required documents present |
 
 Summary: **PASS=10 FAIL=0 BLOCKED=2 UNVERIFIED=3**.
+## E7 - Formal/Rust trace conformance (Round 3)
+
+Artifact: `crates/axiom-broker/tests/formal_conformance.rs` (test
+`rust_kernel_matches_tla_authorization_over_reachable_states`).
+
+Method: the bounded `formal/Axiom.tla` transition system (Config = "small",
+Mode = "correct") was ported to Rust, its reachable state graph enumerated
+exhaustively, and for **every reachable state, session and action** the model's
+deterministic `Authorize` decision was compared with the real production kernel
+`axiom_core::authz::authorize` on a faithful mapping of the abstract state into
+typed AXIOM records (capabilities incl. policy version/digest and bounded
+constraints, approvals, labels, mandatory rules, trusted clock, shutdown flag).
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E7.1 | The Rust port reproduces the model's reachable state set exactly: **114,620 distinct states**, identical to TLC's exhaustive exploration (the conformance target). | PASS | conformance test assertion |
+| E7.2 | Over that complete state set: **458,432 (state, session, action) authorization decisions** compared; **zero mismatches** between the TLA+ `Authorize` semantics and the Rust kernel (Allow / Deny / RequireApproval categories). | PASS | conformance test assertion; the 12 session-less reachable states are excluded from decision comparison because authorization requires a session at all (model: deny by absence) |
+| E7.3 | Model safety invariants (effect authority, revocation, shutdown, release label, self-grant/cross-tenant, use-limit, receipt presence, unique operation ids) hold on every reachable state; also checked by TLC. | PASS | `assert_model_invariants` over all 114,620 states |
+| E7.4 | TLC's reported "states generated" counter (883,549) differs by 10,064 from the direct sum of successors over the same reachable state set (873,485); the distinct state set is identical, so decision conformance is unaffected. The delta is reported by the test, not hidden. | PASS (disclosed) | conformance test eprintln/assert; TLC summary |
+| E7.5 | Abstraction gaps are explicit: the model abstracts MAC cryptography (approvals assumed unforgeable; MAC covered separately by unit/property tests), payload contents, and real time; the mapping is documented inline; the model is bounded. | PASS (documented) | test header/comment; this row |
+
+Scope statement: this is trace-conformance evidence for the bounded design, not
+a refinement proof of the Rust implementation.
+## E8 - Fuzzing and randomized parser robustness (Round 3)
+
+Artifacts: `fuzz/` (two cargo-fuzz targets, corpus seeds, pinned `libfuzzer-sys
+0.4.13`, README), `crates/axiom-core/tests/properties.rs`,
+`crates/axiom-policy/tests/properties.rs`.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E8.1 | Coverage-guided fuzz targets are implemented for the two external parser boundaries: strict `ActionProposal`/`Action` JSON and the TOML policy validator, with seed corpora and reproducible instructions. | PASS (code) | `fuzz/fuzz_targets/*.rs`, `fuzz/corpus/`, `fuzz/README.md` |
+| E8.2 | The cargo-fuzz runtime is unavailable on this development host. Exact failures: (a) default build: `error: address sanitizer is not supported for this target` (`x86_64-pc-windows-gnu`); (b) `--sanitizer none`: `libfuzzer-sys` C++ shim uses MSVC-only `__pragma` and fails to compile with MinGW g++. No MSVC linker/build tools are installed. | BLOCKED (host) | captured build logs; `fuzz/README.md`; gate `fuzz-smoke` |
+| E8.3 | A coverage-guided fuzz campaign has NOT been executed and is not claimed; the gate stays BLOCKED until run on Linux or an MSVC host. | UNVERIFIED | gate `fuzz-smoke` = BLOCKED with reason |
+| E8.4 | Interim executable parser-robustness: proptest suites with `PROPTEST_CASES=5000` (arbitrary UTF-8 policy TOML; truncations/insertions of a valid policy; arbitrary/tool-length JSON; truncations of a valid proposal) show no panics and only validated accepted values. This is randomized property testing, not coverage-guided fuzzing, and is reported separately. | PASS | gate `parser-robustness` (18.5 s); `cargo test -p axiom-core -p axiom-policy --test properties` |
+| E8.5 | Un-caught panics in the fuzzed parsers: none observed in the randomized suites; absence of evidence is not evidence of absence. | PARTIAL (documented) | E8.4 |
+
+## E9 - Full gate suite snapshot after Round 3
+
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
+(full) on the Round 3 working tree; a clean-tree re-run is committed with the
+Round 3 evidence commit. Exact timings/environment: `reports/gates.json`.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| fmt | PASS | `cargo fmt --all -- --check` |
+| clippy | PASS | `cargo clippy --workspace --all-targets -- -D warnings` |
+| tests | PASS | 142 tests (140 pre-existing + 2 formal-conformance), 0 failed |
+| release-build | PASS | workspace release build |
+| cargo-audit | PASS | no unfixed advisories |
+| cargo-deny | PASS | advisories/bans/licenses/sources ok |
+| tlc-axiom | PASS | TLA+ matrix: 2 correct configs + 8 mutants |
+| tlc-smoke | PASS | toolchain smoke |
+| tlc-conformance | PASS | full-graph model/Rust decision conformance (E7) |
+| lab-policy | PASS | committed lab policy validates/issuance |
+| parser-robustness | PASS | proptest 5000 cases (E8.4) |
+| python-tests | UNVERIFIED | no Python tests yet (Phases 6-7) |
+| os-isolation | BLOCKED | no rootless Podman/Linux namespaces on this host |
+| fuzz-smoke | BLOCKED | cargo-fuzz runtime unsupported on this Windows-GNU host (E8.2) |
+| benchmarks | UNVERIFIED | harness not implemented (Phase 9) |
+| docs | PASS | required documents present |
+
+Summary: **PASS=12 FAIL=0 BLOCKED=2 UNVERIFIED=2**.
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a

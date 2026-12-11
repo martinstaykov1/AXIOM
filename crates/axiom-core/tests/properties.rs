@@ -199,4 +199,24 @@ proptest! {
         );
         let _ = serde_json::from_str::<ActionProposal>(&json);
     }
+
+    /// Truncations of a valid proposal JSON document must never panic and must
+    /// either parse to a valid proposal or be rejected.
+    #[test]
+    fn truncated_proposal_json_is_handled_total(
+        cut_ratio in 0u8..=100u8,
+        extra in "[\\n\\t {}:,\"a-z0-9]{0,40}",
+    ) {
+        let valid = format!(
+            r#"{{"session":"{SESSION}","action":{{"operation":"send_message","inbox":"inbox:team","recipient":"bob","body":"hello"}}}}"#
+        );
+        let cut = (valid.chars().count() * usize::from(cut_ratio)) / 100;
+        let truncated: String = valid.chars().take(cut).collect();
+        let input = format!("{truncated}{extra}");
+        let parsed = serde_json::from_str::<ActionProposal>(&input);
+        if let Ok(proposal) = parsed {
+            prop_assert!(proposal.validate().is_ok());
+            let _ = proposal.action.digest();
+        }
+    }
 }

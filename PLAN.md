@@ -7,12 +7,13 @@
 > Status values: `TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED`, `UNVERIFIED`,
 > `DEFERRED`.
 >
-> Current status: **Phases 0-3 DONE.** Phase 3 delivered the execution broker
-> (SQLite WAL store, linearization point, receipts, approvals, revocation,
-> emergency stop, crash recovery, hash-chained audit; 28 broker tests) and the
-> formal `formal/Axiom.tla` model (2 correct configurations + 8 invariant-
-> breaking mutants under TLC). Next: trace-conformance tests, then Phase 4
-> (local runtime and OS-isolation evidence) and Phase 5 (gateway/adapters).
+> Current status: **Phases 0-3 DONE; formal verification DONE for the bounded
+> design (TLC: 2 correct configurations + 8 non-vacuous mutants; trace
+> conformance: 114,620-state graph, 458,432 kernel decisions, zero mismatches).**
+> Fuzz targets are implemented but the cargo-fuzz runtime is BLOCKED on this
+> Windows-GNU host (documented in `fuzz/README.md`); randomized parser
+> robustness runs as a separate gate. Next: Phase 5 (Axum gateway + model
+> adapters), Phase 4 fail-closed runtime builder, then guards/tools/SDK.
 
 ## Global targets (hypotheses, not claims)
 
@@ -186,8 +187,11 @@ gates PASS; remaining failures disclosed; goal completion evidence assembled.
   policy update, crash recovery; invariants I1-I8 + receipt integrity).
   Two correct TLC configurations pass exhaustively on their bounded state
   spaces; eight intentional mutants each produce a counterexample for the
-  removed check (non-vacuous enforcement). Trace-conformance tests between the
-  formal model and the Rust kernel are the next formal task (Round 3).
+  removed check (non-vacuous enforcement). Trace-conformance is DONE: the
+  bounded model is ported to Rust, its distinct reachable state set matches
+  TLC exactly (114,620), and 458,432 authorization decisions over that graph
+  match the production kernel with zero mismatches (EVIDENCE E7). Remaining
+  proof obligations: refinement proof, MAC/crypto abstraction, real-time model.
 - **Windows/WSL2**: development + fixture tests on Windows; portable reference
   (Podman/isolation) `BLOCKED` on Windows, validated on Linux/WSL2 where
   feasible.
