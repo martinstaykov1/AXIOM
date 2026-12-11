@@ -246,6 +246,63 @@ Round 3 evidence commit. Exact timings/environment: `reports/gates.json`.
 | docs | PASS | required documents present |
 
 Summary: **PASS=12 FAIL=0 BLOCKED=2 UNVERIFIED=2**.
+## E10 - Phase 5 model adapters (Round 4)
+
+Artifact: `crates/axiom-adapters` (21 tests: 16 unit + 5 loopback-HTTP
+integration tests).
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E10.1 | `ModelAdapter` trait implemented with closed typed request/response and a sanitized closed error enum; four adapters: OpenAI-compatible HTTPS (also DeepSeek-compatible shape), Anthropic Messages HTTPS, local llama.cpp (loopback-only OpenAI-compatible), deterministic adversarial fixture (no I/O). | PASS | `model_adapter` trait; unit tests per adapter; `cargo test -p axiom-adapters` |
+| E10.2 | Hardening: remote endpoints must be HTTPS; plain HTTP only for explicitly opted-in loopback; userinfo/scheme/garbage URLs rejected; redirects disabled; connect/total deadlines; request/response byte limits; per-adapter concurrency semaphore + fixed-window rate quota; TLS validated with rustls (optional private roots); API keys zeroizing, redacted, env-only. | PASS | `config.rs` tests (`remote_config_requires_https`, `loopback_http_allowed_only_for_local`, `rejects_userinfo_and_bad_schemes`, `api_key_is_redacted_and_validated`, `rate_limiter_enforces_fixed_window`) |
+| E10.3 | HTTP behaviour against a local loopback server: request forwarded with configured upstream model (never client-controlled), redirect not followed, oversized response rejected before reading, non-success status mapped without provider body, invalid schema rejected. | PASS | `tests/http_behavior.rs` (5 tests) |
+| E10.4 | Fixture adapter is deterministic and scripted (reply/failure/delay), exposes call counts, and its adversarial script is text-only (cannot cause effects; effects require typed broker authorization). | PASS | `fixture.rs` tests |
+| E10.5 | Real provider endpoints (OpenAI/Anthropic/DeepSeek) were NOT contacted: no credentials/budget were provided, and no mock success is presented as real-provider success. Synthetic HTTPS upstream integration test not yet implemented. | UNVERIFIED | this row; planned with rcgen/rustls |
+
+## E11 - Phase 5 gateway (Round 4)
+
+Artifact: `crates/axiom-gateway` (19 tests: 8 unit + 11 end-to-end over tower
+`oneshot`). No sockets are bound in tests.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E11.1 | Scoped 256-bit API tokens: raw token shown once, only SHA-256 hash stored, constant-time authentication, malformed/unknown/revoked tokens rejected; independent 256-bit admin credential for the separate admin listener. | PASS | `auth.rs` tests; gateway tests (401 cases) |
+| E11.2 | Public routes: `/healthz` (no auth), `/v1/models`, non-streaming `/v1/chat/completions`, `POST /v1/sessions`, `GET /v1/sessions/{id}`, `POST /v1/sessions/{id}/actions`, `GET /v1/actions/{operation_id}`, `GET /v1/audit`; `x-axiom-policy-version` response header. | PASS | `tests/gateway_api.rs` (11 tests) |
+| E11.3 | OpenAI-compatible subset rejects unsupported features explicitly (`stream:true`, `tools`, `functions`, `n>1`, `logprobs`, `response_format`, unknown fields, tool/function messages) and unknown model routes with `model_not_found`; unknown action operations are rejected by the closed `Action` schema. | PASS | `unsupported_chat_features_are_rejected_explicitly`, `models_list_and_unknown_model_rejection`, `typed_action_executes_through_broker...` |
+| E11.4 | Tenant/session separation: a token can only read/use sessions and receipts of its own tenant and principal (cross-tenant access returns 404). | PASS | `scope_enforcement_and_session_tenant_separation`; receipt cross-tenant test |
+| E11.5 | Remote model destinations are default-deny data releases: without an exact `(tenant, adapter id, confidentiality ceiling)` grant the gateway returns 403 `release_denied` and audits `ModelCallBlocked`; with the grant the release gate passes and the call is attempted (unreachable test endpoint yields sanitized 502). | PASS | `remote_model_release_is_default_deny` |
+| E11.6 | Typed actions execute through the broker; public receipt/audit views omit capability ids, approval ids and idempotency keys (serialized response asserted not to contain them). | PASS | `typed_action_executes_through_broker_and_hides_capability_id`; `audit_route_is_scoped_and_hides_authority_records` |
+| E11.7 | Admin plane (separate router/listener, independent credential): status, approve/reject pending approvals, revoke session, emergency stop, policy reload, token issuance. Admin routes are absent from the public router; wrong admin token rejected. | PASS | `admin_approval_flow_and_emergency_stop`, `admin_can_issue_tokens_used_by_public_api` |
+| E11.8 | Approval flow end-to-end: propose approval-gated action → `approval_required` → admin approval → re-proposal executes exactly once; emergency stop → subsequent proposal denied `shutdown`. Audit scope enforced. | PASS | same tests |
+| E11.9 | Request body limits enforced (413), default loopback binds, non-loopback bind requires explicit opt-in, release grants and resource labels are operator-configured with default deny/absent fail-closed behaviour. | PASS | `request_body_limit_is_enforced`; config unit tests |
+| E11.10 | Not implemented / not claimed: guarded SSE streaming (rejected explicitly), synthetic-HTTPS upstream integration test, Unix-socket admin transport, dashboard/CLI integration, per-token rate limiting. | UNVERIFIED | tracked in PLAN/ARCHITECTURE §8 |
+
+## E12 - Full gate suite snapshot after Round 4
+
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
+(full) on the Round 4 working tree; a clean-tree re-run is committed with the
+Round 4 evidence commit. Exact timings/environment: `reports/gates.json`.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| fmt | PASS | `cargo fmt --all -- --check` |
+| clippy | PASS | `cargo clippy --workspace --all-targets -- -D warnings` |
+| tests | PASS | **185 tests**, 0 failed across the workspace |
+| release-build | PASS | workspace release build |
+| cargo-audit | PASS | no unfixed advisories |
+| cargo-deny | PASS | advisories/bans/licenses/sources ok |
+| tlc-axiom | PASS | TLA+ matrix: 2 correct configs + 8 mutants |
+| tlc-smoke | PASS | toolchain smoke |
+| tlc-conformance | PASS | full-graph model/Rust decision conformance (E7) |
+| lab-policy | PASS | committed lab policy validates/issuance |
+| parser-robustness | PASS | proptest 5000 cases (E8.4) |
+| python-tests | UNVERIFIED | no Python guard/SDK tests yet (Phases 6-7) |
+| os-isolation | BLOCKED | no rootless Podman/Linux namespaces on this host |
+| fuzz-smoke | BLOCKED | cargo-fuzz runtime unsupported on this Windows-GNU host (E8.2) |
+| benchmarks | UNVERIFIED | harness not implemented (Phase 9) |
+| docs | PASS | required documents present |
+
+Summary: **PASS=12 FAIL=0 BLOCKED=2 UNVERIFIED=2**.
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a

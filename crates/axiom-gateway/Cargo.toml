@@ -27,10 +27,13 @@ http.workspace = true
 async-trait.workspace = true
 # transitive pin: see workspace Cargo.toml comment (windows-gnu socket2 cfg bug)
 socket2.workspace = true
+getrandom.workspace = true
+zeroize.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
 reqwest.workspace = true
+http-body-util = "=0.1.5"
 
 [lints]
 workspace = true

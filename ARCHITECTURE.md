@@ -194,26 +194,41 @@ llama.cpp only in non-isolated "reference inference" mode clearly labelled
 
 ## 8. Model adapters and gateway
 
+Implemented in Phase 5 (`axiom-adapters`, `axiom-gateway`):
+
 - `ModelAdapter` trait: `complete(ModelRequest) -> ModelResponse` (async,
-  bounded), with per-adapter policy for endpoint allow-list, TLS
-  (rustls), redirects disabled, connect/read deadlines, max request/response
-  bytes, quotas and retry classification (only idempotent reads retried).
-- Adapters: OpenAI-compatible (OpenAI/DeepSeek-compatible), Anthropic
-  Messages, local llama.cpp (Unix socket/loopback), deterministic adversarial
-  fixture (test double with reproducible malicious outputs).
-- Gateway exposes a deliberately small OpenAI-compatible subset
-  (`POST /v1/chat/completions` non-streaming, `GET /v1/models`) plus AXIOM
-  routes (sessions, action proposals, execution status, authorized audit read).
-  Unsupported features are rejected with explicit errors, never silently
-  ignored. The model-controlled `model` field is validated against configured
-  routes; model-controlled URLs are impossible.
-- Streaming: protected mode buffers the complete model response, runs guards,
-  then emits SSE chunks (measured latency cost reported). STRICT profile
-  responses are constructed from trusted templates + validated fields only.
-- ASSISTANT profile: layered empirical safeguards (deterministic pattern/format
-  checks + isolated Granite Guardian classifier on prompt and full response);
-  guard failures are fail-closed for protected outputs. Guard results are
-  labelled `empirical`, never "guarantee".
+  bounded, closed error enum). Four implementations: OpenAI-compatible HTTPS
+  (also DeepSeek-compatible), Anthropic Messages HTTPS, local llama.cpp
+  (loopback-only OpenAI-compatible) and a deterministic adversarial fixture
+  (no I/O).
+- Hardening: operator-configured endpoints only (the client never supplies a
+  URL or upstream model id); remote endpoints must be HTTPS; plain HTTP is
+  allowed only for explicitly opted-in loopback local inference; redirects are
+  disabled; connect/total deadlines, request/response size limits, per-adapter
+  concurrency semaphores and fixed-window rate quotas are mandatory; TLS is
+  validated with rustls (operator-provided private roots supported); API keys
+  are zeroizing and redacted, read from environment variables only and never
+  logged; responses are schema-checked and bounded.
+- Gateway: scoped 256-bit API tokens stored only as SHA-256 hashes
+  (constant-time comparison), default loopback binds, `GET /v1/models`,
+  non-streaming `POST /v1/chat/completions` (explicit rejection of streaming,
+  tools/functions, multiple choices, logprobs, response_format and unknown
+  fields), session creation, typed action proposals routed to the broker,
+  execution-status receipts, and tenant-scoped audit reads. Public receipts and
+  audit views deliberately omit capability/approval identifiers and
+  idempotency keys. The administrative plane is a **separate listener** with an
+  independent 256-bit admin token (approve/reject, revoke session, emergency
+  stop, policy reload, token issuance).
+- Data-release control: calls to `Remote` model destinations are default-deny
+  and require an exact operator release grant `(tenant, adapter id, maximum
+  confidentiality)`; denied releases are audited. Release grants currently live
+  in gateway configuration (operator file/env); moving them into the versioned
+  policy engine is a tracked item.
+- Not yet implemented (tracked, not claimed): guarded SSE streaming (currently
+  rejected explicitly), synthetic-HTTPS upstream integration test (planned with
+  rcgen/rustls), Unix-socket admin transport, and the guard classifier
+  integration (Phase 6). Guard results will always be labelled `empirical`,
+  never "guarantee".
 
 ## 9. Storage and audit
 

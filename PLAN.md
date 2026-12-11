@@ -8,12 +8,14 @@
 > `DEFERRED`.
 >
 > Current status: **Phases 0-3 DONE; formal verification DONE for the bounded
-> design (TLC: 2 correct configurations + 8 non-vacuous mutants; trace
-> conformance: 114,620-state graph, 458,432 kernel decisions, zero mismatches).**
-> Fuzz targets are implemented but the cargo-fuzz runtime is BLOCKED on this
-> Windows-GNU host (documented in `fuzz/README.md`); randomized parser
-> robustness runs as a separate gate. Next: Phase 5 (Axum gateway + model
-> adapters), Phase 4 fail-closed runtime builder, then guards/tools/SDK.
+> design; Phase 5 core DONE** (hardened model adapters: OpenAI-compatible,
+> Anthropic, loopback llama.cpp, deterministic fixture; Axum gateway with
+> scoped hashed tokens, loopback-only default binds, OpenAI-compatible subset,
+> session/action/receipt/audit routes wired to the broker, default-deny remote
+> release control, separate admin plane; 185 workspace tests). Remaining
+> Phase 5 items (guarded SSE streaming, synthetic-HTTPS upstream test,
+> Unix-socket admin transport) are tracked. Next: Phase 4 fail-closed Podman
+> runtime builder, then Phase 6 guards and Phase 7 typed tools + SDK.
 
 ## Global targets (hypotheses, not claims)
 
@@ -122,6 +124,18 @@ validation required, self-signed rejected unless test CA configured); request
 limits; token/tenant isolation; SSRF impossible via model-controlled URL
 (there is no URL field); no secret in responses/logs.
 
+**Status:** CORE DONE (Round 4): `axiom-adapters` (OpenAI-compatible HTTPS,
+Anthropic Messages HTTPS, loopback llama.cpp, deterministic adversarial
+fixture; hardened client, size/deadline/quotas, redacted zeroizing keys) and
+`axiom-gateway` (scoped hashed API tokens, loopback-only default binds,
+non-streaming OpenAI-compatible subset with explicit unsupported-feature
+rejection, sessions, typed actions through the broker, public receipts without
+authority records, tenant-scoped audit, default-deny remote release grants,
+separate admin plane with independent credential: approve/reject, revoke,
+emergency stop, policy reload, token issuance). 185 workspace tests;
+end-to-end gateway tests over tower `oneshot`. Still open: guarded SSE
+streaming (currently rejected), synthetic-HTTPS upstream test, Unix-socket
+admin transport, guard integration (Phase 6).
 ## Phase 6 — Communication safeguards
 
 **Dirs:** `guard/`, `policies/`.

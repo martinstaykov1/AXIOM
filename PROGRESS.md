@@ -278,3 +278,71 @@ Phase 3 (broker) not started - next round.
    function with invariant checks + `axiom doctor` probes; isolation test
    harness remains BLOCKED on this host but unit tests can run.
 4. Then guards (Phase 6), typed tools + SDK (Phase 7), CLI/dashboard (Phase 8).
+## Round 4 - 2026-12-11 (goal round 4/100)
+
+### Done
+- **Phase 5 model adapters** (`axiom-adapters`, 21 tests): closed
+  `ModelAdapter` trait; OpenAI-compatible HTTPS (also DeepSeek-compatible
+  shape), Anthropic Messages HTTPS, loopback llama.cpp-compatible adapter, and
+  deterministic adversarial fixture. Hardened client: operator-configured
+  endpoints only, HTTPS required for remote, plain HTTP only for explicitly
+  opted-in loopback, userinfo/scheme rejection, redirects disabled,
+  connect/total deadlines, request/response byte limits, concurrency semaphore
+  + fixed-window quotas, rustls TLS with optional private roots, zeroizing
+  redacted env-only API keys. Loopback-HTTP integration tests cover request
+  forwarding, redirect refusal, oversized responses, status mapping and schema
+  rejection. Real providers were NOT called (no credentials/budget);
+  synthetic-HTTPS upstream test still open.
+- **Phase 5 gateway** (`axiom-gateway`, 19 tests: 8 unit + 11 end-to-end over
+  tower `oneshot`): scoped 256-bit hashed API tokens with constant-time
+  authentication; loopback-only default binds; `/healthz`, `/v1/models`,
+  non-streaming `/v1/chat/completions`, sessions, typed action proposals through
+  the broker, execution-status receipts, tenant-scoped audit; explicit
+  rejection of streaming/tools/functions/n>1/logprobs/response_format/unknown
+  fields; `x-axiom-policy-version` header; public receipt/audit views strip
+  capability/approval ids and idempotency keys; remote model calls are
+  default-deny data releases requiring an exact operator release grant (denied
+  releases audited); separate admin listener with independent 256-bit
+  credential (approve/reject, revoke session, emergency stop, policy reload,
+  token issuance); admin routes absent from public router; body limits (413).
+- Core/broker additions: audit kinds `ModelCall`/`ModelCallFailed`/
+  `ModelCallBlocked`; `Broker::session` and `Broker::record_event`.
+- Docs updated: ARCHITECTURE §8 (implemented design + explicit not-yet list),
+  SPECIFICATION §12 implementation note (release grants currently operator
+  config, default deny), PLAN Phase 5 core status, EVIDENCE E10/E11/E12,
+  PROGRESS.
+- **Full suite: PASS=12 FAIL=0 BLOCKED=2 UNVERIFIED=2; workspace 185 tests**;
+  fmt/clippy clean; TLA+ matrix and trace conformance remain green.
+
+### Failures / corrections recorded
+- Adapter unit tests initially tried to construct a remote config with `http`
+  and expected `.expect("shape")` to succeed; the constructor correctly
+  validates and returns `Err`, so the tests were fixed to mutate a valid config
+  instead (no production change).
+- Gateway first compile: missing `Debug` for `ModelRouter`; `match kind` on
+  `&&str` in error code mapping; a non-existent `BrokerError::Shutdown` arm;
+  unused import; all fixed.
+- Gateway body-limit test returned 400 instead of 413 because *all* JSON
+  extractor rejections were mapped to `invalid_json`; the mapping now maps
+  payload-too-large to 413 and missing content-type explicitly.
+- Clippy fixes: collapsible_if, double_must_use, field_reassign_with_default,
+  while_let_loop in test server, `len_without_is_empty` (added
+  `TokenStore::is_empty`).
+- Loopback test-server loop rewritten after clippy; a stray brace from the
+  mechanical edit was caught by compilation and removed.
+
+### Next actions (Round 5)
+1. Phase 4 fail-closed local runtime: pure Podman command builder (rootless,
+  read-only rootfs, no network, dropped caps, no-new-privileges, seccomp, PID/
+  memory/CPU limits, ro weights, single IPC socket, no home/engine-socket
+  mounts) + post-start `podman inspect` verification + fail-closed manager
+  (never fall back to a subprocess) + `doctor` probes; unit tests on this host,
+  isolation script BLOCKED/UNVERIFIED locally (no Podman/Linux userspace).
+2. Phase 6 communication safeguards: deterministic checks + STRICT profile
+  response templates + isolated local Granite Guardian 3.1 2B guard service
+  (pinned revision; Python); gateway buffering, fail-closed guard failures,
+  measured guard overhead; if model weights cannot be fetched/executed in the
+  round, report BLOCKED/UNVERIFIED honestly and still ship the deterministic
+  layer + protocol.
+3. Synthetic HTTPS upstream test with rcgen/rustls for remote adapters/gateway.
+4. Then Phase 7 typed tools + fixtures + Python SDK, Phase 8 CLI/dashboard.

@@ -62,6 +62,12 @@ pub enum AuditKind {
     GuardBlocked,
     /// Guard failed and the system failed closed.
     GuardFailedClosed,
+    /// A model call was authorized and attempted.
+    ModelCall,
+    /// A model call failed or was rejected by the adapter.
+    ModelCallFailed,
+    /// A model call was blocked before any data was released.
+    ModelCallBlocked,
     /// Data release denied by label rules.
     ReleaseDenied,
     /// Administrative authentication failure.
@@ -92,6 +98,9 @@ impl AuditKind {
             Self::RecoveryCompleted => "recovery_completed",
             Self::GuardBlocked => "guard_blocked",
             Self::GuardFailedClosed => "guard_failed_closed",
+            Self::ModelCall => "model_call",
+            Self::ModelCallFailed => "model_call_failed",
+            Self::ModelCallBlocked => "model_call_blocked",
             Self::ReleaseDenied => "release_denied",
             Self::AdminAuthFailure => "admin_auth_failure",
         }

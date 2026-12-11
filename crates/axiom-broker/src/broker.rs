@@ -617,6 +617,39 @@ impl Broker {
         self.inner.store.recover(now)
     }
 
+    /// Session lookup (used by the gateway for tenant/session separation and
+    /// status display).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BrokerError`] on storage failure.
+    pub fn session(&self, session: &SessionId) -> Result<Option<Session>, BrokerError> {
+        self.inner.store.session(session)
+    }
+
+    /// Append a trusted, gateway-originated audit event (e.g. model call
+    /// outcomes) to a tenant's hash chain. The detail text must be trusted and
+    /// must not contain prompts, responses or secrets.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BrokerError`] on storage failure.
+    pub fn record_event(
+        &self,
+        tenant: &TenantId,
+        kind: AuditKind,
+        session: Option<SessionId>,
+        detail: &str,
+        at: Timestamp,
+    ) -> Result<(), BrokerError> {
+        let mut event = AuditEvent::new(0, at, tenant.clone(), kind, bounded_detail(detail));
+        if let Some(session) = session {
+            event = event.with_session(session);
+        }
+        self.inner.store.append_audit(event)?;
+        Ok(())
+    }
+
     /// Receipt lookup.
     ///
     /// # Errors

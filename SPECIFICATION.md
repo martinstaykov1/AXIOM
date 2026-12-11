@@ -375,6 +375,17 @@ or mis-bound approval therefore fails closed.
 The chain is verified on audit read; a break is reported, never silently
 repaired. Audit rows are append-only (no UPDATE/DELETE through the API).
 
+Implementation note (Phase 5): the public listeners are loopback-only by
+default and non-loopback binds require explicit operator opt-in. Model calls to
+remote providers are **data releases** and are denied unless an exact operator
+release grant `(tenant, adapter id, maximum confidentiality)` matches; the
+release decision is audited. These release grants currently live in gateway
+configuration rather than in the versioned policy document (tracked migration).
+Streaming, tools/functions, multiple choices, logprobs, `response_format` and
+unknown request fields are rejected explicitly for the protected surface.
+Public receipts and audit responses omit capability/approval identifiers. The
+administrative plane is a separate loopback listener with an independent
+256-bit admin credential.
 ## 12. HTTP API (gateway)
 
 Auth: `Authorization: Bearer <api-token>`; tokens are 256-bit, stored as
