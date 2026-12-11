@@ -1,0 +1,23 @@
+[package]
+name = "axiom-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "AXIOM core: pure typed data model, canonical encoding and deterministic authorization kernel"
+
+[dependencies]
+serde.workspace = true
+sha2.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+time.workspace = true
+unicode-normalization.workspace = true
+getrandom.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,22 @@
+# Normalize line endings so Linux/WSL2 scripts and Windows scripts both work.
+* text=auto eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.rs text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.tla text eol=lf
+*.cfg text eol=lf
+*.py text eol=lf
+*.ts text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+Cargo.lock text eol=lf
+# Binary artifacts must never be normalized (none are committed, but be safe).
+*.gguf binary
+*.jar binary
+*.png binary
+*.jpg binary

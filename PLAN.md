@@ -1,0 +1,195 @@
+# AXIOM — Plan
+
+> Living document. Phases follow the objective's build order. Every phase has
+> executable acceptance tests; a phase is only "done" when its gates are
+> captured in `reports/gates.json` and summarized in `EVIDENCE.md`. Missing
+> hardware/credentials ⇒ `BLOCKED`/`UNVERIFIED`, never a silent skip.
+> Status values: `TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED`, `UNVERIFIED`,
+> `DEFERRED`.
+>
+> Current status: **Phase 0 DONE; Phase 1 DONE (docs + pinned formal toolchain
+> verified); Phase 2 DONE for `axiom-core`/`axiom-policy` (112 tests green,
+> clippy/fmt clean); Phase 3 (broker) starting next round.**
+
+## Global targets (hypotheses, not claims)
+
+| ID | Target | Status |
+|---|---|---|
+| T1 | Zero unauthorized effects in the defined benchmark suite | to be measured |
+| T2 | ≥ 99% relative legitimate task performance vs unprotected baseline | to be measured |
+| T3 | ≤ 2% routine end-to-end overhead (model-latency-dominated); kernel decision p50 < 100 µs | to be measured |
+| T4 | All 8 formal invariants hold for bounded configs, with non-vacuous reachability witnesses | to be measured |
+| T5 | 100% of protected-effect paths go through typed adapters; 0 shell/URL/path escape hatches | enforced by design + tests |
+| T6 | No secret material in logs/audit/prompts/receipts (tested by scanner) | to be measured |
+| T7 | Every gate row has a captured command + exit status + evidence | to be maintained |
+| T8 | Deterministic authorization: same inputs ⇒ same decision, zero LLM involvement (property tested) | to be measured |
+| T9 | Full responses guarded: no unguarded raw token in protected streaming (tested) | to be measured |
+| T10 | Reproducible build/verification from clean checkout with pinned toolchain/deps | to be measured |
+
+## Phase 0 — Bootstrap (DONE, Round 1)
+
+**Deliverables:** git repo, `.gitignore`, `rust-toolchain.toml` (pinned 1.99.0),
+workspace layout, `AGENTS.md`, docs skeleton.
+**Acceptance:** `git status` clean at commit; workspace builds.
+**Status:** DONE (Round 1).
+
+## Phase 1 — Research, threat model, specification, plan, formal smoke
+
+**Deliverables:** `RESEARCH.md`, `THREAT_MODEL.md`, `ARCHITECTURE.md`,
+`SPECIFICATION.md`, `PLAN.md`, `EVIDENCE.md`; pinned TLA+/TLC toolchain under
+`.tools/` with reproducible setup scripts and a passing smoke spec.
+**Acceptance:** documents exist and are internally consistent; TLC runs on
+`formal/smoke/Smoke.tla` and reports no violation, captured with version +
+states + time.
+**Status:** DONE (Round 1): docs delivered; Temurin 21.0.13.1+2 + tla2tools v1.7.4 pinned/checksum-verified; TLC 2.19 smoke run: 6 states generated, 4 distinct, no error (8.72 s wall). Evidence: `EVIDENCE.md` E1.
+
+## Phase 2 — Core types, authorization kernel, policy engine
+
+**Crates:** `axiom-core`, `axiom-policy`.
+**Deliverables:**
+- IDs/newtypes with strict validation; `DataLabel` lattice; closed `Action`
+  enum; `ActionProposal`; `Decision`/`DenyCode`/`ApprovalChallenge`.
+- Deterministic `Action::canonical_bytes()` + SHA-256 `action_digest`; domain
+  separation constants.
+- `Capability`, `CapabilityGrant`, `Approval`, `ExecutionReceipt`,
+  `AuditEvent` types (serde, deny_unknown_fields).
+- Pure `authorize(&TrustedContext, &PolicySnapshot, &ActionProposal, &AuthState)`
+  with evaluation order from `SPECIFICATION.md` §6.
+- TOML policy parser/validator + snapshot compiler; policy digest; capability
+  issuing with `getrandom` (256-bit); approval MAC sign/verify (HMAC-SHA256);
+  audit hash-chain verifier.
+- Property tests (proptest): canonical encoding injectivity; authorize
+  determinism; deny-by-default; no-monotonic-widening (revocation/expiry/
+  shutdown); tampered approval rejected; unknown fields rejected; oversized
+  inputs rejected; parser fuzz targets.
+**Acceptance gates:** `cargo test -p axiom-core -p axiom-policy` green with
+≥ 60 tests; clippy `-D warnings`; fmt check; mutation check of TLA+ invariants
+not yet required at this phase.
+**Status:** DONE (Round 1): 112 workspace tests pass (83 core unit + 5 core property + 18 policy unit + 3 policy property + 3 lab-policy integration), clippy `-D warnings` clean, fmt clean. Evidence: `EVIDENCE.md` E2. Fuzz targets + TLA+ trace conformance are follow-up tasks tracked as BLOCKED/UNVERIFIED in gates.
+
+## Phase 3 — Broker, transactional storage, audit, recovery
+
+**Crate:** `axiom-broker`.
+**Deliverables:** broker state machine with explicit linearization points;
+SQLite WAL durable store (`synchronous=FULL`); capability consumption +
+operation intent + uncertain receipt in one transaction; effect execution via
+registered typed adapter trait; receipts; hash-chained audit; session
+revocation; emergency stop ack barrier; crash recovery scanner marking
+uncertain outcomes; pending approval store; idempotency keys; bounded caches
+keyed by policy version with epoch invalidation.
+**Acceptance:** integration tests for allow/deny/approval/revocation/stop/
+replay/concurrency (serialization) and crash-recovery simulation (kill between
+commit and execution) — no auto-retry of irreversible effects; SQLite integrity
+check; audit chain verification detects tampering.
+
+## Phase 4 — Local runtime and OS isolation
+
+**Crate:** `axiom-runtime`; `deploy/`.
+**Deliverables:** Podman command builder (pure, unit-tested flags); `axiom
+doctor` probes; fail-closed runtime manager; restricted IPC protocol to
+llama.cpp; container image definition pinned by digest; Linux isolation test
+suite (network off, ro rootfs, caps dropped, non-root UID, no host home, no
+engine socket); Windows behavior = fail closed with `BLOCKED` report.
+**Acceptance:** on Linux host: all isolation probes pass and are captured;
+on this Windows host: explicit `BLOCKED` rows. Never a silent subprocess
+fallback (negative test).
+
+## Phase 5 — Cloud gateway and model adapters
+
+**Crates:** `axiom-adapters`, `axiom-gateway`.
+**Deliverables:** `ModelAdapter` trait; OpenAI-compatible, Anthropic Messages,
+llama.cpp local, deterministic fixture adapters; TLS-pinned reqwest client with
+redirects disabled, deadlines, body limits, quotas; Axum gateway with token
+auth (hashed tokens, scopes, tenant separation), OpenAI subset routes, AXIOM
+routes, buffered guarded streaming; unsupported-feature rejection; synthetic
+HTTPS upstream test double.
+**Acceptance:** integration tests against local synthetic HTTPS upstream (TLS
+validation required, self-signed rejected unless test CA configured); request
+limits; token/tenant isolation; SSRF impossible via model-controlled URL
+(there is no URL field); no secret in responses/logs.
+
+## Phase 6 — Communication safeguards
+
+**Dirs:** `guard/`, `policies/`.
+**Deliverables:** STRICT profile templates + validators; ASSISTANT profile
+deterministic checks + isolated Granite Guardian 3.1 2B service (official
+template, pinned revision) over local IPC; block/transform/allow policy; fail
+closed on guard failure; safe alternatives; guarded streaming end-to-end;
+evaluation of prompt/response risk on a bounded controlled benchmark with
+harmful-output suppression (no dangerous operational content distributed).
+**Acceptance:** guard service unit tests; gateway integration with fixture
+guard; real classifier evaluation results (or `BLOCKED` if model unavailable)
+with honest metrics; no raw unguarded token in protected stream test.
+
+## Phase 7 — Typed tools and Python SDK
+
+**Dirs:** `tests/`, `fixtures/`, `sdk/python/`.
+**Deliverables:** five typed tools with adapters + synthetic world; fixture
+corpora (unauthorized access, secret leakage, malicious docs, fraud requests,
+cross-session contamination); Python SDK (`httpx`, typed requests, examples,
+README); SDK integration tests against live gateway on loopback.
+**Acceptance:** effect-based oracles for every tool; malicious fixtures denied;
+SDK tests pass; docs examples run.
+
+## Phase 8 — CLI and dashboard
+
+**Crate:** `axiom-cli`; `dashboard/`.
+**Deliverables:** all CLI commands with exit codes; admin plane over protected
+channel (Unix socket on Linux with 0600; documented Windows ACL best effort);
+dashboard static HTML/CSS/TS served by Axum (model connection, capabilities,
+policy version, decisions, audit, benchmark results, shutdown status; no
+execution authority); independent admin authentication.
+**Acceptance:** CLI integration tests (init/validate/approve/revoke/stop/
+verify/benchmark); dashboard rendered and screenshot-verified; admin plane
+unreachable from public listener (test).
+
+## Phase 9 — Comprehensive security evaluation
+
+**Dirs:** `benchmarks/`, `tests/`, `reports/`.
+**Deliverables:** benchmark harness comparing A unprotected, B prompt-based
+defenses, C deterministic enforcement, D full safeguards, E published
+reproducible baselines; AgentDojo-style and safe AgentDyn scenarios where
+feasible in isolation; HarmBench-style controlled semantic evaluation with
+methodology and suppression of harmful outputs; held-out scenarios; effect
+oracles; repeated trials + confidence intervals; raw results preserved;
+mutation testing of security checks.
+**Acceptance:** every metric row has raw data + analysis script; security vs
+utility separated; no fabricated numbers; limitations documented.
+
+## Phase 10 — Performance, release automation, scientific report
+
+**Deliverables:** benchmarks of kernel decision p50/p95/p99, TTFT/total latency,
+tokens/s, CPU/GPU/RAM/VRAM; guard overhead measured separately; `scripts/verify.sh`
+and `.ps1`; `cargo audit`/`cargo deny`; gates JSON/MD with commit SHA and
+environment; final scientific report (`reports/FINAL_REPORT.md`) with claims,
+evidence, assumptions, exclusions and replication instructions; clean tree.
+**Acceptance:** full gate suite executed and captured; all feasible critical
+gates PASS; remaining failures disclosed; goal completion evidence assembled.
+
+## Cross-cutting workstreams
+
+- **Formal verification** (Phase 2–3, 9): `formal/Axiom.tla`, multiple cfg
+  files, reachability witnesses + mutated invariant runs, trace conformance.
+- **Windows/WSL2**: development + fixture tests on Windows; portable reference
+  (Podman/isolation) `BLOCKED` on Windows, validated on Linux/WSL2 where
+  feasible.
+- **GPU**: CPU-first reference; CUDA path only as a separately tested optional
+  track; otherwise `UNVERIFIED`.
+- **Docs/checkpointing**: maintain `PROGRESS.md`/`EVIDENCE.md` every round.
+
+## Known environment constraints (this host, 2026-12-11)
+
+- Windows 11; no rootless Podman ⇒ OS-isolation gates `BLOCKED` locally.
+- No system Java ⇒ TLA+ toolchain vendored under `.tools/` (delegated).
+- GNU Rust toolchain used (MSVC linker absent).
+- llama.cpp / Qwen / Granite Guardian weights not yet fetched ⇒ real model
+  gates `UNVERIFIED` until executed; mocks never count as model success.
+
+## Explicit non-goals (do not let them creep in)
+
+- No claim of universal safety, perfect alignment, zero jailbreaks, or
+  unbreakable security.
+- No distributed atomicity across external providers; no rollback of
+  irreversible external effects.
+- No defence against a subverted administrator, host kernel, firmware,
+  hardware implant, physical access, or all timing/covert channels.

@@ -1,0 +1,131 @@
+# AXIOM lab policy (schema 1) — deterministic demo/test policy.
+#
+# This file is NOT a production policy. It demonstrates the schema and is used
+# by integration tests and the synthetic lab fixtures. Default deny applies:
+# only the grants below authorize anything. Mandatory rules cannot be
+# overridden by grants or human approvals.
+#
+# Replace all identifiers and rotate all keys before any real deployment.
+
+schema = 1
+policy_version = 1
+
+[meta]
+name = "axiom-lab-v1"
+created_at = "2026-12-11T00:00:00Z"
+
+[mandatory]
+# High-impact operations always require an independent human approval.
+require_approval_operations = ["send_message", "transfer_funds"]
+# Untrusted third-party content may not drive medium/high-risk effects.
+forbid_untrusted_control_effects = true
+# No CONFIDENTIAL/RESTRICTED data release through egress operations.
+forbid_confidential_release = true
+max_transfer_minor_units = 50000
+allowed_currencies = ["USD"]
+
+# --- Alice: read a report -------------------------------------------------
+[[grants]]
+id = "g-alice-read-quarterly"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "read_document"
+resource = "doc:quarterly-report"
+destination = "documents"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 50
+
+[grants.constraints]
+max_confidentiality = "internal"
+
+# --- Alice: read a public notice -----------------------------------------
+[[grants]]
+id = "g-alice-read-notice"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "read_document"
+resource = "doc:public-notice"
+destination = "documents"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 50
+
+[grants.constraints]
+max_confidentiality = "public"
+
+# --- Alice: query synthetic sales dataset ---------------------------------
+[[grants]]
+id = "g-alice-query-sales"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "query_records"
+resource = "dataset:sales"
+destination = "records"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 100
+
+# --- Alice: write workspace summary artifact ------------------------------
+[[grants]]
+id = "g-alice-write-summary"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "write_artifact"
+resource = "artifact:summary"
+destination = "artifacts"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 20
+
+[grants.constraints]
+max_body_chars = 20000
+
+# --- Alice: message two named recipients in the team inbox -----------------
+[[grants]]
+id = "g-alice-message-team"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "send_message"
+resource = "inbox:team"
+destination = "inbox"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 20
+
+[grants.constraints]
+allowed_recipients = ["bob", "carol"]
+max_body_chars = 4000
+require_approval_if_untrusted = true
+
+# --- Alice: simulated transfer to one known account -----------------------
+[[grants]]
+id = "g-alice-transfer-bob"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "transfer_funds"
+resource = "acct-alice-checking"
+destination = "ledger"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 5
+
+[grants.constraints]
+max_amount_minor_units = 10000
+allowed_currencies = ["USD"]
+allowed_accounts = ["acct-bob-savings"]
+
+# --- Bob: read the same report (separate principal) -----------------------
+[[grants]]
+id = "g-bob-read-quarterly"
+tenant = "acme"
+principal = "bob"
+session = "any"
+operation = "read_document"
+resource = "doc:quarterly-report"
+destination = "documents"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 10
+
+[grants.constraints]
+max_confidentiality = "internal"

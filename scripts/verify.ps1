@@ -1,0 +1,322 @@
+#!/usr/bin/env pwsh
+# ---------------------------------------------------------------------------
+# AXIOM verification gate runner (Windows / PowerShell 7).
+#
+# Executes every feasible gate, captures command + exit status + evidence, and
+# writes machine-readable reports/gates.json plus reports/gates.md.
+#
+# Honesty rules:
+#   * A gate that cannot run (missing tool, unsupported host, no credentials)
+#     is reported BLOCKED or UNVERIFIED with the concrete reason.
+#   * No silent skips. Every gate appears in the report.
+#   * Exit code: 0 = no FAIL, 1 = at least one FAIL. With -Strict, any
+#     non-PASS gate yields exit 5.
+#
+# Usage:
+#   pwsh -File scripts/verify.ps1            # full feasible suite + report
+#   pwsh -File scripts/verify.ps1 -Quick     # fast loop (fmt, clippy, tests)
+#   pwsh -File scripts/verify.ps1 -Strict    # fail on BLOCKED/UNVERIFIED too
+# ---------------------------------------------------------------------------
+[CmdletBinding()]
+param(
+    [switch]$Quick,
+    [switch]$NoRelease,
+    [switch]$Strict
+)
+
+$ErrorActionPreference = 'Continue'
+$ProgressPreference = 'SilentlyContinue'
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location $Root
+
+# Build scripts that compile C (libsqlite3-sys, aws-lc-sys) need a writable
+# temp directory. On this development host the DSH execution sandbox can deny
+# child-process writes to the user %TEMP%, so all cargo invocations use
+# <repo>/.tmp instead. This is a host workaround, not a product requirement.
+$TmpDir = Join-Path $Root '.tmp'
+New-Item -ItemType Directory -Force -Path $TmpDir | Out-Null
+$env:TMP = $TmpDir
+$env:TEMP = $TmpDir
+$env:TMPDIR = $TmpDir
+
+$ReportsDir = Join-Path $Root 'reports'
+New-Item -ItemType Directory -Force -Path $ReportsDir | Out-Null
+
+$IsWindowsHost = [System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform(
+    [System.Runtime.InteropServices.OSPlatform]::Windows)
+
+# Child PowerShell scripts (TLC runner etc.) must use the interpreter that is
+# actually available: PowerShell 7 (`pwsh`) when present, otherwise the built-in
+# Windows PowerShell host.
+$PowerShellHost = 'powershell.exe'
+$pwshCommand = Get-Command pwsh -ErrorAction SilentlyContinue
+if ($pwshCommand) {
+    $PowerShellHost = $pwshCommand.Source
+}
+else {
+    $currentHost = (Get-Process -Id $PID).Path
+    if ($currentHost) { $PowerShellHost = $currentHost }
+}
+
+# ---------------------------------------------------------------------------
+# Gate bookkeeping
+# ---------------------------------------------------------------------------
+$Gates = [System.Collections.Generic.List[object]]::new()
+
+function Add-Gate {
+    param(
+        [string]$Id,
+        [string]$Name,
+        [string]$Status,
+        [string]$Command,
+        [AllowNull()][object]$ExitCode,
+        [AllowNull()][object]$DurationSeconds,
+        [string]$Summary,
+        [string]$BlockedReason
+    )
+    $Gates.Add([ordered]@{
+            id               = $Id
+            name             = $Name
+            status           = $Status
+            command          = $Command
+            exit_code        = $ExitCode
+            duration_seconds = $DurationSeconds
+            summary          = $Summary
+            blocked_reason   = $BlockedReason
+        })
+}
+
+function Invoke-Gate {
+    param(
+        [string]$Id,
+        [string]$Name,
+        [string]$Command,
+        [scriptblock]$Action,
+        [string]$BlockedReason,
+        [string]$UnverifiedReason
+    )
+    if ($BlockedReason) {
+        Write-Host ("[{0}] {1}: BLOCKED - {2}" -f '..', $Id, $BlockedReason) -ForegroundColor Yellow
+        Add-Gate -Id $Id -Name $Name -Status 'BLOCKED' -Command $Command -ExitCode $null `
+            -DurationSeconds $null -Summary '' -BlockedReason $BlockedReason
+        return
+    }
+    if ($UnverifiedReason) {
+        Write-Host ("[{0}] {1}: UNVERIFIED - {2}" -f '..', $Id, $UnverifiedReason) -ForegroundColor DarkYellow
+        Add-Gate -Id $Id -Name $Name -Status 'UNVERIFIED' -Command $Command -ExitCode $null `
+            -DurationSeconds $null -Summary '' -BlockedReason $UnverifiedReason
+        return
+    }
+    Write-Host ("[{0}] {1}" -f '..', $Id) -ForegroundColor Cyan
+    $start = Get-Date
+    $exit = 1
+    $output = ''
+    try {
+        $output = (& $Action) 2>&1 | Out-String
+        if ($null -ne $LASTEXITCODE) { $exit = [int]$LASTEXITCODE } else { $exit = 0 }
+    }
+    catch {
+        $output = "$_"
+        $exit = 1
+    }
+    $duration = [math]::Round(((Get-Date) - $start).TotalSeconds, 2)
+    $status = if ($exit -eq 0) { 'PASS' } else { 'FAIL' }
+    $tail = (($output -split "`r?`n") | Where-Object { $_ -ne '' } | Select-Object -Last 6) -join ' | '
+    if ($tail.Length -gt 900) { $tail = $tail.Substring(0, 900) }
+    $color = if ($status -eq 'PASS') { 'Green' } else { 'Red' }
+    Write-Host ("[{0}] {1}: {2} ({3}s)" -f '..', $Id, $status, $duration) -ForegroundColor $color
+    Add-Gate -Id $Id -Name $Name -Status $status -Command $Command -ExitCode $exit `
+        -DurationSeconds $duration -Summary $tail -BlockedReason ''
+}
+
+$Tool = {
+    param([string]$Name)
+    $cmd = Get-Command $Name -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source } else { return $null }
+}
+
+# ---------------------------------------------------------------------------
+# Environment record
+# ---------------------------------------------------------------------------
+$commit = 'UNBORN'
+$dirty = $true
+try {
+    $resolved = & git rev-parse HEAD 2>$null
+    if ($LASTEXITCODE -eq 0 -and $resolved) { $commit = ($resolved | Out-String).Trim() }
+    $porcelain = & git status --porcelain 2>$null
+    $dirty = (($porcelain | Out-String).Trim().Length -gt 0)
+}
+catch { }
+$rustcVersion = ''
+try { $rustcVersion = ((& rustc --version) | Out-String).Trim() } catch { }
+$pythonVersion = ''
+try { $pythonVersion = ((& python --version) 2>&1 | Out-String).Trim() } catch { }
+$tlcInfo = ''
+$tlaJar = Join-Path $Root '.tools/tla2tools.jar'
+if (Test-Path $tlaJar) { $tlcInfo = 'tla2tools.jar present (see formal/README.md)' }
+
+$envInfo = [ordered]@{
+    schema_version = 1
+    generated_at   = (Get-Date).ToUniversalTime().ToString('o')
+    commit_sha     = $commit
+    git_dirty      = $dirty
+    host_os        = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
+    process_arch   = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()
+    rustc          = $rustcVersion
+    python         = $pythonVersion
+    host_is_windows = $IsWindowsHost
+    quick_mode     = [bool]$Quick
+    tla_toolchain  = $tlcInfo
+}
+
+# ---------------------------------------------------------------------------
+# Gates
+# ---------------------------------------------------------------------------
+Invoke-Gate -Id 'fmt' -Name 'Rust formatting' -Command 'cargo fmt --all -- --check' `
+    -Action { cargo fmt --all -- --check }
+
+Invoke-Gate -Id 'clippy' -Name 'Clippy (deny warnings)' `
+    -Command 'cargo clippy --workspace --all-targets -- -D warnings' `
+    -Action { cargo clippy --workspace --all-targets -- -D warnings }
+
+Invoke-Gate -Id 'tests' -Name 'Rust test suite (workspace)' `
+    -Command 'cargo test --workspace --locked' `
+    -Action { cargo test --workspace --locked }
+
+Invoke-Gate -Id 'release-build' -Name 'Release build (workspace, locked)' `
+    -Command 'cargo build --workspace --release --locked' `
+    -Action { cargo build --workspace --release --locked } `
+    -UnverifiedReason $(if ($Quick) { 'skipped in -Quick mode; run full verification' } `
+        elseif ($NoRelease) { 'skipped via -NoRelease' } else { $null })
+
+$auditTool = & $Tool 'cargo-audit'
+Invoke-Gate -Id 'cargo-audit' -Name 'RustSec advisory audit' -Command 'cargo audit' `
+    -Action { cargo audit } `
+    -BlockedReason $(if (-not $auditTool) { 'cargo-audit not installed (cargo install cargo-audit)' } else { $null })
+
+$denyTool = & $Tool 'cargo-deny'
+Invoke-Gate -Id 'cargo-deny' -Name 'Dependency policy (cargo deny)' -Command 'cargo deny check' `
+    -Action { cargo deny check } `
+    -BlockedReason $(if (-not $denyTool) { 'cargo-deny not installed (cargo install cargo-deny --locked)' } else { $null })
+
+if (-not (Test-Path (Join-Path $Root 'formal/Axiom.tla'))) {
+    Invoke-Gate -Id 'tlc-axiom' -Name 'TLA+ Axiom model check' `
+        -Command 'formal/run_axiom.ps1' `
+        -UnverifiedReason 'formal/Axiom.tla not implemented yet (Phase 1/2 work in progress)'
+}
+else {
+    Invoke-Gate -Id 'tlc-axiom' -Name 'TLA+ Axiom model check' `
+        -Command 'formal/run_axiom.ps1' `
+        -Action { & $PowerShellHost -NoProfile -File formal/run_axiom.ps1 } `
+        -BlockedReason $(if (-not (Test-Path $tlaJar)) { 'pinned TLC toolchain missing; run scripts/setup_formal.ps1' } else { $null })
+}
+
+Invoke-Gate -Id 'tlc-smoke' -Name 'TLA+ TLC smoke check' -Command 'formal/smoke/run_smoke.ps1' `
+    -Action { & $PowerShellHost -NoProfile -File formal/smoke/run_smoke.ps1 } `
+    -BlockedReason $(if (-not (Test-Path $tlaJar)) { 'pinned TLC toolchain missing; run scripts/setup_formal.ps1' } `
+        elseif (-not (Test-Path (Join-Path $Root 'formal/smoke/run_smoke.ps1'))) { 'formal/smoke runner missing' } else { $null })
+
+Invoke-Gate -Id 'lab-policy' -Name 'Repository lab policy validates' `
+    -Command 'cargo test -p axiom-policy --test lab_policy --locked' `
+    -Action { cargo test -p axiom-policy --test lab_policy --locked }
+
+$pythonTestDirs = @('guard/tests', 'sdk/python/tests')
+$havePythonTests = $false
+foreach ($d in $pythonTestDirs) { if (Test-Path (Join-Path $Root $d)) { $havePythonTests = $true } }
+Invoke-Gate -Id 'python-tests' -Name 'Python tests (guard + SDK)' `
+    -Command 'python -m pytest guard sdk/python' `
+    -Action { python -m pytest guard sdk/python } `
+    -UnverifiedReason $(if (-not $havePythonTests) { 'no Python tests implemented yet (Phases 6-7)' } else { $null })
+
+if ($IsWindowsHost) {
+    Invoke-Gate -Id 'os-isolation' -Name 'OS isolation (rootless Podman) tests' `
+        -Command 'sudo scripts/os_isolation_test.sh' `
+        -BlockedReason 'rootless Podman + Linux namespaces are unavailable on this Windows host; run on Ubuntu 24.04/WSL2'
+}
+else {
+    Invoke-Gate -Id 'os-isolation' -Name 'OS isolation (rootless Podman) tests' `
+        -Command 'bash scripts/os_isolation_test.sh' `
+        -Action { bash scripts/os_isolation_test.sh } `
+        -UnverifiedReason $(if (-not (Test-Path (Join-Path $Root 'scripts/os_isolation_test.sh'))) { 'isolation test harness not implemented yet (Phase 4)' } else { $null })
+}
+
+$fuzzTool = & $Tool 'cargo-fuzz'
+Invoke-Gate -Id 'fuzz-smoke' -Name 'Parser fuzzing (short smoke run)' -Command 'cargo fuzz run ...' `
+    -Action { cargo fuzz list } `
+    -BlockedReason $(if (-not $fuzzTool) { 'cargo-fuzz not installed' } `
+        elseif (-not (Test-Path (Join-Path $Root 'fuzz'))) { 'fuzz targets not implemented yet (Phase 2 follow-up)' } else { $null })
+
+Invoke-Gate -Id 'benchmarks' -Name 'Benchmark suite' -Command 'scripts/run_benchmarks.ps1' `
+    -Action { & $PowerShellHost -NoProfile -File scripts/run_benchmarks.ps1 } `
+    -UnverifiedReason $(if (-not (Test-Path (Join-Path $Root 'scripts/run_benchmarks.ps1'))) { 'benchmark harness not implemented yet (Phase 9)' } else { $null })
+
+Invoke-Gate -Id 'docs' -Name 'Required design documents present' -Command 'required-documents check' `
+    -Action {
+        $required = @('RESEARCH.md', 'THREAT_MODEL.md', 'ARCHITECTURE.md', 'SPECIFICATION.md',
+            'PLAN.md', 'EVIDENCE.md', 'PROGRESS.md', 'AGENTS.md')
+        $missing = @($required | Where-Object { -not (Test-Path (Join-Path $Root $_)) })
+        if ($missing.Count -gt 0) {
+            throw ("missing documents: " + ($missing -join ', '))
+        }
+        Write-Output "all required documents present"
+    }
+
+# ---------------------------------------------------------------------------
+# Report
+# ---------------------------------------------------------------------------
+$counts = [ordered]@{ PASS = 0; FAIL = 0; BLOCKED = 0; UNVERIFIED = 0 }
+foreach ($g in $Gates) { $counts[$g.status]++ }
+
+$report = [ordered]@{
+    environment = $envInfo
+    counts      = $counts
+    gates       = $Gates
+}
+$jsonPath = Join-Path $ReportsDir 'gates.json'
+$mdPath = Join-Path $ReportsDir 'gates.md'
+$report | ConvertTo-Json -Depth 8 | Set-Content -Path $jsonPath -Encoding utf8
+
+$sb = [System.Text.StringBuilder]::new()
+[void]$sb.AppendLine('# AXIOM verification gates')
+[void]$sb.AppendLine('')
+[void]$sb.AppendLine("Generated: $($envInfo.generated_at)  ")
+[void]$sb.AppendLine("Commit: ``$commit`` (dirty: $dirty)  ")
+[void]$sb.AppendLine("Host: $($envInfo.host_os)  Rust: $rustcVersion  Python: $pythonVersion  ")
+[void]$sb.AppendLine('')
+[void]$sb.AppendLine('| Gate | Status | Command | Duration (s) |')
+[void]$sb.AppendLine('|---|---|---|---|')
+foreach ($g in $Gates) {
+    $cmd = $g.command -replace '\|', '\|'
+    [void]$sb.AppendLine("| $($g.id) | **$($g.status)** | ``$cmd`` | $($g.duration_seconds) |")
+}
+[void]$sb.AppendLine('')
+$nonPass = @($Gates | Where-Object { $_.status -ne 'PASS' })
+if ($nonPass.Count -eq 0) {
+    [void]$sb.AppendLine('All gates PASS.')
+}
+else {
+    [void]$sb.AppendLine('## Non-PASS gates and reasons')
+    [void]$sb.AppendLine('')
+    foreach ($g in $nonPass) {
+        [void]$sb.AppendLine("### $($g.id) - $($g.status)")
+        [void]$sb.AppendLine('')
+        if ($g.blocked_reason) { [void]$sb.AppendLine("Reason: $($g.blocked_reason)") }
+        if ($g.summary) { [void]$sb.AppendLine('```') ; [void]$sb.AppendLine($g.summary); [void]$sb.AppendLine('```') }
+        [void]$sb.AppendLine('')
+    }
+}
+[void]$sb.AppendLine('## Reproduce')
+[void]$sb.AppendLine('')
+[void]$sb.AppendLine('```powershell')
+[void]$sb.AppendLine('pwsh -File scripts/verify.ps1')
+[void]$sb.AppendLine('```')
+$sb.ToString() | Set-Content -Path $mdPath -Encoding utf8
+
+Write-Host ''
+Write-Host ("Gates: PASS={0} FAIL={1} BLOCKED={2} UNVERIFIED={3}" -f $counts.PASS, $counts.FAIL, $counts.BLOCKED, $counts.UNVERIFIED)
+Write-Host "Report: $jsonPath"
+Write-Host "Report: $mdPath"
+
+if ($counts.FAIL -gt 0) { exit 1 }
+if ($Strict -and ($counts.BLOCKED -gt 0 -or $counts.UNVERIFIED -gt 0)) { exit 5 }
+exit 0

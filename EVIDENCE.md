@@ -1,0 +1,115 @@
+# AXIOM — Evidence ledger
+
+> This file records **actual executed evidence**, not intentions. Every row is
+> reproducible from the repository at the recorded commit. Claims in
+> `RESEARCH.md`, `ARCHITECTURE.md`, `THREAT_MODEL.md` and the final report must
+> cite rows here. Absence of a row means "not verified".
+>
+> Status legend: `PASS` (executed, output captured, reproducible), `FAIL`
+> (executed, failed — disclosed), `BLOCKED` (environment/hardware/credentials
+> prevent execution), `UNVERIFIED` (not yet executed), `N/A`.
+>
+> Machine-readable gates: `reports/gates.json` + `reports/gates.md`.
+> Full execution log: `PROGRESS.md`. Formal toolchain details:
+> `formal/README.md`.
+
+## E0 — Environment (2026-12-11, bootstrap)
+
+| ID | Fact | How evidenced |
+|---|---|---|
+| E0.1 | Host: Windows 11 Pro 26H2 (build 10.0.26300.10248), Intel i7-14700F (20C/28T), 31.8 GiB RAM, NVIDIA RTX 4070 SUPER 12,282 MiB (driver 610.88), 554 GiB free on C:, 702 GiB on D: | PowerShell `Get-CimInstance` probes; `docs/environment.md` |
+| E0.2 | Rust 1.99.0 (2026-09-28) pinned via `rust-toolchain.toml`; actual build host uses local rustup override `1.99.0-x86_64-pc-windows-gnu` because no MSVC linker/Windows SDK is installed | `rustc --version`, `cargo --version`, `rustup override list` |
+| E0.3 | GNU toolchain compiles and runs hello-world; MSVC toolchain fails with `linker link.exe not found` | direct `rustc` invocations |
+| E0.4 | Python 3.12.10, pytest 9.1.1, httpx 0.28.1, torch 2.14.1+cpu (`torch.cuda.is_available()=False`), transformers 5.20.1, numpy 2.5.4, pip 25.0.1, uv 0.12.13; no standalone llama.cpp binaries; Ollama 0.40.21 installed (not used as a project dependency) | `python` import/version probes in `docs/environment.md` |
+| E0.5 | Network egress verified: `index.crates.io` 200, `static.crates.io` 200, GitHub 200, Hugging Face 200, PyPI 200, Docker Hub reachable (401 registry auth) | `Invoke-WebRequest` probes |
+| E0.6 | `cargo-audit` 0.22.2 present; `cargo-deny`/`cargo-fuzz` installation attempted this round (see E3) | `cargo audit --version`; install log |
+| E0.7 | No `podman` on PATH, no Docker engine running, no Ubuntu WSL distro (only stopped `docker-desktop` distro); WSL2 platform itself available | `docs/environment.md`, `wsl -l -v`, `docker version` |
+| E0.8 | Rust 1.99.0 rustfmt 1.10.0 / clippy 0.1.99 available; GCC 16.2.0 (MinGW-W64 UCRT) available; cmake 4.4.2, ninja 1.13.2 | version probes |
+| E0.9 | Git identity configured (QUONTUM Developer); repo initialised on `main` | `git config`, `git init` |
+| E0.10 | **Host workaround:** cargo build scripts that compile C (libsqlite3-sys, aws-lc-sys) fail with `0xC0000409`/temp-permission errors when using the user `%TEMP%` in this execution sandbox; redirecting `TMP`/`TEMP`/`TMPDIR` to `<repo>/.tmp` makes `cargo build --workspace` succeed (17.5 s). `scripts/verify.ps1`/`.sh` set this redirect; it is a host workaround, not a product requirement. | Reproduced failure + fix; see PROGRESS round 1 |
+| E0.11 | No PowerShell 7 on PATH: only Windows PowerShell 5.1.26100.10248. All `.ps1` scripts are 5.1-compatible and ASCII-only (non-ASCII in a BOM-less `.ps1` breaks parsing under 5.1 - found and fixed in `scripts/verify.ps1`). | `$PSVersionTable`, parse failure reproduced |
+| E0.12 | Dependency pin: `socket2` pinned `=0.6.5` because `0.6.6` fails to compile on `x86_64-pc-windows-gnu` (its IUCV support is cfg-gated on `target_env = "gnu"` without `target_os = "linux"`). | Build error reproduced; pin recorded in `Cargo.toml`; 0.6.5 builds |
+| E0.13 | `lib.rs` unit tests use real code paths; no mocks in security tests (fixtures are deterministic instances of real types) | test review |
+
+## E1 — Phase 1 documents and formal tooling
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E1.1 | `RESEARCH.md` literature review exists: 788 lines, 41 numbered sources (`S1`-`S41`), verified identities/URLs, contradictory-evidence section, novelty analysis, 8 explicit `[UNVERIFIED]` markers | PASS | `RESEARCH.md`; subagent report in PROGRESS |
+| E1.2 | `THREAT_MODEL.md` exists: 659 lines, trust boundaries TB1-TB9, adversaries A1-A12, assumptions AS1-AS17, invariants I1-I10, STRIDE matrix, threat catalogue T01-T39, detailed scenarios S1-S10, exclusions EX1-EX20, residual register RR1-RR16, falsification hypotheses H1-H13, Mermaid diagrams (rendering UNVERIFIED) | PASS (document) / UNVERIFIED (Mermaid render) | `THREAT_MODEL.md` |
+| E1.3 | `ARCHITECTURE.md`, `SPECIFICATION.md` (normative), `PLAN.md`, `AGENTS.md` exist | PASS | files in repo root |
+| E1.4 | Pinned TLA+/TLC toolchain installed under `.tools/` (git-ignored): Eclipse Temurin JDK `21.0.13.1+2` SHA-256 `bbebea14...4fbf2`; `tla2tools.jar` `v1.7.4` (TLC 2.19) SHA-256 `936a2620...50e88`; official SHA-1 `bee4a54f...5104` cross-checked | PASS | `formal/README.md`, `scripts/setup_formal.ps1` |
+| E1.5 | TLC smoke model check actually executed: exit 0, `No error has been found`, **6 states generated, 4 distinct, depth 2**, TLC 2.19 on Java 21.0.13.1, wall 8.72 s (TLC startup dominates: host `SecureRandom` seed ~8 s; model check <0.1 s) | PASS | `formal/smoke/run_smoke.ps1`; `formal/smoke/last_run.txt`; `formal/README.md` |
+| E1.6 | Setup scripts are idempotent, verify SHA-256, fail closed on mismatch (negative test captured), and support `-Force`; Linux/macOS scripts syntax-checked only (`bash -n`) - runtime UNVERIFIED on Windows-only host | PASS (Windows) / UNVERIFIED (Linux) | `formal/README.md` |
+| E1.7 | `formal/Axiom.tla` + TLC configurations for invariants I1-I8 | UNVERIFIED | not yet implemented (next rounds) |
+
+## E2 — Phase 2 trusted core (`axiom-core`, `axiom-policy`)
+
+Exact commands (with `TMP/TEMP/TMPDIR=<repo>/.tmp`):
+
+```powershell
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --locked
+```
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E2.1 | Workspace of 7 crates builds with pinned dependencies (`Cargo.lock` committed; exact `=` versions in `Cargo.toml`) | PASS | `cargo build --workspace` exit 0 (17.5 s incremental) |
+| E2.2 | 112 tests pass: 83 core unit + 5 core property tests + 18 policy unit + 3 policy property + 3 lab-policy integration tests; 0 failed | PASS | `cargo test --workspace --locked`; `reports/gates.json` |
+| E2.3 | Canonical encoding is deterministic and injective over action arguments (domain-separated binary encoding with length prefixes; property `canonical_encoding_deterministic_and_injective`) | PASS | `axiom-core/tests/properties.rs`; `action.rs` tests |
+| E2.4 | `authorize` is deterministic, deny-by-default, and revocation/expiry/exhaustion/shutdown never widen to Allow (property `authorize_deterministic_and_monotone`) | PASS | `authz.rs` tests + `tests/properties.rs` |
+| E2.5 | Mandatory prohibitions cannot be overridden by grants/approvals (unit tests: forbidden operation, untrusted-control medium-risk effect, confidential release, transfer ceiling/currency) | PASS | `authz.rs` tests |
+| E2.6 | Approval binding: valid MAC verifies; tampered binding/MAC/wrong key/expired/replayed/redirected approvals deny (unit + proptest: all single-bit MAC flips and binding mutations rejected) | PASS | `axiom-policy/src/approval.rs`, `axiom-policy/tests/properties.rs` |
+| E2.7 | Policy validation rejects unknown keys at every level, bad schema/version, contradictory rules, duplicate grants, bad destinations/session selectors/limits, oversize documents; digest is semantic (cosmetic changes identical, semantic changes differ) | PASS | `axiom-policy/src/policy.rs` tests; `tests/lab_policy.rs` |
+| E2.8 | Capability issuance: fresh 256-bit OS-random IDs per issuance, grants bound to tenant/principal/session/policy version+digest, expired/foreign grants yield nothing | PASS | `axiom-policy/src/policy.rs` tests; `policies/lab.toml` (7 grants, 6 for alice, 1 for bob) |
+| E2.9 | Audit hash chain verifies and detects tampering/removal/reordering/wrong genesis | PASS | `axiom-core/src/audit.rs`, `axiom-policy/src/audit_chain.rs` tests |
+| E2.10 | Contract-property: unknown extra JSON fields always rejected; arbitrary pasted strings never panic the parser; oversize resource ids rejected (proptest) | PASS | `axiom-core/tests/properties.rs` |
+| E2.11 | `#![forbid(unsafe_code)]` + workspace `unsafe_code = "forbid"` in all crates | PASS | crate roots; clippy gate |
+
+Not yet claimed: broker execution pipeline, crash recovery, HTTP gateway,
+adapters, local runtime isolation, guards, tools, SDK, TLA+ Axiom model,
+benchmarks. These are Phase 3+ work; gates in `reports/gates.md` show
+`UNVERIFIED`/`BLOCKED` with reasons.
+
+## E3 — Gate runner snapshot (2026-12-11, commit at bootstrap)
+
+`scripts/verify.ps1 -Quick` executed under Windows PowerShell 5.1:
+
+| Gate | Status | Note |
+|---|---|---|
+| fmt | PASS | `cargo fmt --all -- --check` |
+| clippy | PASS | `cargo clippy --workspace --all-targets -- -D warnings` |
+| tests | PASS | 112 passed, 0 failed |
+| release-build | UNVERIFIED | skipped by `-Quick` |
+| cargo-audit | PASS | `cargo audit` exit 0 |
+| cargo-deny | BLOCKED | `cargo-deny` not yet installed at run time |
+| tlc-axiom | UNVERIFIED | `formal/Axiom.tla` not yet implemented |
+| tlc-smoke | PASS | TLC 2.19 smoke run (6 states, no error) |
+| lab-policy | PASS | repository lab policy validates and issues expected capabilities |
+| python-tests | UNVERIFIED | no Python tests yet (Phases 6-7) |
+| os-isolation | BLOCKED | no rootless Podman/Linux namespaces on this Windows host |
+| fuzz-smoke | BLOCKED | `cargo-fuzz`/fuzz targets not available yet |
+| benchmarks | UNVERIFIED | harness not implemented (Phase 9) |
+| docs | PASS | all required documents present |
+
+Summary: **PASS=7 FAIL=0 BLOCKED=3 UNVERIFIED=4**. Raw data:
+`reports/gates.json`; human summary: `reports/gates.md`.
+
+## Known gaps and disclosure policy
+
+1. OS-isolation guarantees cannot be executed on this Windows host without a
+   Linux userspace + rootless Podman; they remain `BLOCKED` with the exact
+   probe output until executed on Ubuntu 24.04/WSL2/native Linux. Docker is not
+   Podman and will not be accepted as a substitute.
+2. Real-model evidence (Qwen3-4B llama.cpp, Granite Guardian 3.1 2B) requires
+   downloading pinned weights and running CPU inference. Deterministic fixtures
+   are never presented as real-model success.
+3. TLA+ results will be finite-state checks of an abstract model, not proofs of
+   the Rust implementation. The smoke run proves only that the toolchain works.
+4. Semantic guard evaluation will be empirical and cannot claim jailbreak
+   immunity.
+5. All benchmarks will report raw data, seeds, hardware, model revisions and
+   confidence intervals; negative or absent results are disclosed.
+6. GPU validation (RTX 4070 SUPER) is an optional separate track and remains
+   `UNVERIFIED` until executed.

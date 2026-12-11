@@ -1,0 +1,163 @@
+﻿{
+    "environment":  {
+                        "schema_version":  1,
+                        "generated_at":  "2026-12-11T19:36:27.8795565Z",
+                        "commit_sha":  "UNBORN",
+                        "git_dirty":  true,
+                        "host_os":  "Microsoft Windows 10.0.26300 ",
+                        "process_arch":  "X64",
+                        "rustc":  "rustc 1.99.0 (b940084d7 2026-09-28)",
+                        "python":  "Python 3.12.10",
+                        "host_is_windows":  true,
+                        "quick_mode":  true,
+                        "tla_toolchain":  "tla2tools.jar present (see formal/README.md)"
+                    },
+    "counts":  {
+                   "PASS":  7,
+                   "FAIL":  0,
+                   "BLOCKED":  3,
+                   "UNVERIFIED":  4
+               },
+    "gates":  [
+                  {
+                      "id":  "fmt",
+                      "name":  "Rust formatting",
+                      "status":  "PASS",
+                      "command":  "cargo fmt --all -- --check",
+                      "exit_code":  0,
+                      "duration_seconds":  0.15,
+                      "summary":  "",
+                      "blocked_reason":  ""
+                  },
+                  {
+                      "id":  "clippy",
+                      "name":  "Clippy (deny warnings)",
+                      "status":  "PASS",
+                      "command":  "cargo clippy --workspace --all-targets -- -D warnings",
+                      "exit_code":  0,
+                      "duration_seconds":  0.39,
+                      "summary":  "At C:\\Users\\marti\\Downloads\\dfg\\scripts\\verify.ps1:180 char:15 | +     -Action { cargo clippy --workspace --all-targets -- -D warnings } | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `d...get(s) in 0.23s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
+                      "blocked_reason":  ""
+                  },
+                  {
+                      "id":  "tests",
+                      "name":  "Rust test suite (workspace)",
+                      "status":  "PASS",
+                      "command":  "cargo test --workspace --locked",
+                      "exit_code":  0,
+                      "duration_seconds":  0.79,
+                      "summary":  "   Doc-tests axiom_policy | running 0 tests | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s |    Doc-tests axiom_runtime | running 0 tests | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                      "blocked_reason":  ""
+                  },
+                  {
+                      "id":  "release-build",
+                      "name":  "Release build (workspace, locked)",
+                      "status":  "UNVERIFIED",
+                      "command":  "cargo build --workspace --release --locked",
+                      "exit_code":  null,
+                      "duration_seconds":  null,
+                      "summary":  "",
+                      "blocked_reason":  "skipped in -Quick mode; run full verification"
+                  },
+                  {
+                      "id":  "cargo-audit",
+                      "name":  "RustSec advisory audit",
+                      "status":  "PASS",
+                      "command":  "cargo audit",
+                      "exit_code":  0,
+                      "duration_seconds":  3.27,
+                      "summary":  "    + CategoryInfo          : NotSpecified: (    Fetching ad...dvisory-db.git`:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |   |       Loaded 1641 security advisories (from C:\\Users\\marti\\.cargo\\advisory-db) |     Updating crates.io index |     Scanning Cargo.lock for vulnerabilities (268 crate dependencies)",
+                      "blocked_reason":  ""
+                  },
+                  {
+                      "id":  "cargo-deny",
+                      "name":  "Dependency policy (cargo deny)",
+                      "status":  "BLOCKED",
+                      "command":  "cargo deny check",
+                      "exit_code":  null,
+                      "duration_seconds":  null,
+                      "summary":  "",
+                      "blocked_reason":  "cargo-deny not installed (cargo install cargo-deny --locked)"
+                  },
+                  {
+                      "id":  "tlc-axiom",
+                      "name":  "TLA+ Axiom model check",
+                      "status":  "UNVERIFIED",
+                      "command":  "formal/run_axiom.ps1",
+                      "exit_code":  null,
+                      "duration_seconds":  null,
+                      "summary":  "",
+                      "blocked_reason":  "formal/Axiom.tla not implemented yet (Phase 1/2 work in progress)"
+                  },
+                  {
+                      "id":  "tlc-smoke",
+                      "name":  "TLA+ TLC smoke check",
+                      "status":  "PASS",
+                      "command":  "formal/smoke/run_smoke.ps1",
+                      "exit_code":  0,
+                      "duration_seconds":  9.61,
+                      "summary":  "TLC output written to C:\\Users\\marti\\Downloads\\dfg\\formal\\smoke\\last_run.txt | SMOKE TEST PASSED |   TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802) |   6 states generated, 4 distinct states found, 0 states left on queue. |   Finished in 08s at (2026-12-11 22:36:41) |   wall time: 8.7 s",
+                      "blocked_reason":  ""
+                  },
+                  {
+                      "id":  "lab-policy",
+                      "name":  "Repository lab policy validates",
+                      "status":  "PASS",
+                      "command":  "cargo test -p axiom-policy --test lab_policy --locked",
+                      "exit_code":  0,
+                      "duration_seconds":  3.33,
+                      "summary":  "     Running tests\\lab_policy.rs (target\\debug\\deps\\lab_policy-1180bace7b14e687.exe) | running 3 tests | test lab_policy_rejects_unknown_fields_at_repository_file ... ok | test repository_lab_policy_is_valid ... ok | test lab_policy_issues_expected_capabilities ... ok | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                      "blocked_reason":  ""
+                  },
+                  {
+                      "id":  "python-tests",
+                      "name":  "Python tests (guard + SDK)",
+                      "status":  "UNVERIFIED",
+                      "command":  "python -m pytest guard sdk/python",
+                      "exit_code":  null,
+                      "duration_seconds":  null,
+                      "summary":  "",
+                      "blocked_reason":  "no Python tests implemented yet (Phases 6-7)"
+                  },
+                  {
+                      "id":  "os-isolation",
+                      "name":  "OS isolation (rootless Podman) tests",
+                      "status":  "BLOCKED",
+                      "command":  "sudo scripts/os_isolation_test.sh",
+                      "exit_code":  null,
+                      "duration_seconds":  null,
+                      "summary":  "",
+                      "blocked_reason":  "rootless Podman + Linux namespaces are unavailable on this Windows host; run on Ubuntu 24.04/WSL2"
+                  },
+                  {
+                      "id":  "fuzz-smoke",
+                      "name":  "Parser fuzzing (short smoke run)",
+                      "status":  "BLOCKED",
+                      "command":  "cargo fuzz run ...",
+                      "exit_code":  null,
+                      "duration_seconds":  null,
+                      "summary":  "",
+                      "blocked_reason":  "cargo-fuzz not installed"
+                  },
+                  {
+                      "id":  "benchmarks",
+                      "name":  "Benchmark suite",
+                      "status":  "UNVERIFIED",
+                      "command":  "scripts/run_benchmarks.ps1",
+                      "exit_code":  null,
+                      "duration_seconds":  null,
+                      "summary":  "",
+                      "blocked_reason":  "benchmark harness not implemented yet (Phase 9)"
+                  },
+                  {
+                      "id":  "docs",
+                      "name":  "Required design documents present",
+                      "status":  "PASS",
+                      "command":  "required-documents check",
+                      "exit_code":  0,
+                      "duration_seconds":  0.03,
+                      "summary":  "all required documents present",
+                      "blocked_reason":  ""
+                  }
+              ]
+}

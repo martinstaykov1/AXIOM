@@ -1,0 +1,99 @@
+# AXIOM workspace — pinned dependency policy:
+# every external dependency is pinned to an exact version ("=x.y.z") so that
+# `Cargo.lock` changes are always intentional. Edition 2024, Rust 1.99.0.
+
+[workspace]
+resolver = "3"
+members = [
+    "crates/axiom-core",
+    "crates/axiom-policy",
+    "crates/axiom-broker",
+    "crates/axiom-adapters",
+    "crates/axiom-gateway",
+    "crates/axiom-runtime",
+    "crates/axiom-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+authors = ["AXIOM contributors"]
+homepage = "https://example.invalid/axiom"
+repository = "https://example.invalid/axiom"
+description = "AXIOM — model-independent AI safety runtime (authority kernel for AI agents)"
+keywords = ["ai-safety", "capabilities", "security"]
+categories = ["security", "development-tools"]
+
+[workspace.dependencies]
+# --- core / policy (TCB) ---
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+thiserror = "=2.0.21"
+sha2 = "=0.11.3"
+hex = "=0.4.3"
+time = { version = "=0.3.55", features = ["parsing", "formatting"] }
+toml = "=1.2.3"
+hmac = "=0.13.0"
+getrandom = "=0.4.4"
+unicode-normalization = "=0.1.26"
+proptest = "=1.12.0"
+subtle = "=2.6.1"
+zeroize = "=1.9.2"
+
+# --- broker / storage ---
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+
+# --- adapters / gateway ---
+async-trait = "=0.1.92"
+reqwest = { version = "=0.13.5", default-features = false, features = ["rustls", "json", "http2", "charset"] }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "io-util", "fs"] }
+axum = { version = "=0.8.9", features = ["json", "http1", "tokio"] }
+tower = "=0.5.3"
+tower-http = { version = "=0.7.1", features = ["limit", "trace", "timeout"] }
+rustls = "=0.23.49"
+base64 = "=0.23.1"
+http = "=1.6.0"
+
+# --- observability / CLI ---
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", features = ["env-filter", "fmt", "json"] }
+clap = { version = "=4.6.10", features = ["derive", "env"] }
+
+# --- dev ---
+tempfile = "=3.27.0"
+
+# --- pinned workarounds ---
+# socket2 0.6.6 fails to compile on x86_64-pc-windows-gnu: its IUCV support is
+# cfg-gated on `target_env = "gnu"` without `target_os = "linux"`. Pin the last
+# good release until the upstream cfg is fixed; tokio's socket2 requirement
+# (^0.6) still resolves. Tracked as a known dependency pin in EVIDENCE.md.
+socket2 = { version = "=0.6.5", features = ["all"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+# intentional, documented exceptions
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+too_many_lines = "allow"
+manual_let_else = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
+
+[profile.bench]
+opt-level = 3
+lto = "thin"

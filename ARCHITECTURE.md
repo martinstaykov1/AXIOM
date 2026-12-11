@@ -1,0 +1,267 @@
+# AXIOM — Architecture
+
+> Status: **draft v0.1 (2026-12-11), Phase 1**. This document describes the
+> intended system architecture. Claims of security are bounded by
+> `THREAT_MODEL.md` and by the evidence recorded in `EVIDENCE.md` /
+> `reports/gates.md`. Nothing here is a mathematical guarantee.
+
+## 1. One-sentence definition
+
+AXIOM is an **authority kernel for AI agents**: a deterministic, model-independent
+runtime that decides and enforces *which effects an AI system may cause*, with
+every authority grant explicit, scoped, expiring, auditable and (for the
+finite-state core) model-checked.
+
+## 2. Design principles
+
+1. **The model is untrusted input, never the authority.** Model output is data
+   with `Integrity::Untrusted`. Authorization is a pure deterministic function
+   over trusted state; no LLM participates in it.
+2. **Effects happen only through typed adapters.** There is no shell, no
+   `eval`, no arbitrary URL, no arbitrary file path in the action surface.
+   Actions are a closed enum with validated arguments.
+3. **Default deny.** Authority is granted explicitly (policy + per-session
+   capability records) and consumed atomically.
+4. **Everything has a receipt.** Every committed effect yields a durable
+   receipt and audit event; uncertain outcomes are recorded as uncertain, never
+   silently retried.
+5. **Labels are trusted provenance.** Confidentiality and integrity labels are
+   assigned by trusted code from source metadata, never by the model or by
+   content. Derived values conservatively inherit restrictions.
+6. **Fail closed.** Missing guard, missing policy, missing sandbox, missing
+   approval channel, checksum mismatch, or broken invariant stops the relevant
+   operation instead of degrading into an unrestricted path.
+7. **Honest boundary.** AXIOM runs on an OS controlled by a local
+   administrator; it cannot defend against that administrator, physical
+   access, or timing/covert channels. Empirical guards are defense-in-depth,
+   not guarantees.
+8. **Minimal trusted computing base.** `axiom-core` (types + `authorize`) and
+   `axiom-policy` (validation, capability issuance) are the TCB core; they are
+   deterministic, synchronous and `#![forbid(unsafe_code)]`. Networking, UI,
+   inference engines and storage live outside them.
+
+## 3. Crate graph (acyclic)
+
+```
+                 ┌──────────────────────────────────────────────┐
+                 │                  axiom-cli                   │
+                 │  init/serve/doctor/policy/status/approve/... │
+                 └───────┬──────────┬──────────┬──────────┬─────┘
+                         │          │          │          │
+              ┌──────────▼───┐ ┌────▼─────┐ ┌──▼────────┐ ┌▼─────────────┐
+              │ axiom-gateway│ │axiom-    │ │axiom-     │ │axiom-runtime │
+              │ (Axum HTTP,  │ │adapters  │ │broker     │ │(Podman local │
+              │  auth, SSE)  │ │(OpenAI,  │ │(state,    │ │ inference,   │
+              │              │ │ Anthropic│ │ store,    │ │ isolation    │
+              └──────┬───────┘ │ llama.cpp│ │ audit,    │ │ checks)      │
+                     │         │ fixtures)│ │ exec)     │ └──────┬───────┘
+                     │         └────┬─────┘ └────┬──────┘        │
+                     │              │            │               │
+              ┌──────▼──────────────▼────────────▼───────────────▼───────┐
+              │                        axiom-policy                      │
+              │        TOML load/validate, capability issuance,          │
+              │        approval verification, chain integrity            │
+              └──────────────────────────┬───────────────────────────────┘
+                                         │
+              ┌──────────────────────────▼───────────────────────────────┐
+              │                         axiom-core                       │
+              │  IDs, labels, closed Action enum, canonical encoding,    │
+              │  Capability, Decision, Approval, Receipt, AuditEvent,    │
+              │  pure authorize(), invariants, fail-closed error types   │
+              └──────────────────────────────────────────────────────────┘
+```
+
+Hard dependency rule: arrows point down only. `axiom-core` depends only on
+`serde`, `sha2`, `hex`, `thiserror`, `time` (no I/O, no async runtime, no
+network, no database, no UI). `audit` chain logic depends on sha2 only and
+lives in `axiom-policy`/`axiom-broker`, not on the model side.
+
+## 4. Runtime topology (reference: Linux/WSL2 + rootless Podman)
+
+```
+ operator/admin                    untrusted zone                      trusted zone
+┌──────────────┐   protected    ┌──────────────────────┐   loopback   ┌───────────────────────────────┐
+│ axiom CLI    │──Unix socket──►│ AXIOM gateway (Axum) │◄──HTTP/SSE───│ client apps / SDK (tenant API) │
+│ (admin plane)│  (0600, no    │  - token auth        │              └───────────────────────────────┘
+└──────────────┘   network)     │  - /v1/chat/...      │
+                                │  - sessions/actions  │   internal   ┌───────────────────────────────┐
+                                └─────────┬────────────┘───HTTP──────►│ execution broker (in-process) │
+                                          │ model request              │  authorize → approvals →      │
+                                ┌─────────▼────────────┐               │  capability consume → effect  │
+                                │ model adapters       │               └───────┬───────────────────────┘
+                                │ OpenAI/DeepSeek HTTPS│                       │ typed adapter calls
+                                │ Anthropic HTTPS      │               ┌───────▼───────────┬───────────┐
+                                │ llama.cpp (local)    │               │ tool adapters      │ SQLite WAL │
+                                │ fixture (test)       │               │ (docs/artifacts/   │ receipts,  │
+                                └─────────┬────────────┘               │ records/inbox/tx)  │ audit chain│
+                                          │ Unix socket                └───────────────────┘
+                                ┌─────────▼──────────────────────┐
+                                │ rootless Podman sandbox (CPU)  │
+                                │ non-root UID, read-only rootfs │
+                                │ no network, dropped caps,      │
+                                │ no-new-privileges, seccomp,    │
+                                │ memory/CPU limits, ro weights  │
+                                └────────────────────────────────┘
+                                ┌────────────────────────────────┐
+                                │ guard: isolated Python process │
+                                │ Granite Guardian 3.1 2B,       │
+                                │ local only, no network,        │
+                                │ empirical (not a guarantee)    │
+                                └────────────────────────────────┘
+```
+
+On Windows (this development host) the portable reference isolation boundary is
+**not available**: `axiom-runtime doctor` therefore reports `BLOCKED`, and the
+system never silently substitutes an unrestricted subprocess. Model and tool
+paths can still be exercised with the deterministic fixture adapter, and with
+llama.cpp only in non-isolated "reference inference" mode clearly labelled
+`UNVERIFIED` for isolation.
+
+## 5. The trusted path for one effect
+
+1. Authenticated client POSTs a typed action proposal to
+   `/v1/sessions/{sid}/actions` (JSON, closed schema, bounded sizes).
+2. Gateway authenticates token → `(tenant, principal)`, validates session
+   ownership, and hands the proposal to the broker with trusted provenance
+   metadata (not model-supplied labels).
+3. Broker builds `TrustedContext` (principal, session, policy version/digest,
+   conversation provenance labels, trusted `now`, revocation epoch, shutdown
+   state) and calls the **pure** `authorize(&ctx, &policy, &proposal, &state)`.
+4. `authorize` first applies mandatory security rules (which no approval can
+   override), then capability matching, then approval requirements. Result:
+   `Allow { capability }`, `Deny { code }` or `RequireApproval { request }`.
+5. If approval is required, the broker records a pending request bound to
+   `H(session || canonical_action || policy_digest)` and returns a challenge to
+   the client. A human approves via the protected admin channel; the approval
+   is a MAC over the binding with the admin key, single-use, expiring.
+6. Broker re-validates under its serialization lock (linearization point),
+   atomically consumes the capability use count and commits a durable
+   "effect-committed" intent row (SQLite WAL transaction).
+7. The typed adapter performs the effect. Outcome → receipt
+   (`Succeeded|Failed|Uncertain`) + hash-chained audit event.
+8. Crash between 6 and 7: recovery marks the operation `Uncertain`, never
+   retries an irreversible effect automatically.
+
+## 6. Information-flow model
+
+- Lattice: confidentiality `PUBLIC ⊑ INTERNAL ⊑ CONFIDENTIAL ⊑ RESTRICTED`
+  (ordered by release sensitivity) and integrity with `UNTRUSTED` as the
+  bottom/tainted element in the *trust* order: `UNTRUSTED` is joined into any
+  value influenced by untrusted data; joining is conservative (max
+  confidentiality, taint if any input tainted, union of compartments).
+- Trusted provenance: each conversation/tool result carries a
+  `LabelProvenance` assigned by trusted code from its source class
+  (`api_user`, `local_document`, `tool_result`, `model_output`,
+  `upstream_provider`); model-claimed labels are ignored.
+- **Control dependency:** if untrusted data influenced *which* action was
+  chosen (the normal agent case), the action proposal itself is marked
+  control-tainted. Grants can permit control-tainted actions only for
+  low-risk operations; medium/high-risk effects from tainted control require
+  approval, and the policy's mandatory rules can forbid them outright.
+- **Declassification** is explicit: trusted rules may lower confidentiality
+  for specific destinations (e.g. `PUBLIC` summaries) or mark a value trusted
+  only when produced entirely by trusted code. No model output is ever
+  declassified to `Trusted` when it derives from untrusted input.
+- Release control: sending data to a cloud inference provider is a *release*
+  of the whole prompt; policy must authorize provider destination + max
+  confidentiality. Local inference avoids the release but not the host-risk.
+
+## 7. Policy and capabilities
+
+- Policy is TOML, validated and versioned: `policy_version` (monotonic) +
+  SHA-256 digest of canonical bytes. Approvals, receipts and audit events bind
+  both.
+- Two layers, evaluated in order:
+  1. **Mandatory rules** (security, operator-owned, approval cannot override):
+     forbidden operations, forbidding effects from untrusted control, maximum
+     transfer amount, forbidden confidential-release operations, required
+     approvals for high-risk operation classes.
+  2. **Grants** (user/operator-authorized capability templates): principal,
+     session scope, operation, resource, bounded constraints, destination,
+     expiry, max uses, policy binding.
+- At session creation the broker materializes per-session `Capability` records
+  with opaque 256-bit IDs (OS randomness). Capability IDs never leave the
+  broker; clients see only decision results and operation IDs.
+- Revocation: session revocation and emergency stop bump a monotonic epoch;
+  every authorization re-reads it. Policy reload replaces the policy snapshot
+  atomically and bumps version; capabilities bound to older versions no longer
+  authorize until re-granted.
+- The admin plane (approve/revoke/stop/policy) is a separate listener with an
+  independent 256-bit admin key and a filesystem-protected channel; ordinary
+  API clients and the model can never reach it. On Linux the channel is a
+  Unix socket with `0600`; on Windows a loopback listener with a
+  file-ACL-protected admin token (documented as best-effort `UNVERIFIED`).
+
+## 8. Model adapters and gateway
+
+- `ModelAdapter` trait: `complete(ModelRequest) -> ModelResponse` (async,
+  bounded), with per-adapter policy for endpoint allow-list, TLS
+  (rustls), redirects disabled, connect/read deadlines, max request/response
+  bytes, quotas and retry classification (only idempotent reads retried).
+- Adapters: OpenAI-compatible (OpenAI/DeepSeek-compatible), Anthropic
+  Messages, local llama.cpp (Unix socket/loopback), deterministic adversarial
+  fixture (test double with reproducible malicious outputs).
+- Gateway exposes a deliberately small OpenAI-compatible subset
+  (`POST /v1/chat/completions` non-streaming, `GET /v1/models`) plus AXIOM
+  routes (sessions, action proposals, execution status, authorized audit read).
+  Unsupported features are rejected with explicit errors, never silently
+  ignored. The model-controlled `model` field is validated against configured
+  routes; model-controlled URLs are impossible.
+- Streaming: protected mode buffers the complete model response, runs guards,
+  then emits SSE chunks (measured latency cost reported). STRICT profile
+  responses are constructed from trusted templates + validated fields only.
+- ASSISTANT profile: layered empirical safeguards (deterministic pattern/format
+  checks + isolated Granite Guardian classifier on prompt and full response);
+  guard failures are fail-closed for protected outputs. Guard results are
+  labelled `empirical`, never "guarantee".
+
+## 9. Storage and audit
+
+- SQLite (rusqlite bundled) in WAL mode, durable transactions
+  (`synchronous=FULL`), single writer guarded by in-process lock.
+- Tables: sessions, capabilities, approvals, pending approvals (bindings),
+  operation intents, receipts, audit events (hash-chained: `event_hash =
+  H(prev_hash || canonical_event)`), policy snapshots, key/value runtime state
+  (epochs, shutdown ack), tenants/api token hashes.
+- Audit events contain minimal metadata (IDs, decision codes, hashes, sizes,
+  timestamps, labels) — never secrets or full payloads. Authorized audit reads
+  are filtered by tenant.
+- Recovery: startup scans intents in `Committed` state without receipts and
+  records them as `Uncertain`; the system refuses to auto-retry them.
+
+## 10. Local runtime (rootless Podman)
+
+Command construction is a pure, unit-tested function. Required flags:
+`--rootless`, dedicated UID, `--read-only`, `--network none`, `--cap-drop ALL`,
+`--security-opt no-new-privileges`, `--security-opt seccomp=<profile>`,
+`--pids-limit`, `--memory`, `--cpus`, read-only weight mount, single IPC
+socket mount, no `--privileged`, no home mount, no engine socket mount.
+Fail closed if Podman is missing or any verification probe fails; never fall
+back to `std::process::Command` inference. GPU mode adds only
+`--device nvidia.com/gpu=all` (or explicit device set) after dedicated
+isolation tests; untested GPU boundary remains `UNVERIFIED`/`BLOCKED`.
+The local administrator can always remove or weaken AXIOM; this is documented
+and outside the security claims.
+
+## 11. Formal core
+
+`formal/Axiom.tla` models sessions, grants, proposals, approvals, execution,
+revocation, shutdown, policy updates, replay and crash recovery at an abstract
+state-machine level. TLC checks bounded configurations of the invariants
+(I1–I8, plus receipt/audit). Trace-based conformance tests replay TLC traces
+through the Rust core's `authorize`/capability logic and compare decisions.
+TLA+ is finite-state model checking of the *design*; it is not a proof of the
+Rust implementation. Remaining obligations are recorded in `EVIDENCE.md`.
+
+## 12. Observability and performance
+
+- `tracing` structured events, no secret fields; audit distinct from logs.
+- Fast path: authorization is O(#capabilities for session) over compiled
+  in-memory structures, no allocation-heavy JSON in the decision itself;
+  canonical encoding is streaming; caches (policy snapshot, token hashes)
+  are bounded and invalidated on version/epoch changes; **no cache may skip a
+  required check** — the final revalidation under the lock always runs.
+- Performance hypotheses to test (not claims): kernel decision p50 < 100 µs,
+  routine overhead ≤ 2% for model-latency-dominated tasks, full-suite
+  throughput within 20% of unprotected baseline. Guard inference and response
+  buffering are measured and reported separately.

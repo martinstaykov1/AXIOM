@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+# AXIOM .gitignore
+# Committed artifacts: source, docs, policies (non-secret), fixtures, reports
+# (raw evidence is kept), formal specs, scripts, tests.
+# Never commit: secrets, model weights, build output, local runtime state.
+# ---------------------------------------------------------------------------
+
+# Rust build output
+/target/
+**/target/
+**/*.rs.bk
+/.tmp/
+
+# Local pinned toolchains / model weights / large downloads
+/.tools/
+/models/
+*.gguf
+*.safetensors
+*.pt
+*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+guard/.cache/
+sdk/python/.venv/
+
+# Node / dashboard build output
+node_modules/
+dashboard/dist/
+
+# Local AXIOM runtime state (may contain secrets / personal data)
+/.axiom/
+*.key
+*.pem
+admin.key
+api-tokens.json
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Runtime logs and transient outputs
+*.log
+formal/smoke/last_run.txt
+formal/smoke/states/
+formal/tlc/*.out
+formal/tlc/states/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

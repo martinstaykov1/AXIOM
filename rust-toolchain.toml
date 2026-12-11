@@ -1,0 +1,6 @@
+# Pinned Rust toolchain for reproducible builds (verified 2026-12-11).
+# rustup installs this exact version on entering the workspace.
+[toolchain]
+channel = "1.99.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
