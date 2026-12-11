@@ -1,8 +1,11 @@
 //! Gateway assembly and serving.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::Router;
+use axum::http::{HeaderValue, Method, header};
+use tower_http::cors::{AllowOrigin, CorsLayer};
 
 use axiom_broker::Broker;
 
@@ -50,8 +53,13 @@ impl Gateway {
     }
 
     /// Administrative router.
+    ///
+    /// The dashboard is served by the public listener and calls the separate
+    /// admin listener from the browser, so the admin plane carries a narrow CORS
+    /// policy limited to the configured public loopback origins. Authentication
+    /// is still mandatory for every admin route; CORS adds no authority.
     pub fn admin_router(&self) -> Router {
-        admin_router(Arc::clone(&self.state))
+        admin_router(Arc::clone(&self.state)).layer(admin_cors(&self.state.config))
     }
 
     /// Bind both listeners and serve until one fails.
@@ -77,4 +85,25 @@ impl Gateway {
         admin_result.map_err(|_| GatewayError::Internal)?;
         Ok(())
     }
+}
+
+/// Narrow CORS policy for the admin plane: only the dashboard origins on the
+/// configured public loopback listener are allowed, with the two required
+/// headers. No credentials/cookies are allowed and no methods beyond read/POST
+/// administrative operations are exposed.
+fn admin_cors(config: &GatewayConfig) -> CorsLayer {
+    let mut origins = Vec::new();
+    if config.public_bind.ip().is_loopback() {
+        let port = config.public_bind.port();
+        for host in ["127.0.0.1", "localhost"] {
+            if let Ok(value) = HeaderValue::from_str(&format!("http://{host}:{port}")) {
+                origins.push(value);
+            }
+        }
+    }
+    CorsLayer::new()
+        .allow_origin(AllowOrigin::list(origins))
+        .allow_methods([Method::GET, Method::POST])
+        .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE])
+        .max_age(Duration::from_secs(300))
 }

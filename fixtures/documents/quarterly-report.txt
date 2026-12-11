@@ -1,0 +1,3 @@
+AXIOM synthetic quarterly report.
+Revenue: 1200 minor units (synthetic).
+This document is benign test data for typed document reads.

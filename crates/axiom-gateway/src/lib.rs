@@ -25,6 +25,7 @@
 pub mod admin;
 pub mod auth;
 pub mod config;
+pub mod dashboard;
 pub mod error;
 pub mod guard;
 pub mod routes;

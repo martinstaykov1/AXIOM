@@ -143,11 +143,21 @@ run_gate lab-policy "Repository lab policy validates" "cargo test -p axiom-polic
   cargo test -p axiom-policy --test lab_policy --locked
 
 if have python && [[ -d "$ROOT/guard/tests" ]]; then
-  run_gate python-tests "Python tests (guard + SDK)" "python -m pytest guard/tests -q" "" \
-    env PYTHONPATH="$ROOT/guard" python -m pytest guard/tests -q
+  run_gate python-tests "Python tests (guard + SDK)" "python -m pytest guard/tests sdk/python/tests -q" "" \
+    env PYTHONPATH="$ROOT/guard:$ROOT/sdk/python" python -m pytest guard/tests sdk/python/tests -q
 else
-  record_gate python-tests "Python tests (guard + SDK)" "UNVERIFIED" "python -m pytest guard/tests -q" "null" "null" "" \
+  record_gate python-tests "Python tests (guard + SDK)" "UNVERIFIED" "python -m pytest guard/tests sdk/python/tests -q" "null" "null" "" \
     "python interpreter or guard tests unavailable"
+fi
+
+if have python && [[ -f "$ROOT/dashboard/tests/static_check.py" ]]; then
+  run_gate dashboard-static "Dashboard static security/structure check" \
+    "python dashboard/tests/static_check.py" "" \
+    python "$ROOT/dashboard/tests/static_check.py"
+else
+  record_gate dashboard-static "Dashboard static security/structure check" "UNVERIFIED" \
+    "python dashboard/tests/static_check.py" "null" "null" "" \
+    "python interpreter or dashboard static checker unavailable"
 fi
 
 GUARD_WEIGHTS="$ROOT/guard/.cache/models--ibm-granite--granite-guardian-3.1-2b"

@@ -15,6 +15,7 @@ pub mod adapter;
 pub mod broker;
 pub mod error;
 pub mod store;
+pub mod tools;
 
 pub use adapter::{AdapterFailure, EffectAdapter, EffectOutcome, EffectRequest, Reversibility};
 pub use broker::{
@@ -24,4 +25,8 @@ pub use error::BrokerError;
 pub use store::{
     PendingApproval, PendingStatus, RecoveryReport, RuntimeFlags, Store, StoreCounts,
     StoredCapability, trusted_now,
+};
+pub use tools::{
+    DocumentAdapter, InboxAdapter, Record, RecordsAdapter, ToolConfigError, TransferAdapter,
+    WorkspaceAdapter,
 };

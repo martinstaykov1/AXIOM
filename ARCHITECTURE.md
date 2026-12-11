@@ -241,6 +241,20 @@ Implemented in Phase 5 (`axiom-adapters`, `axiom-gateway`):
   * Not yet implemented (tracked, not claimed): guarded SSE streaming (rejected
     explicitly today), Unix-socket admin transport, real-model HTTP end-to-end
     guard test, classifier response-role evaluation with user context.
+- Typed tool registry (Phase 7, implemented in `axiom-broker::tools`): five
+  reference adapters with trusted static resource→file/dataset mappings
+  (`documents`, `artifacts`, `records`, `inbox`, `ledger`), bounded effects,
+  digest-only outcome disclosure (no payload copied into receipts/audit),
+  irreversible/idempotent inbox and ledger, and synthetic malicious/confidential
+  fixtures under `fixtures/`. Tool result payloads are not yet returned into
+  model context (tracked).
+- Dashboard (Phase 8, partial): static HTML/CSS/TypeScript embedded in the
+  gateway binary and served at `/dashboard/` with strict CSP, nosniff,
+  no-store, referrer policy and frame-denial; the shell carries no data and has
+  no execution authority, tokens are operator-entered at runtime, and the
+  separate admin listener carries a narrow loopback-dashboard-origin CORS
+  policy (no credentials, no extra authority). CLI/`axiom serve` wiring is not
+  implemented yet.
 
 ## 9. Storage and audit
 

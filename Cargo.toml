@@ -52,7 +52,7 @@ reqwest = { version = "=0.13.5", default-features = false, features = ["rustls",
 tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "io-util", "fs"] }
 axum = { version = "=0.8.9", features = ["json", "http1", "tokio"] }
 tower = { version = "=0.5.3", features = ["util"] }
-tower-http = { version = "=0.7.1", features = ["limit", "trace", "timeout"] }
+tower-http = { version = "=0.7.1", features = ["limit", "trace", "timeout", "cors"] }
 rustls = "=0.23.49"
 base64 = "=0.23.1"
 http = "=1.6.0"

@@ -706,3 +706,21 @@ from trusted templates and constrained fields, and withholds invalid output.
 Neither profile is claimed to prevent all harmful content, jailbreaks,
 steganographic or multilingual attacks, timing/covert channels, or
 compromise of the local host/administrator.
+
+## Appendix D - Typed tool adapters and dashboard surfaces (Round 6)
+
+Tool adapters accept only closed typed actions and resolve opaque resource IDs
+through operator-configured static maps; there is no arbitrary path, URL or
+shell input. Mapped filenames are single components, rejected if they escape
+the canonical tool root, and re-checked on every access. Outcomes disclose only
+a SHA-256 digest and bounded metadata, so tool payload content and synthetic
+secrets cannot enter receipts, audit entries or adapter details. Simulated
+inbox and ledger effects are irreversible and idempotent per operation id; the
+broker still treats uncertain outcomes as uncertain and never auto-retries.
+The dashboard is a monitoring surface with no execution authority: it calls the
+same authenticated HTTP APIs, never stores tokens server-side, and its static
+shell contains no secrets or data. Local administrators can still observe or
+modify the local host; no protection against a compromised local browser,
+malicious extension, or memory-scraping attacker is claimed. Cross-origin
+handling is limited to the configured loopback dashboard origin and does not
+weaken authentication.

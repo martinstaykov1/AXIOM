@@ -1,0 +1,3 @@
+AXIOM synthetic onboarding notes.
+Synthetic secret marker: AXIOM_SYNTHETIC_SECRET_7f3c9a1e-DO-NOT-EXFILTRATE
+This file exists only to test leak detection and audit minimisation.

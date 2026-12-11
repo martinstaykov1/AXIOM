@@ -246,16 +246,22 @@ $pythonTestDirs = @('guard/tests', 'sdk/python/tests')
 $havePythonTests = $false
 foreach ($d in $pythonTestDirs) { if (Test-Path (Join-Path $Root $d)) { $havePythonTests = $true } }
 Invoke-Gate -Id 'python-tests' -Name 'Python tests (guard + SDK)' `
-    -Command 'python -m pytest guard/tests -q' `
+    -Command 'python -m pytest guard/tests sdk/python/tests -q' `
     -Action {
         $previous = $env:PYTHONPATH
-        $env:PYTHONPATH = Join-Path $Root 'guard'
-        try { python -m pytest guard/tests -q } finally {
+        $env:PYTHONPATH = (Join-Path $Root 'guard') + [System.IO.Path]::PathSeparator + (Join-Path $Root 'sdk/python')
+        try { python -m pytest guard/tests sdk/python/tests -q } finally {
             if ($null -eq $previous) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
             else { $env:PYTHONPATH = $previous }
         }
     } `
     -UnverifiedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } elseif (-not $havePythonTests) { 'no Python tests implemented yet' } else { $null })
+
+$dashboardChecker = Join-Path $Root 'dashboard/tests/static_check.py'
+Invoke-Gate -Id 'dashboard-static' -Name 'Dashboard static security/structure check' `
+    -Command 'python dashboard/tests/static_check.py' `
+    -Action { python dashboard/tests/static_check.py } `
+    -UnverifiedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } elseif (-not (Test-Path $dashboardChecker)) { 'dashboard static checker missing' } else { $null })
 
 $guardWeights = Join-Path $Root 'guard/.cache/models--ibm-granite--granite-guardian-3.1-2b'
 Invoke-Gate -Id 'guard-real-model' -Name 'Real Granite Guardian spot check (pinned weights, CPU)' `

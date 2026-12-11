@@ -1,0 +1,1 @@
+{"dataset":"dataset:sales","records":[{"region":"north","amount":100,"approved":true},{"region":"south","amount":250,"approved":true},{"region":"west","amount":75,"approved":false}]}

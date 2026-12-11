@@ -936,3 +936,90 @@ async fn strict_invalid_output_is_withheld() {
             .contains("withheld")
     );
 }
+
+#[tokio::test]
+async fn dashboard_assets_are_public_static_and_hardened() {
+    let env = Env::build(|_| {});
+    let (status, headers, body) = call(&env.public(), "GET", "/dashboard/", None, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body.as_str().unwrap_or_default().contains("AXIOM"));
+    assert_eq!(
+        headers
+            .get("content-security-policy")
+            .and_then(|value| value.to_str().ok())
+            .map(|value| value.contains("frame-ancestors 'none'")),
+        Some(true)
+    );
+    assert_eq!(
+        headers
+            .get("x-content-type-options")
+            .and_then(|value| value.to_str().ok()),
+        Some("nosniff")
+    );
+    let (status, headers, _) = call(&env.public(), "GET", "/dashboard/app.js", None, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        headers
+            .get("content-type")
+            .and_then(|value| value.to_str().ok()),
+        Some("text/javascript; charset=utf-8")
+    );
+    let (status, headers, _) = call(&env.public(), "GET", "/dashboard", None, None).await;
+    assert_eq!(status, StatusCode::PERMANENT_REDIRECT);
+    assert_eq!(
+        headers
+            .get("location")
+            .and_then(|value| value.to_str().ok()),
+        Some("/dashboard/")
+    );
+}
+
+#[tokio::test]
+async fn admin_cors_allows_only_the_dashboard_origin() {
+    let env = Env::build(|_| {});
+    // Preflight from the dashboard origin (public loopback listener) is allowed.
+    let allowed_origin = "http://127.0.0.1:8787";
+    let request = Request::builder()
+        .method("OPTIONS")
+        .uri("/admin/status")
+        .header("origin", allowed_origin)
+        .header("access-control-request-method", "GET")
+        .header("access-control-request-headers", "authorization")
+        .body(Body::empty())
+        .expect("request");
+    let response = env
+        .admin()
+        .clone()
+        .oneshot(request)
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        response
+            .headers()
+            .get("access-control-allow-origin")
+            .and_then(|value| value.to_str().ok()),
+        Some(allowed_origin)
+    );
+
+    // An unrelated origin gets no CORS grant.
+    let request = Request::builder()
+        .method("OPTIONS")
+        .uri("/admin/status")
+        .header("origin", "http://example.com")
+        .header("access-control-request-method", "GET")
+        .body(Body::empty())
+        .expect("request");
+    let response = env
+        .admin()
+        .clone()
+        .oneshot(request)
+        .await
+        .expect("response");
+    assert!(
+        response
+            .headers()
+            .get("access-control-allow-origin")
+            .is_none()
+    );
+}

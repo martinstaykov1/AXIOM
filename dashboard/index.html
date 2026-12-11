@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Monitoring and operator forms for the AXIOM gateway. This page holds no execution authority.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src http: https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>AXIOM gateway console</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the console</a>
+
+  <header class="masthead">
+    <p class="wordmark">AXIOM</p>
+    <h1>Gateway console</h1>
+    <p class="lede">Read gateway state and submit the same authenticated requests an operator could make by hand. The broker outside the model remains the only authority for protected effects.</p>
+
+    <section class="notice" aria-labelledby="notice-title">
+      <div class="notice__body">
+        <h2 id="notice-title">This console cannot grant authority.</h2>
+        <p>It never issues capabilities and never approves its own proposals. Each request below is sent to the gateway with the credential you enter; the deterministic broker decides. Approval, session revocation and emergency stop are authenticated by the separate administrative credential, not by this page.</p>
+      </div>
+      <p class="stamp" aria-hidden="true">MONITORING<br>SURFACE</p>
+    </section>
+
+    <p class="connection-summary">
+      <span id="connection-public">Public plane: not configured</span>
+      <span id="connection-admin">Admin plane: not configured</span>
+    </p>
+    <p id="global-status" class="status status--info" role="status" aria-live="polite">Load settings and tokens to begin. Nothing is polled automatically.</p>
+  </header>
+
+  <main id="main">
+    <section class="panel" aria-labelledby="connection-title">
+      <header class="panel__head">
+        <h2 id="connection-title">Connection</h2>
+        <p class="panel__note">Entered by the operator at runtime. Tokens are kept in this tab's session storage only and are never embedded in the page.</p>
+      </header>
+      <form id="connection-form" class="field-grid" autocomplete="off">
+        <div class="field">
+          <label for="public-base">Public API base URL</label>
+          <input id="public-base" name="publicBase" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:8787" required>
+          <p class="field__hint">Scheme and host of the public listener. Defaults to this page's origin.</p>
+        </div>
+        <div class="field">
+          <label for="api-token">API token (public plane)</label>
+          <input id="api-token" name="apiToken" type="password" spellcheck="false" autocomplete="new-password" placeholder="Scoped bearer token">
+          <p class="field__hint">Scopes: <code>chat</code> for model routes, <code>actions</code> for sessions and proposals, <code>audit</code> for the audit log.</p>
+        </div>
+        <div class="field field--high">
+          <label for="admin-base">Admin API base URL</label>
+          <input id="admin-base" name="adminBase" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:8790" required>
+          <p class="field__hint">The admin plane is a separate listener. If it is a different origin, the browser also needs CORS permission from the gateway.</p>
+        </div>
+        <div class="field field--high">
+          <label for="admin-token">Admin token</label>
+          <input id="admin-token" name="adminToken" type="password" spellcheck="false" autocomplete="new-password" placeholder="Independent administrative token">
+          <p class="field__hint"><strong>High privilege.</strong> This credential can approve actions, revoke sessions and stop the gateway. It is never sent to the public plane.</p>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="button button--primary" id="apply-connection">Apply connection</button>
+          <button type="button" class="button" id="forget-tokens">Forget tokens</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="readouts" aria-labelledby="readouts-title">
+      <header class="readouts__head">
+        <h2 id="readouts-title">Gateway state</h2>
+        <div class="readouts__controls">
+          <label class="toggle"><input type="checkbox" id="health-poll"> <span>Poll health every 5 s</span></label>
+          <button type="button" class="button" id="refresh-health">Check health</button>
+          <button type="button" class="button" id="refresh-admin-status">Refresh admin status</button>
+        </div>
+      </header>
+      <dl class="readout-strip">
+        <div class="readout">
+          <dt>Health</dt>
+          <dd id="readout-health" data-state="unknown">Not checked</dd>
+        </div>
+        <div class="readout">
+          <dt>Policy version</dt>
+          <dd id="readout-policy" data-state="unknown">Admin token needed</dd>
+        </div>
+        <div class="readout">
+          <dt>Shutdown barrier</dt>
+          <dd id="readout-shutdown" data-state="unknown">Admin token needed</dd>
+        </div>
+        <div class="readout">
+          <dt>Pending approvals</dt>
+          <dd id="readout-approvals" data-state="unknown">Admin token needed</dd>
+        </div>
+        <div class="readout">
+          <dt>Model routes</dt>
+          <dd id="readout-routes" data-state="unknown">Not loaded</dd>
+        </div>
+      </dl>
+    </section>
+
+    <div class="console-grid">
+      <section class="panel span-5" aria-labelledby="session-title">
+        <header class="panel__head">
+          <h2 id="session-title">Session</h2>
+          <button type="button" class="button button--primary" id="create-session">Create session</button>
+        </header>
+        <p class="panel__note">A session binds proposals to the token's tenant and principal. Creating one returns the policy version in force. Session ids live in this tab's memory only; after a page reload, create a new session or paste an existing id.</p>
+        <div id="session-result" class="result" role="status" aria-live="polite">
+          <p class="result__empty">No session created in this tab yet.</p>
+        </div>
+      </section>
+
+      <section class="panel span-7" aria-labelledby="models-title">
+        <header class="panel__head">
+          <h2 id="models-title">Model routes</h2>
+          <button type="button" class="button" id="refresh-models">Load routes</button>
+        </header>
+        <div class="table-wrap">
+          <table class="table">
+            <caption class="visually-hidden">Model routes configured on the gateway</caption>
+            <thead>
+              <tr>
+                <th scope="col">Route id</th>
+                <th scope="col">Destination</th>
+              </tr>
+            </thead>
+            <tbody id="models-body">
+              <tr><td colspan="2" class="table__empty">Routes not loaded.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="panel__note">Read from <code>GET /v1/models</code>. A <code>remote</code> destination is a data release and is default-deny unless an exact operator grant matches.</p>
+      </section>
+
+      <section class="panel span-7" aria-labelledby="action-title">
+        <header class="panel__head">
+          <h2 id="action-title">Propose a typed action</h2>
+          <p class="panel__note">The broker decides; this form only transports the proposal.</p>
+        </header>
+        <form id="action-form">
+          <div class="field">
+            <label for="action-session">Session id</label>
+            <input id="action-session" name="sessionId" type="text" spellcheck="false" autocomplete="off" maxlength="32" placeholder="32 lowercase hex characters">
+            <p class="field__hint">Filled automatically when you create a session above. Format: 32 lowercase hex characters.</p>
+          </div>
+          <div class="field">
+            <label for="action-json">Action JSON</label>
+            <textarea id="action-json" name="actionJson" rows="7" spellcheck="false" placeholder='{"operation":"read_document","document":"doc:quarterly-report"}' aria-describedby="action-json-hint"></textarea>
+            <p class="field__hint" id="action-json-hint">Closed vocabulary: <code>read_document</code>, <code>write_artifact</code>, <code>query_records</code>, <code>send_message</code>, <code>transfer_funds</code>. Unknown operations or extra fields are rejected by the gateway. Ctrl+Enter submits.</p>
+          </div>
+          <details class="reference">
+            <summary>Action shapes</summary>
+            <pre>{"operation":"read_document","document":"doc:quarterly-report"}
+
+{"operation":"write_artifact","artifact":"artifact:notes","content":"meeting notes"}
+
+{"operation":"query_records","dataset":"dataset:sales","query":{"type":"by_field_range","field":"amount","min":10,"max":20}}
+
+{"operation":"send_message","inbox":"inbox:team","recipient":"bob","body":"hello"}
+
+{"operation":"transfer_funds","from":"acct-a","to":"acct-b","amount":1500,"currency":"USD","memo":"rent"}</pre>
+          </details>
+          <div class="form-actions">
+            <button type="submit" class="button button--primary" id="propose-action">Propose action</button>
+          </div>
+        </form>
+        <div id="action-outcome" class="result" role="status" aria-live="polite">
+          <p class="result__empty">No action proposed in this tab yet.</p>
+        </div>
+        <p class="panel__note">Proposals arrive with untrusted control context, so mandatory safety rules apply as they would for any API client. Public receipts deliberately omit capability and approval authority records.</p>
+      </section>
+
+      <section class="panel span-5" aria-labelledby="lookup-title">
+        <header class="panel__head">
+          <h2 id="lookup-title">Action status</h2>
+        </header>
+        <form id="lookup-form" class="inline-form">
+          <div class="field">
+            <label for="lookup-id">Operation id</label>
+            <input id="lookup-id" name="operationId" type="text" spellcheck="false" autocomplete="off" maxlength="32" placeholder="32 lowercase hex characters">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="button" id="lookup-action">Look up</button>
+          </div>
+        </form>
+        <div id="lookup-result" class="result" role="status" aria-live="polite">
+          <p class="result__empty">No receipt looked up in this tab yet.</p>
+        </div>
+        <p class="panel__note">Reads <code>GET /v1/actions/{operation_id}</code>. An uncertain receipt must not be retried blindly.</p>
+      </section>
+
+      <section class="panel span-12" aria-labelledby="audit-title">
+        <header class="panel__head">
+          <h2 id="audit-title">Audit log</h2>
+          <p class="panel__note">Append-only and hash-chained per tenant. Read with the token's <code>audit</code> scope. Events are returned oldest first and the after-sequence value is exclusive.</p>
+        </header>
+        <form id="audit-form" class="inline-form">
+          <div class="field">
+            <label for="audit-after">After sequence</label>
+            <input id="audit-after" name="afterSeq" type="number" min="0" step="1" value="0" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="audit-limit">Limit</label>
+            <input id="audit-limit" name="limit" type="number" min="1" max="1000" step="1" value="50" inputmode="numeric">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="button button--primary" id="fetch-audit">Fetch events</button>
+          </div>
+        </form>
+        <div class="audit-status">
+          <p id="audit-range" class="audit-range">Nothing loaded yet.</p>
+          <button type="button" class="button" id="audit-next" disabled>Next page</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table table--audit">
+            <caption class="visually-hidden">Audit events, oldest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Seq</th>
+                <th scope="col">Time (UTC)</th>
+                <th scope="col">Kind</th>
+                <th scope="col">Decision code</th>
+                <th scope="col">Session</th>
+                <th scope="col">Operation</th>
+                <th scope="col">Detail</th>
+                <th scope="col">Event hash</th>
+              </tr>
+            </thead>
+            <tbody id="audit-body">
+              <tr><td colspan="8" class="table__empty">Audit events appear here after a fetch.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="panel__note">The raw event payload is not rendered; fields above are shown as text. Public audit events omit capability identifiers by design. Hover a shortened identifier or hash to see the full value.</p>
+      </section>
+
+      <section class="panel span-12 panel--admin" aria-labelledby="admin-title">
+        <header class="panel__head">
+          <h2 id="admin-title">Administrative plane</h2>
+          <p class="panel__note"><strong>High privilege.</strong> Requests here are authorized by the admin token alone. The public API token cannot approve, revoke or stop anything.</p>
+        </header>
+        <div id="admin-status-result" class="result" role="status" aria-live="polite">
+          <p class="result__empty">Admin status not loaded. Use <span class="mono">Refresh admin status</span> above with an admin token.</p>
+        </div>
+        <div class="admin-grid">
+          <section class="admin-block" aria-labelledby="approvals-title">
+            <h3 id="approvals-title">Approvals</h3>
+            <p class="panel__note">Approval request ids come from an <code>approval_required</code> outcome. The current admin API has no endpoint that lists pending approvals, so paste the id here.</p>
+            <div class="field">
+              <label for="approval-id">Approval request id</label>
+              <input id="approval-id" name="approvalId" type="text" spellcheck="false" autocomplete="off" maxlength="64" placeholder="64 lowercase hex characters">
+              <p class="field__hint">Format: 64 lowercase hex characters.</p>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="button button--warn" id="approve-approval">Approve request</button>
+              <button type="button" class="button" id="reject-approval">Reject request</button>
+            </div>
+            <div id="approval-result" class="result" role="status" aria-live="polite">
+              <p class="result__empty">No approval action taken in this tab yet.</p>
+            </div>
+          </section>
+
+          <section class="admin-block" aria-labelledby="revoke-title">
+            <h3 id="revoke-title">Session revocation</h3>
+            <p class="panel__note">Revokes a session administratively. Its future proposals are denied; already committed effects are not undone.</p>
+            <div class="field">
+              <label for="revoke-session">Session id</label>
+              <input id="revoke-session" name="revokeSessionId" type="text" spellcheck="false" autocomplete="off" maxlength="32" placeholder="32 lowercase hex characters">
+              <p class="field__hint">Format: 32 lowercase hex characters.</p>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="button button--warn" id="revoke-session-button">Revoke session</button>
+            </div>
+            <div id="revoke-result" class="result" role="status" aria-live="polite">
+              <p class="result__empty">No revocation performed in this tab yet.</p>
+            </div>
+          </section>
+
+          <section class="admin-block danger-zone" aria-labelledby="stop-title">
+            <h3 id="stop-title">Emergency stop</h3>
+            <p class="panel__note">Acknowledges a durable shutdown barrier. Protected effects are denied until the gateway is restarted by its operator. This cannot be undone from this page.</p>
+            <div class="field">
+              <label for="stop-confirm">Type STOP to enable the button</label>
+              <input id="stop-confirm" name="stopConfirmation" type="text" spellcheck="false" autocomplete="off" placeholder="STOP" aria-describedby="stop-hint">
+              <p class="field__hint" id="stop-hint">The button stays disabled until the field contains exactly <code>STOP</code>.</p>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="button button--danger" id="stop-gateway" disabled>Stop the gateway</button>
+            </div>
+            <div id="stop-result" class="result" role="status" aria-live="polite">
+              <p class="result__empty">Emergency stop not requested.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Static page served by the AXIOM gateway at <code>/dashboard/</code>. It holds no execution authority and stores no secrets server-side.</p>
+    <p>Tokens stay in this tab's session storage until the tab closes; nothing is polled unless you enable the health toggle. The admin plane runs on its own listener and credential; when it is a different origin, browser CORS rules apply. Only trusted gateway endpoints can be reached from here, never arbitrary hosts: base URLs must be explicit <code>http</code> or <code>https</code> origins.</p>
+  </footer>
+
+  <noscript>
+    <p class="noscript">This console needs JavaScript to send authenticated requests. No request is made without a deliberate click.</p>
+  </noscript>
+</body>
+</html>

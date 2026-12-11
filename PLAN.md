@@ -8,17 +8,16 @@
 > `DEFERRED`.
 >
 > Current status: **Phases 0-3 DONE; formal verification DONE for the bounded
-> design; Phase 5 core DONE; Phase 4 runtime core DONE; Phase 6 core DONE**
-> (219 Rust tests, 74 Python guard tests; remote TLS verified against a
-> synthetic private-CA HTTPS upstream; fail-closed Podman command builder +
-> engine-inspection verification + manager/doctor implemented; STRICT/ASSISTANT
-> guard pipeline integrated with a real pinned Granite Guardian 3.1 2B spot
-> check on CPU). Real OS isolation, image digest pinning, llama.cpp Unix-socket
-> IPC and GPU isolation remain BLOCKED/UNVERIFIED with explicit reasons.
-> Next: Phase 7 typed tools + Python HTTPX SDK, then Phase 8 CLI/dashboard,
-> Phase 9 benchmarks, Phase 10 performance + final report. Remaining Phase 5/6
-> items (guarded SSE streaming, Unix-socket admin transport, guard response-role
-> evaluation, benchmarks) are tracked.
+> design; Phases 4-6 core DONE; Phase 7 DONE (typed tools + fixtures + Python
+> HTTPX SDK); Phase 8 PARTIAL (dashboard implemented and served by Axum; CLI
+> still pending).** 232 Rust tests, 148 Python tests (74 guard + 74 SDK), 70
+> dashboard static checks, 40 gateway integration tests. Real OS isolation,
+> image digest pinning, llama.cpp Unix-socket IPC and GPU isolation remain
+> BLOCKED/UNVERIFIED with explicit reasons. Next: Phase 8 CLI + `axiom serve`
+> wiring, then Phase 9 benchmarks (incl. real loopback gateway E2E and browser
+> E2E against the Rust-served dashboard), Phase 10 performance + final report.
+> Remaining Phase 5/6 items (guarded SSE streaming, Unix-socket admin
+> transport, guard response-role evaluation) are tracked.
 
 ## Global targets (hypotheses, not claims)
 
@@ -182,6 +181,20 @@ README); SDK integration tests against live gateway on loopback.
 **Acceptance:** effect-based oracles for every tool; malicious fixtures denied;
 SDK tests pass; docs examples run.
 
+**Status:** DONE (Round 6): `crates/axiom-broker/src/tools.rs` implements the
+five initial typed adapters (documents, artifacts, records, inbox, ledger) with
+static opaque-resource mappings, canonical-root containment, bounded effects,
+digest-only outcome disclosure, irreversible/idempotent inbox and ledger, and
+7 unit tests; `fixtures/` provides synthetic benign/confidential/malicious
+documents, records and writable roots; 3 end-to-end gateway tool-flow tests
+prove execution, no content/secret leakage in receipts/audit, fail-closed
+unauthorised tools, and that a prompt-injection document creates no authority.
+`sdk/python/` provides `AxiomClient`/`AxiomAdminClient` (HTTPX, typed dataclasses,
+strict error mapping, no redirects/retries, token redaction) with examples and
+74 pytest tests, now part of the `python-tests` gate. UNVERIFIED: tool payloads
+are not yet fed back into model context; SDK has not yet run against the real
+Rust gateway over loopback.
+
 ## Phase 8 — CLI and dashboard
 
 **Crate:** `axiom-cli`; `dashboard/`.
@@ -193,6 +206,16 @@ execution authority); independent admin authentication.
 **Acceptance:** CLI integration tests (init/validate/approve/revoke/stop/
 verify/benchmark); dashboard rendered and screenshot-verified; admin plane
 unreachable from public listener (test).
+
+**Status:** PARTIAL (Round 6): dashboard implemented under `dashboard/`
+(HTML/CSS/TypeScript; monitoring + explicit operator forms; no execution
+authority; tokens sessionStorage only; 70-check static verifier; strict tsc;
+real-browser QA against a mock gateway with 0 console errors) and served by
+Axum at `/dashboard/` with CSP/nosniff/frame-deny and narrow loopback-origin CORS
+for the admin plane (2 gateway tests). CLI (`axiom init|serve|doctor|policy
+validate|status|approve|revoke|stop|verify|benchmark`) NOT YET implemented
+(planned Round 7), so `axiom serve`-based browser/SDK end-to-end remains
+UNVERIFIED.
 
 ## Phase 9 — Comprehensive security evaluation
 

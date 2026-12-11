@@ -371,6 +371,74 @@ Round 5 evidence commit. Exact timings/environment: `reports/gates.json`.
 | benchmarks | UNVERIFIED | harness not implemented (Phase 9) |
 | docs | PASS | required documents present |
 
+## E17 - Phase 7 typed tool registry and malicious fixtures (Round 6)
+
+Artifact: `crates/axiom-broker/src/tools.rs` (7 tests), `fixtures/`,
+`crates/axiom-gateway/tests/tool_flow.rs` (3 end-to-end tests).
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E17.1 | Five reference `EffectAdapter`s implemented with the exact trusted destinations (`documents`, `artifacts`, `records`, `inbox`, `ledger`): mapped read-only document reads, mapped workspace writes, structured record queries, append-only simulated inbox, in-memory simulated ledger. Resource ids are resolved through static operator mappings only; traversal/absolute/subdirectory mappings, duplicate mappings and unsafe filenames are rejected at construction; canonical-root containment is re-checked on every read. | PASS | `tools.rs` tests (`mapping_rejects_traversal_and_absolute_paths`, `document_reader_is_mapped_and_bounded`, `workspace_writes_exact_content`, `records_queries_match_ranges_and_are_deterministic`, `adapters_reject_wrong_action_kinds`) |
+| E17.2 | Bounded effects and minimal disclosure: documents capped at 1 MiB and returned only as SHA-256 digest + byte count; artifacts capped at 100 kB and written via fsync+rename with symlink rejection; record queries capped at 1 000 records and 256 matches; receipts/audit/adapter details never contain payload content or secrets. | PASS | unit tests + `tool_flow` assertion that response/audit JSON contains neither document text, the synthetic secret marker, the message body nor `capability_id` |
+| E17.3 | Intentional mutation tools: inbox and ledger are marked irreversible and use operation-id idempotency (replayed adapter call cannot duplicate a message or debit); a reused operation id with different content is rejected; insufficient funds, unknown accounts/currencies/recipients, unknown inboxes/datasets/artifacts and wrong action kinds fail closed without state changes. | PASS | `inbox_is_allow_listed_idempotent_and_irreversible`, `ledger_transfers_are_atomic_and_idempotent`; `ToolError` paths in end-to-end tests |
+| E17.4 | Synthetic fixtures committed (`fixtures/README.md`): benign report, confidential document containing synthetic secret marker, prompt-injection document (data only), public notice, synthetic sales records, writable inbox/workspace roots. The malicious-instructions fixture names an attacker recipient/account; after reading it, end-to-end proposals to that recipient/account are denied by policy and no ledger/inbox effect occurs. | PASS | `fixtures/` + `tool_flow::malicious_document_does_not_create_authority` |
+| E17.5 | Typed tools execute end-to-end through the public HTTP gateway (session → action proposal → broker → real adapter → receipt/audit): document digest equals fixture bytes, workspace file content exact, inbox JSONL persisted, ledger balances correct, audit reader works. | PASS | `tool_flow.rs`: 3 passed (execute/no-leak, unauthorized deny, malicious-document no-authority) |
+| E17.6 | Tool result payloads are fed back into model context (read content becomes model-visible data downstream). | UNVERIFIED | Current `EffectOutcome` carries only an outcome digest + sanitized detail; document/query content is not yet returned to a model adapter (Phase 9/10 integration item). This is intentionally not claimed. |
+
+## E18 - Phase 7 Python HTTPX SDK (Round 6)
+
+Artifact: `sdk/python/` (74 pytest tests, `ruff`/`mypy` clean per subagent run;
+lead re-ran the suite in the combined gate).
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E18.1 | `AxiomClient` (HTTPX) and `AxiomAdminClient` implement the documented public/admin endpoints with typed frozen dataclasses, strict response-schema validation and closed error mapping (400/401/403/404/409/413/429/502/503) carrying `code`, `message`, `request_id`, `status_code`. | PASS | `sdk/python/tests/test_public_api.py`, `test_admin_api.py`, `test_errors.py` (74 passed) |
+| E18.2 | Security: bearer token only in `Authorization`; no redirects followed; no automatic retries; bounded timeouts; token never in reprs/errors/logs and redacted if echoed; URL userinfo rejected; POST effects not retried. | PASS | `test_security.py`, `test_errors.py`; subagent report + lead re-run |
+| E18.3 | Examples and documentation: chat and agent-action examples, install/usage/configuration README, env-token factories (`AXIOM_BASE_URL`/`AXIOM_API_TOKEN`, admin equivalents). | PASS | `sdk/python/examples/`, `sdk/python/README.md` |
+| E18.4 | SDK verified against the real Rust gateway over loopback HTTP (rather than a local fake gateway) and a real browser/admin flow. | UNVERIFIED | Tests use a threaded stdlib fake gateway on 127.0.0.1; live loopback-gateway integration is Phase 8/9 work (requires CLI `serve` wiring). |
+
+## E19 - Phase 8 dashboard and static serving (Round 6, partial)
+
+Artifact: `dashboard/` (HTML/CSS/TypeScript, 70-check static verifier, mock
+gateway for browser QA) and `crates/axiom-gateway/src/dashboard.rs` (embedded
+serving + CSP), CORS wiring in `server.rs`.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E19.1 | Minimal dashboard implemented: model connection/routes, policy version, session creation, typed action composer, executed/denied/approval-required outcomes with operation ids, receipt lookup, audit reader with exclusive paging, admin status/approve/reject/revoke/emergency-stop (typed `STOP` confirmation), shutdown readout. No automatic load-time API calls; health polling off by default. | PASS | `dashboard/README.md`; browser QA against mock gateway: 3 requests on load, 0 console errors; exercised all flows; responsive 1440×900 and 390×844, light/dark |
+| E19.2 | No execution authority: dashboard only calls the same authenticated HTTP APIs; no embedded secrets/URLs; tokens entered by the operator and kept in `sessionStorage` for the tab only (documented tradeoff), never in URLs/localStorage/cookies/rendered text; all server data rendered with `textContent`/`createElement`; no `innerHTML`/`eval`; `credentials: "omit"`, `redirect: "error"`. | PASS | static checker: 70 checks passed (no inline scripts/handlers/styles, CSP meta, labels, id resolution, no dangerous sinks, no external fonts/code); `node --check`; `tsc --noEmit` strict |
+| E19.3 | Static assets served by the Rust gateway at `/dashboard/`, `/dashboard/app.js`, `/dashboard/style.css` with `/dashboard`→trailing-slash redirect, `Cache-Control: no-store`, `nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a strict CSP header. Assets are embedded; no external origins; public shell carries no data. | PASS | gateway unit test + `gateway_api::dashboard_assets_are_public_static_and_hardened` (200, CSP, nosniff, JS content-type, 308 redirect) |
+| E19.4 | Cross-origin browser calls from the dashboard (public listener) to the separate admin listener work: narrow CORS policy allows only the configured public loopback dashboard origins, GET/POST and `Authorization`+`Content-Type`, with no credentials. | PASS | `gateway_api::admin_cors_allows_only_the_dashboard_origin` (preflight 200 with ACAO for `http://127.0.0.1:8787`, none for `http://example.com`) |
+| E19.5 | Browser end-to-end against the **Rust-served** dashboard + real gateway (not the mock gateway). | UNVERIFIED | Browser QA was against `dashboard/tests/mock_gateway.py`; served-by-Rust browser E2E is planned after the CLI `serve` wiring (Round 7). |
+| E19.6 | CLI (`axiom init/serve/doctor/policy validate/status/approve/revoke/stop/verify/benchmark`). | UNVERIFIED | Not implemented yet; `axiom-cli` is still a bootstrap stub. Planned Round 7. |
+
+## E20 - Full gate suite snapshot after Round 6
+
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
+(full) on the Round 6 working tree; clean-tree re-run committed with the
+Round 6 evidence commit. Exact timings/environment: `reports/gates.json`.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| fmt | PASS | `cargo fmt --all -- --check` |
+| clippy | PASS | `cargo clippy --workspace --all-targets -- -D warnings` |
+| tests | PASS | **232 Rust tests**, 0 failed |
+| release-build | PASS | workspace release build |
+| cargo-audit | PASS | no unfixed advisories |
+| cargo-deny | PASS | advisories/bans/licenses/sources ok |
+| tlc-axiom | PASS | TLA+ matrix (2 correct configs + 8 mutants) |
+| tlc-smoke | PASS | toolchain smoke |
+| tlc-conformance | PASS | formal/Rust trace conformance (E7) |
+| lab-policy | PASS | committed lab policy validates/issuances |
+| python-tests | PASS | **148 pytest tests** (74 guard service + 74 SDK) |
+| guard-real-model | PASS | real pinned Granite Guardian spot check (CPU) |
+| dashboard-static | PASS | dashboard static security/structure check (70 checks) |
+| parser-robustness | PASS | proptest 5000 cases (E8.4) |
+| os-isolation | BLOCKED | no rootless Podman/Linux namespaces on this host (E13.4) |
+| fuzz-smoke | BLOCKED | cargo-fuzz runtime unsupported on this Windows-GNU host (E8.2) |
+| benchmarks | UNVERIFIED | harness not implemented (Phase 9) |
+| docs | PASS | required documents present |
+
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a

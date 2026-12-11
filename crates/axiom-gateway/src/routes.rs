@@ -82,6 +82,10 @@ pub fn public_router(state: Arc<AppState>) -> Router {
     let max = state.config.max_request_bytes;
     Router::new()
         .route("/healthz", get(healthz))
+        .route("/dashboard", get(crate::dashboard::redirect))
+        .route("/dashboard/", get(crate::dashboard::index))
+        .route("/dashboard/app.js", get(crate::dashboard::app_js))
+        .route("/dashboard/style.css", get(crate::dashboard::style_css))
         .route("/v1/models", get(list_models))
         .route("/v1/chat/completions", post(chat_completions))
         .route("/v1/sessions", post(create_session))

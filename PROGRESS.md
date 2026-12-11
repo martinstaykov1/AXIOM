@@ -430,3 +430,84 @@ Phase 3 (broker) not started - next round.
    (context-aware) evaluation, guard overhead microbenchmark.
 5. Keep Linux OS-isolation run BLOCKED until a rootless-Podman host is
    available; do not fabricate isolation evidence.
+
+## Round 6 - 2026-12-12 (goal round 6/100)
+
+### Done
+- **Phase 7 typed tool registry** (`crates/axiom-broker/src/tools.rs`, 7 unit
+  tests): five reference adapters with exact trusted destinations —
+  `documents` (mapped read-only files, 1 MiB cap), `artifacts` (mapped
+  fsync+rename writes, 100 kB cap, symlink rejection), `records` (structured
+  in-memory datasets, 1 000 records / 256 matches), `inbox` (append-only JSONL,
+  recipient allow-list, operation-id idempotency, irreversible) and `ledger`
+  (in-memory balances, currency/account allow-lists, atomic+idempotent debits,
+  irreversible). Resource ids are resolved only through static operator maps;
+  traversal/absolute/subdirectory/duplicate/unsafe mappings are rejected and
+  canonical-root containment is re-checked per access. Outcomes expose only a
+  SHA-256 digest + bounded metadata — no payload/secret copies.
+- **Synthetic fixtures** (`fixtures/`): benign report, confidential document
+  with synthetic secret marker, prompt-injection document (data only), public
+  notice, sales records, writable inbox/workspace roots; documented as
+  synthetic/non-operational.
+- **End-to-end tool flow** (`crates/axiom-gateway/tests/tool_flow.rs`, 3
+  tests): real adapters through HTTP API; verified document digest equals
+  fixture bytes, artifact content exact, inbox JSONL persisted, ledger
+  balances correct; receipts/responses/audit never contain document text,
+  message body, synthetic secret or capability ids; unauthorised resource and
+  artifact proposals denied with no file writes; after reading the
+  injection document, proposals to the named attacker recipient/account are
+  denied by policy and no inbox/ledger effect occurs.
+- **Phase 7 Python HTTPX SDK** (`sdk/python/`, 74 tests by delegated subagent,
+  lead re-ran in combined gate): `AxiomClient`/`AxiomAdminClient` with typed
+  frozen dataclasses, strict schema validation, closed error mapping carrying
+  code/message/request_id/status, no redirects, no retries, bounded timeouts,
+  token redaction, env configuration, examples and README. Combined
+  `python-tests` gate now runs **148 tests** (74 guard + 74 SDK), PASS.
+- **Phase 8 dashboard (partial)** (`dashboard/`, delegated subagent): static
+  HTML/CSS/TypeScript monitoring + explicit operator forms with no execution
+  authority; 70-check static security/structure verifier (no inline
+  scripts/handlers, CSP, labels, no dangerous sinks, no external assets);
+  strict `tsc --noEmit`; real-browser QA against a mock gateway (3 requests on
+  load, 0 console errors, all flows exercised, responsive 1440×900 and
+  390×844, light/dark). Lead wired Axum serving at `/dashboard/`,
+  `/dashboard/app.js`, `/dashboard/style.css` with embedded assets, strict CSP,
+  nosniff/referrer/frame headers, no-store and a 308 trailing-slash redirect;
+  added narrow loopback-dashboard-origin CORS on the admin listener
+  (GET/POST, authorization+content-type, no credentials) plus a preflight
+  allow/deny test, so the dashboard's admin panel is not blocked cross-origin.
+  New `dashboard-static` gate added (PASS, 70 checks).
+- **Suite size**: **232 Rust tests**, 148 Python tests, 70 dashboard checks;
+  fmt/clippy clean.
+
+### Failures / corrections recorded
+- The `WorkspaceAdapter` initially declared destination `workspace`; policy
+  validation correctly rejected grants whose destination is not the trusted
+  adapter destination for `write_artifact` (`artifacts`). Fixed the adapter and
+  the test policy to the trusted name; no policy check was weakened.
+- Several mechanical PowerShell string edits corrupted Rust scaffolding
+  (literal backticks instead of newlines, duplicated export lines); repaired
+  with line-based/Python edits and re-ran tests. One clippy `collapsible_if`
+  fixed.
+- Removed a stale accidental `dashboard/src/app.js` emit; the canonical
+  browser artifact is `dashboard/app.js` built from `dashboard/src/app.ts`.
+- Honest limitations recorded: typed tool outcomes are digest-only and are not
+  yet fed back into model context (E17.6); SDK tests use a local fake gateway,
+  not the real Rust gateway (E18.4); dashboard browser QA used the mock
+  gateway, so Rust-served browser E2E is UNVERIFIED (E19.5); CLI is still not
+  implemented (E19.6); OS isolation/fuzzing remain BLOCKED.
+
+### Next actions (Round 7)
+1. **Phase 8 CLI** (`axiom-cli`): `init`, `serve`, `doctor`,
+   `policy validate`, `status`, `approve`, `revoke`, `stop`, `verify`,
+   `benchmark` with a documented TOML config, persisted admin token/approval
+   key files, model routes, tool roots, guard endpoint, and fail-closed startup.
+2. `axiom serve` wiring: build broker/store/policy/tools/router/guard from
+   config; then run SDK end-to-end against the real loopback gateway and the
+   dashboard in a browser against the Rust-served UI (Playwright).
+3. Begin Phase 9 benchmark harness: kernel authorize microbench, gateway
+   end-to-end latency with fixture model, guard overhead (deterministic +
+   real classifier), A/B/C/D scenario comparisons with held-out fixtures.
+4. Guard response-role protocol/context evaluation and guarded streaming
+   decision remain tracked Phase 6 leftovers.
+5. Linux OS isolation stays BLOCKED until a rootless-Podman host exists; do
+   not fabricate isolation evidence.
