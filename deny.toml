@@ -1,0 +1,51 @@
+# cargo-deny configuration — AXIOM dependency policy.
+# Run: cargo deny check
+# Gate: reports/gates.json (id "cargo-deny").
+
+[graph]
+# Check the whole workspace dependency graph for all targets.
+all-features = false
+no-default-features = false
+
+[advisories]
+version = 2
+# Yanked crates are not acceptable unless explicitly justified.
+yanked = "deny"
+ignore = []
+
+[licenses]
+version = 2
+# Require high-confidence license detection; unknown licenses fail the gate.
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "CC0-1.0",
+    "MPL-2.0",
+    "Unlicense",
+    "OpenSSL",
+    "CDLA-Permissive-2.0",
+]
+exceptions = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+deny = []
+skip = [
+    # Transitive windows/gnu duplicate (mio/tokio/socket2 era) may appear; keep
+    # this list empty unless a justified duplicate appears in the report.
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

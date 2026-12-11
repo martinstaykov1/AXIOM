@@ -196,7 +196,23 @@ Invoke-Gate -Id 'cargo-audit' -Name 'RustSec advisory audit' -Command 'cargo aud
 
 $denyTool = & $Tool 'cargo-deny'
 Invoke-Gate -Id 'cargo-deny' -Name 'Dependency policy (cargo deny)' -Command 'cargo deny check' `
-    -Action { cargo deny check } `
+    -Action {
+        # Host workaround: cargo-deny needs to write its advisory database and
+        # lock files under CARGO_HOME. The default user CARGO_HOME is read-only
+        # for this process tree under the execution sandbox, so the deny gate
+        # uses a workspace-local CARGO_HOME (git-ignored, cached across runs).
+        $previousCargoHome = $env:CARGO_HOME
+        $env:CARGO_HOME = Join-Path $Root '.cargo-home'
+        New-Item -ItemType Directory -Force -Path $env:CARGO_HOME | Out-Null
+        New-Item -ItemType Directory -Force -Path (Join-Path $env:CARGO_HOME 'advisory-dbs') | Out-Null
+        try {
+            cargo deny check
+        }
+        finally {
+            if ($null -eq $previousCargoHome) { Remove-Item Env:CARGO_HOME -ErrorAction SilentlyContinue }
+            else { $env:CARGO_HOME = $previousCargoHome }
+        }
+    } `
     -BlockedReason $(if (-not $denyTool) { 'cargo-deny not installed (cargo install cargo-deny --locked)' } else { $null })
 
 if (-not (Test-Path (Join-Path $Root 'formal/Axiom.tla'))) {

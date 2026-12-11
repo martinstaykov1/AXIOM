@@ -7,10 +7,10 @@ license.workspace = true
 description = "AXIOM gateway: HTTP/SSE surface, authentication, model routing and guarded streaming"
 
 [dependencies]
-axiom-core = { path = "../axiom-core" }
-axiom-policy = { path = "../axiom-policy" }
-axiom-broker = { path = "../axiom-broker" }
-axiom-adapters = { path = "../axiom-adapters" }
+axiom-core = { path = "../axiom-core", version = "=0.1.0" }
+axiom-policy = { path = "../axiom-policy", version = "=0.1.0" }
+axiom-broker = { path = "../axiom-broker", version = "=0.1.0" }
+axiom-adapters = { path = "../axiom-adapters", version = "=0.1.0" }
 axum.workspace = true
 tokio.workspace = true
 tower.workspace = true

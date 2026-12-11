@@ -106,7 +106,13 @@ else
 fi
 
 if have cargo-deny; then
-  run_gate cargo-deny "Dependency policy" "cargo deny check" "" cargo deny check
+  # Workspace-local CARGO_HOME: cargo-deny writes an advisory DB + lock file
+  # under CARGO_HOME; keep it inside the repo (git-ignored, cached).
+  (
+    export CARGO_HOME="$ROOT/.cargo-home"
+    mkdir -p "$CARGO_HOME/advisory-dbs"
+    run_gate cargo-deny "Dependency policy" "cargo deny check" "" cargo deny check
+  )
 else
   record_gate cargo-deny "Dependency policy" "BLOCKED" "cargo deny check" "null" "null" "" "cargo-deny not installed"
 fi

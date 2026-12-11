@@ -123,3 +123,26 @@
    (release build).
 5. Spot-review RESEARCH.md/THREAT_MODEL.md claims against implementation and
    update SPECIFICATION.md where implementation clarified semantics.
+
+### Round 1 final state (checkpoint before commit)
+
+- Installed pinned tooling: `cargo-deny` 0.22.3 and `cargo-fuzz` 0.13.2
+  (`cargo install --locked`), `deny.toml` added and passing
+  (advisories/bans/licenses/sources all ok).
+- Added versions to all intra-workspace path dependencies (cargo-deny
+  wildcard ban; also correct for future publishing).
+- Fixed a flaky property test (`any_binding_change_rejected` could sample a
+  zero XOR = no mutation). The property ("any change must be rejected") is
+  unchanged; the strategy now guarantees a mutation. Disclosed in
+  `EVIDENCE.md` E3.5.
+- **Full gate suite** (`scripts/verify.ps1`, not `-Quick`):
+  PASS=9, FAIL=0, BLOCKED=2 (Podman isolation, fuzz targets not yet written),
+  UNVERIFIED=3 (Axiom.tla, Python tests, benchmarks) - all with explicit
+  reasons in `reports/gates.md` and `reports/gates.json`.
+- Host workarounds documented in `AGENTS.md` (TMP redirect, PowerShell 5.1
+  ASCII, socket2 pin, Java temp, cargo-deny CARGO_HOME).
+
+### Round 1 acceptance summary
+Phase 1 documents + pinned formal toolchain + TLC smoke: DONE.
+Phase 2 core/policy kernel: DONE (112 tests, clippy/fmt clean).
+Phase 3 (broker) not started - next round.

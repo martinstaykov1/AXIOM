@@ -7,7 +7,7 @@ license.workspace = true
 description = "AXIOM local runtime: rootless Podman sandbox construction, verification and fail-closed supervision"
 
 [dependencies]
-axiom-core = { path = "../axiom-core" }
+axiom-core = { path = "../axiom-core", version = "=0.1.0" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

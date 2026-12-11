@@ -46,7 +46,7 @@ proptest! {
     fn any_binding_change_rejected(
         selector in 0u8..4u8,
         byte in 0u8..32u8,
-        value in 0u8..=255u8,
+        value in 1u8..=255u8,
     ) {
         let key = AdminKey::generate().expect("entropy");
         let mut approval = sign(&key);

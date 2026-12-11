@@ -105,3 +105,7 @@ These are development-host facts, not product requirements:
 6. **No Podman/Docker engine/Ubuntu WSL distro** on this host: OS-isolation
    gates are `BLOCKED`, never faked. Docker is not accepted as a Podman
    substitute.
+7. **cargo-deny needs a workspace CARGO_HOME.** The default user CARGO_HOME is
+   read-only for cargo-deny's advisory database under the host execution
+   sandbox; `scripts/verify.*` run this gate with `CARGO_HOME=<repo>/.cargo-home`
+   (git-ignored, cached). Do not weaken the gate by skipping it.

@@ -10,6 +10,7 @@
 **/target/
 **/*.rs.bk
 /.tmp/
+/.cargo-home/
 
 # Local pinned toolchains / model weights / large downloads
 /.tools/

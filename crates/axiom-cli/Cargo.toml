@@ -11,12 +11,12 @@ name = "axiom"
 path = "src/main.rs"
 
 [dependencies]
-axiom-core = { path = "../axiom-core" }
-axiom-policy = { path = "../axiom-policy" }
-axiom-broker = { path = "../axiom-broker" }
-axiom-adapters = { path = "../axiom-adapters" }
-axiom-gateway = { path = "../axiom-gateway" }
-axiom-runtime = { path = "../axiom-runtime" }
+axiom-core = { path = "../axiom-core", version = "=0.1.0" }
+axiom-policy = { path = "../axiom-policy", version = "=0.1.0" }
+axiom-broker = { path = "../axiom-broker", version = "=0.1.0" }
+axiom-adapters = { path = "../axiom-adapters", version = "=0.1.0" }
+axiom-gateway = { path = "../axiom-gateway", version = "=0.1.0" }
+axiom-runtime = { path = "../axiom-runtime", version = "=0.1.0" }
 clap.workspace = true
 tokio.workspace = true
 serde.workspace = true

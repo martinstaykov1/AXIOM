@@ -22,7 +22,7 @@
 | E0.3 | GNU toolchain compiles and runs hello-world; MSVC toolchain fails with `linker link.exe not found` | direct `rustc` invocations |
 | E0.4 | Python 3.12.10, pytest 9.1.1, httpx 0.28.1, torch 2.14.1+cpu (`torch.cuda.is_available()=False`), transformers 5.20.1, numpy 2.5.4, pip 25.0.1, uv 0.12.13; no standalone llama.cpp binaries; Ollama 0.40.21 installed (not used as a project dependency) | `python` import/version probes in `docs/environment.md` |
 | E0.5 | Network egress verified: `index.crates.io` 200, `static.crates.io` 200, GitHub 200, Hugging Face 200, PyPI 200, Docker Hub reachable (401 registry auth) | `Invoke-WebRequest` probes |
-| E0.6 | `cargo-audit` 0.22.2 present; `cargo-deny`/`cargo-fuzz` installation attempted this round (see E3) | `cargo audit --version`; install log |
+| E0.6 | `cargo-audit` 0.22.2, `cargo-deny` 0.22.3, `cargo-fuzz` 0.13.2 installed via `cargo install --locked`; versions recorded in this ledger | `cargo audit/deny/fuzz --version` |
 | E0.7 | No `podman` on PATH, no Docker engine running, no Ubuntu WSL distro (only stopped `docker-desktop` distro); WSL2 platform itself available | `docs/environment.md`, `wsl -l -v`, `docker version` |
 | E0.8 | Rust 1.99.0 rustfmt 1.10.0 / clippy 0.1.99 available; GCC 16.2.0 (MinGW-W64 UCRT) available; cmake 4.4.2, ninja 1.13.2 | version probes |
 | E0.9 | Git identity configured (QUONTUM Developer); repo initialised on `main` | `git config`, `git init` |
@@ -72,30 +72,42 @@ adapters, local runtime isolation, guards, tools, SDK, TLA+ Axiom model,
 benchmarks. These are Phase 3+ work; gates in `reports/gates.md` show
 `UNVERIFIED`/`BLOCKED` with reasons.
 
-## E3 — Gate runner snapshot (2026-12-11, commit at bootstrap)
+## E3 — Full gate suite snapshot (2026-12-11, after Round 1 commit)
 
-`scripts/verify.ps1 -Quick` executed under Windows PowerShell 5.1:
+`powershell.exe -NoProfile -File scripts/verify.ps1` (full, not `-Quick`) on
+commit `e5b8450` (tree dirtied only by the in-progress docs/scripts updates at
+run time; a clean-tree rerun is performed immediately before the report is
+committed):
 
 | Gate | Status | Note |
 |---|---|---|
 | fmt | PASS | `cargo fmt --all -- --check` |
 | clippy | PASS | `cargo clippy --workspace --all-targets -- -D warnings` |
-| tests | PASS | 112 passed, 0 failed |
-| release-build | UNVERIFIED | skipped by `-Quick` |
-| cargo-audit | PASS | `cargo audit` exit 0 |
-| cargo-deny | BLOCKED | `cargo-deny` not yet installed at run time |
+| tests | PASS | 112 passed, 0 failed (all workspace targets) |
+| release-build | PASS | `cargo build --workspace --release --locked` |
+| cargo-audit | PASS | RustSec advisory DB, no unfixed advisories |
+| cargo-deny | PASS | advisories ok, bans ok, licenses ok, sources ok (deny.toml) |
 | tlc-axiom | UNVERIFIED | `formal/Axiom.tla` not yet implemented |
-| tlc-smoke | PASS | TLC 2.19 smoke run (6 states, no error) |
-| lab-policy | PASS | repository lab policy validates and issues expected capabilities |
+| tlc-smoke | PASS | TLC 2.19: 6 states, 4 distinct, no error |
+| lab-policy | PASS | committed `policies/lab.toml` validates + issues 6/1/0 capabilities |
 | python-tests | UNVERIFIED | no Python tests yet (Phases 6-7) |
-| os-isolation | BLOCKED | no rootless Podman/Linux namespaces on this Windows host |
-| fuzz-smoke | BLOCKED | `cargo-fuzz`/fuzz targets not available yet |
+| os-isolation | BLOCKED | no rootless Podman / Linux namespaces on this Windows host |
+| fuzz-smoke | BLOCKED | fuzz targets not implemented yet (Phase 2 follow-up) |
 | benchmarks | UNVERIFIED | harness not implemented (Phase 9) |
 | docs | PASS | all required documents present |
 
-Summary: **PASS=7 FAIL=0 BLOCKED=3 UNVERIFIED=4**. Raw data:
+Summary: **PASS=9 FAIL=0 BLOCKED=2 UNVERIFIED=3**. Raw data:
 `reports/gates.json`; human summary: `reports/gates.md`.
 
+Additional executed facts this round:
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E3.1 | Dependency policy passes with `deny.toml` (no yanked crates, allowed licenses, single registry source, no wildcard path deps) | PASS | `cargo deny check` exit 0; `deny.toml` |
+| E3.2 | Full release build succeeds with pinned deps (thin LTO, codegen-units 1) | PASS | verify gate `release-build` |
+| E3.3 | Gate runner writes machine-readable + human-readable reports with commit SHA, host, Rust/Python versions, durations, statuses and non-PASS reasons | PASS | `reports/gates.json`, `reports/gates.md` |
+| E3.4 | Host workaround required for `cargo-deny` too: default `CARGO_HOME` is read-only for its advisory DB under the execution sandbox; verify scripts use a workspace-local `.cargo-home` for this gate only (git-ignored). | PASS (workaround) | `scripts/verify.ps1` cargo-deny action |
+| E3.5 | Flaky property test found and fixed: `any_binding_change_rejected` could generate a zero XOR mutation (no change) and then assert rejection. Fix constrains the strategy to a guaranteed mutation (`1..=255`), preserving the property "any change must be rejected"; the test now passes deterministically. | PASS | `crates/axiom-policy/tests/properties.rs` |
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a
