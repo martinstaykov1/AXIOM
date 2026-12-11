@@ -1,23 +1,23 @@
 # AXIOM TLA+ model-checking results
 
-Generated: 2026-12-11T21:53:15.5313725Z  
-Commit: `628fbb18e0e23583b8a71c697532eb1f0a0dd331`  
+Generated: 2026-12-11T21:57:23.0589543Z  
+Commit: `b1468da9d694d9348ef623d579fff100f9f61153`  
 Java: openjdk version "21.0.13.1" 2026-11-17 LTS (bundled .tools JDK)  
 tla2tools.jar SHA-256: `936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88`  
 Overall: **PASS**  
 
 | Run | Expectation | Result | States generated | Distinct | Depth | Time (s) |
 |---|---|---|---|---|---|---|
-| small-correct | pass | **PASS** | 883549 | 114620 | 21 | 10.86 |
-| dual-correct | pass | **PASS** | 18003199 | 1509716 | 22 | 44.36 |
-| mutant-no-shutdown | fail | **PASS** | 819 | 342 | 6 | 8.77 |
-| mutant-no-revocation | fail | **PASS** | 1134 | 400 | 6 | 8.77 |
-| mutant-ignore-uses | fail | **PASS** | 4547 | 1179 | 8 | 8.8 |
-| mutant-ignore-label | fail | **PASS** | 2272 | 663 | 7 | 8.78 |
-| mutant-self-grant | fail | **PASS** | 63 | 51 | 4 | 8.75 |
-| mutant-unauthorized-policy-change | fail | **PASS** | 32 | 30 | 4 | 8.75 |
-| mutant-skip-receipt | fail | **PASS** | 654 | 265 | 6 | 8.78 |
-| mutant-replay-uncertain | fail | **PASS** | 4523 | 1160 | 8 | 8.8 |
+| small-correct | pass | **PASS** | 883549 | 114620 | 21 | 10.89 |
+| dual-correct | pass | **PASS** | 18003199 | 1509716 | 22 | 44.61 |
+| mutant-no-shutdown | fail | **PASS** | 420 | 214 | 6 | 8.77 |
+| mutant-no-revocation | fail | **PASS** | 896 | 338 | 6 | 8.77 |
+| mutant-ignore-uses | fail | **PASS** | 4438 | 1162 | 8 | 8.81 |
+| mutant-ignore-label | fail | **PASS** | 2190 | 634 | 7 | 8.79 |
+| mutant-self-grant | fail | **PASS** | 57 | 48 | 4 | 8.74 |
+| mutant-unauthorized-policy-change | fail | **PASS** | 32 | 30 | 4 | 8.74 |
+| mutant-skip-receipt | fail | **PASS** | 611 | 258 | 6 | 8.76 |
+| mutant-replay-uncertain | fail | **PASS** | 4086 | 1082 | 8 | 8.79 |
 
 ## Non-vacuity coverage (correct configurations)
 
