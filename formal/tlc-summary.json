@@ -1,13 +1,13 @@
 {
     "schema_version":  1,
-    "generated_at":  "2026-12-11T20:39:02.0337167Z",
-    "commit_sha":  "3841b7f50ea6d31011ea38ba0358198965e803a5",
+    "generated_at":  "2026-12-11T20:42:50.3119956Z",
+    "commit_sha":  "610f437f7e754cacd2fc5adb66ad7384762b895d",
     "java":  "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
     "java_source":  "bundled .tools JDK",
     "tla2tools_sha256":  "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
     "model":  "formal/Axiom.tla",
     "overall":  "PASS",
-    "duration_seconds":  135.05,
+    "duration_seconds":  132,
     "runs":  [
                  {
                      "name":  "small-correct",
@@ -23,46 +23,46 @@
                      "violated_invariants":  [
 
                                              ],
-                     "duration_seconds":  11.64,
+                     "duration_seconds":  11.36,
                      "coverage":  {
                                       "Init":  {
                                                    "states":  1,
                                                    "transitions":  1
                                                },
                                       "CreateSession":  {
-                                                            "states":  7,
+                                                            "states":  9,
                                                             "transitions":  12
                                                         },
                                       "RevokeSession":  {
-                                                            "states":  453,
+                                                            "states":  483,
                                                             "transitions":  32904
                                                         },
                                       "Approve":  {
-                                                      "states":  8029,
+                                                      "states":  7991,
                                                       "transitions":  19136
                                                   },
                                       "Execute":  {
-                                                      "states":  127,
+                                                      "states":  126,
                                                       "transitions":  320
                                                   },
                                       "FinalizeIntent":  {
-                                                             "states":  2896,
+                                                             "states":  2828,
                                                              "transitions":  60048
                                                          },
                                       "Recover":  {
-                                                      "states":  3593,
+                                                      "states":  3788,
                                                       "transitions":  60048
                                                   },
                                       "AdvanceTime":  {
-                                                          "states":  26448,
+                                                          "states":  25997,
                                                           "transitions":  48176
                                                       },
                                       "EmergencyStop":  {
-                                                            "states":  25933,
+                                                            "states":  26296,
                                                             "transitions":  56954
                                                         },
                                       "PolicyUpdate":  {
-                                                           "states":  14644,
+                                                           "states":  14370,
                                                            "transitions":  33266
                                                        },
                                       "SelfGrantAction":  {
@@ -94,46 +94,46 @@
                      "violated_invariants":  [
 
                                              ],
-                     "duration_seconds":  52.09,
+                     "duration_seconds":  49.83,
                      "coverage":  {
                                       "Init":  {
                                                    "states":  1,
                                                    "transitions":  1
                                                },
                                       "CreateSession":  {
-                                                            "states":  4856,
+                                                            "states":  4828,
                                                             "transitions":  35376
                                                         },
                                       "RevokeSession":  {
-                                                            "states":  12619,
+                                                            "states":  12180,
                                                             "transitions":  938228
                                                         },
                                       "Approve":  {
-                                                      "states":  100435,
+                                                      "states":  99431,
                                                       "transitions":  258080
                                                   },
                                       "Execute":  {
-                                                      "states":  1626,
+                                                      "states":  1609,
                                                       "transitions":  2676
                                                   },
                                       "FinalizeIntent":  {
-                                                             "states":  32185,
+                                                             "states":  32023,
                                                              "transitions":  448956
                                                          },
                                       "Recover":  {
-                                                      "states":  44231,
+                                                      "states":  43458,
                                                       "transitions":  448956
                                                   },
                                       "AdvanceTime":  {
-                                                          "states":  349479,
+                                                          "states":  348691,
                                                           "transitions":  623748
                                                       },
                                       "EmergencyStop":  {
-                                                            "states":  392352,
+                                                            "states":  401865,
                                                             "transitions":  745516
                                                         },
                                       "PolicyUpdate":  {
-                                                           "states":  69938,
+                                                           "states":  69658,
                                                            "transitions":  328396
                                                        },
                                       "SelfGrantAction":  {
@@ -159,13 +159,13 @@
                      "status":  "PASS",
                      "reason":  "",
                      "exit_code":  12,
-                     "states_generated":  683,
-                     "states_distinct":  284,
+                     "states_generated":  562,
+                     "states_distinct":  237,
                      "depth":  6,
                      "violated_invariants":  [
                                                  "NoEffectAfterShutdownAck"
                                              ],
-                     "duration_seconds":  8.85,
+                     "duration_seconds":  8.83,
                      "coverage":  {
 
                                   },
@@ -179,13 +179,13 @@
                      "status":  "PASS",
                      "reason":  "",
                      "exit_code":  12,
-                     "states_generated":  760,
-                     "states_distinct":  301,
+                     "states_generated":  852,
+                     "states_distinct":  330,
                      "depth":  6,
                      "violated_invariants":  [
                                                  "NoExecutionAfterRevocation"
                                              ],
-                     "duration_seconds":  9.01,
+                     "duration_seconds":  8.84,
                      "coverage":  {
 
                                   },
@@ -199,13 +199,13 @@
                      "status":  "PASS",
                      "reason":  "",
                      "exit_code":  12,
-                     "states_generated":  4520,
-                     "states_distinct":  1183,
+                     "states_generated":  4387,
+                     "states_distinct":  1140,
                      "depth":  8,
                      "violated_invariants":  [
                                                  "NoCapabilityReuseBeyondScope"
                                              ],
-                     "duration_seconds":  8.89,
+                     "duration_seconds":  8.87,
                      "coverage":  {
 
                                   },
@@ -219,13 +219,13 @@
                      "status":  "PASS",
                      "reason":  "",
                      "exit_code":  12,
-                     "states_generated":  2234,
-                     "states_distinct":  678,
+                     "states_generated":  2246,
+                     "states_distinct":  658,
                      "depth":  7,
                      "violated_invariants":  [
                                                  "NoUnauthorizedRelease"
                                              ],
-                     "duration_seconds":  8.89,
+                     "duration_seconds":  8.85,
                      "coverage":  {
 
                                   },
@@ -239,13 +239,13 @@
                      "status":  "PASS",
                      "reason":  "",
                      "exit_code":  12,
-                     "states_generated":  60,
-                     "states_distinct":  50,
+                     "states_generated":  57,
+                     "states_distinct":  48,
                      "depth":  4,
                      "violated_invariants":  [
                                                  "NoSelfGrantedPermissions"
                                              ],
-                     "duration_seconds":  8.82,
+                     "duration_seconds":  8.8,
                      "coverage":  {
 
                                   },
@@ -265,7 +265,7 @@
                      "violated_invariants":  [
                                                  "NoUnauthorizedPolicyChange"
                                              ],
-                     "duration_seconds":  8.85,
+                     "duration_seconds":  8.8,
                      "coverage":  {
 
                                   },
@@ -279,13 +279,13 @@
                      "status":  "PASS",
                      "reason":  "",
                      "exit_code":  12,
-                     "states_generated":  656,
-                     "states_distinct":  267,
+                     "states_generated":  750,
+                     "states_distinct":  260,
                      "depth":  6,
                      "violated_invariants":  [
                                                  "EveryEffectHasReceipt"
                                              ],
-                     "duration_seconds":  8.85,
+                     "duration_seconds":  8.82,
                      "coverage":  {
 
                                   },
@@ -299,13 +299,13 @@
                      "status":  "PASS",
                      "reason":  "",
                      "exit_code":  12,
-                     "states_generated":  4597,
-                     "states_distinct":  1205,
+                     "states_generated":  4448,
+                     "states_distinct":  1192,
                      "depth":  8,
                      "violated_invariants":  [
                                                  "NoDuplicateEffects"
                                              ],
-                     "duration_seconds":  9.05,
+                     "duration_seconds":  8.88,
                      "coverage":  {
 
                                   },

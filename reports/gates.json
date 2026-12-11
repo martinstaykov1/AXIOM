@@ -1,9 +1,9 @@
 ﻿{
     "environment":  {
                         "schema_version":  1,
-                        "generated_at":  "2026-12-11T20:36:21.0866106Z",
-                        "commit_sha":  "3841b7f50ea6d31011ea38ba0358198965e803a5",
-                        "git_dirty":  true,
+                        "generated_at":  "2026-12-11T20:40:13.6449436Z",
+                        "commit_sha":  "610f437f7e754cacd2fc5adb66ad7384762b895d",
+                        "git_dirty":  false,
                         "host_os":  "Microsoft Windows 10.0.26300 ",
                         "process_arch":  "X64",
                         "rustc":  "rustc 1.99.0 (b940084d7 2026-09-28)",
@@ -35,8 +35,8 @@
                       "status":  "PASS",
                       "command":  "cargo clippy --workspace --all-targets -- -D warnings",
                       "exit_code":  0,
-                      "duration_seconds":  0.32,
-                      "summary":  "At C:\\Users\\marti\\Downloads\\dfg\\scripts\\verify.ps1:180 char:15 | +     -Action { cargo clippy --workspace --all-targets -- -D warnings } | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `d...get(s) in 0.20s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
+                      "duration_seconds":  0.36,
+                      "summary":  "At C:\\Users\\marti\\Downloads\\dfg\\scripts\\verify.ps1:180 char:15 | +     -Action { cargo clippy --workspace --all-targets -- -D warnings } | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `d...get(s) in 0.23s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
                       "blocked_reason":  ""
                   },
                   {
@@ -45,7 +45,7 @@
                       "status":  "PASS",
                       "command":  "cargo test --workspace --locked",
                       "exit_code":  0,
-                      "duration_seconds":  21.62,
+                      "duration_seconds":  20.44,
                       "summary":  "   Doc-tests axiom_policy | running 0 tests | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s |    Doc-tests axiom_runtime | running 0 tests | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
                       "blocked_reason":  ""
                   },
@@ -65,7 +65,7 @@
                       "status":  "PASS",
                       "command":  "cargo audit",
                       "exit_code":  0,
-                      "duration_seconds":  2.1,
+                      "duration_seconds":  2.05,
                       "summary":  "    + CategoryInfo          : NotSpecified: (    Fetching ad...dvisory-db.git`:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |   |       Loaded 1641 security advisories (from C:\\Users\\marti\\.cargo\\advisory-db) |     Updating crates.io index |     Scanning Cargo.lock for vulnerabilities (268 crate dependencies)",
                       "blocked_reason":  ""
                   },
@@ -75,7 +75,7 @@
                       "status":  "PASS",
                       "command":  "cargo deny check",
                       "exit_code":  0,
-                      "duration_seconds":  1.11,
+                      "duration_seconds":  1.08,
                       "summary":  "      │       └── clap_builder v4.6.10 |       │           └── clap v4.6.10 |       │               └── axiom-cli v0.1.0 |       └── anstyle-wincon v3.0.12 |           └── anstream v1.0.1 (*) | advisories ok, bans ok, licenses ok, sources ok",
                       "blocked_reason":  ""
                   },
@@ -85,8 +85,8 @@
                       "status":  "PASS",
                       "command":  "formal/run_axiom.ps1",
                       "exit_code":  0,
-                      "duration_seconds":  135.47,
-                      "summary":  "[mutant-skip-receipt] PASS: states=656 distinct=267 depth=6  | [mutant-replay-uncertain] running TLC (fail) ... | [mutant-replay-uncertain] PASS: states=4597 distinct=1205 depth=8  | TLA+ MODEL CHECKING PASSED | Summary: C:\\Users\\marti\\Downloads\\dfg\\formal\\tlc-summary.json | Summary: C:\\Users\\marti\\Downloads\\dfg\\formal\\tlc-summary.md",
+                      "duration_seconds":  132.4,
+                      "summary":  "[mutant-skip-receipt] PASS: states=750 distinct=260 depth=6  | [mutant-replay-uncertain] running TLC (fail) ... | [mutant-replay-uncertain] PASS: states=4448 distinct=1192 depth=8  | TLA+ MODEL CHECKING PASSED | Summary: C:\\Users\\marti\\Downloads\\dfg\\formal\\tlc-summary.json | Summary: C:\\Users\\marti\\Downloads\\dfg\\formal\\tlc-summary.md",
                       "blocked_reason":  ""
                   },
                   {
@@ -95,8 +95,8 @@
                       "status":  "PASS",
                       "command":  "formal/smoke/run_smoke.ps1",
                       "exit_code":  0,
-                      "duration_seconds":  9.07,
-                      "summary":  "TLC output written to C:\\Users\\marti\\Downloads\\dfg\\formal\\smoke\\last_run.txt | SMOKE TEST PASSED |   TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802) |   6 states generated, 4 distinct states found, 0 states left on queue. |   Finished in 08s at (2026-12-11 23:39:10) |   wall time: 8.72 s",
+                      "duration_seconds":  9.03,
+                      "summary":  "TLC output written to C:\\Users\\marti\\Downloads\\dfg\\formal\\smoke\\last_run.txt | SMOKE TEST PASSED |   TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802) |   6 states generated, 4 distinct states found, 0 states left on queue. |   Finished in 08s at (2026-12-11 23:42:59) |   wall time: 8.72 s",
                       "blocked_reason":  ""
                   },
                   {
@@ -105,8 +105,8 @@
                       "status":  "PASS",
                       "command":  "cargo test -p axiom-broker --test formal_conformance --locked",
                       "exit_code":  0,
-                      "duration_seconds":  19.7,
-                      "summary":  "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.90s |      Running tests\\formal_conformance.rs (target\\debug\\deps\\formal_conformance-504678fc82af51f4.exe) | running 2 tests | test mapping_sanity_checks ... ok | test rust_kernel_matches_tla_authorization_over_reachable_states ... ok | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.30s",
+                      "duration_seconds":  18.61,
+                      "summary":  "  |      Running tests\\formal_conformance.rs (target\\debug\\deps\\formal_conformance-504678fc82af51f4.exe) | running 2 tests | test mapping_sanity_checks ... ok | test rust_kernel_matches_tla_authorization_over_reachable_states ... ok | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.43s",
                       "blocked_reason":  ""
                   },
                   {
@@ -115,7 +115,7 @@
                       "status":  "PASS",
                       "command":  "cargo test -p axiom-policy --test lab_policy --locked",
                       "exit_code":  0,
-                      "duration_seconds":  0.16,
+                      "duration_seconds":  0.15,
                       "summary":  "     Running tests\\lab_policy.rs (target\\debug\\deps\\lab_policy-1180bace7b14e687.exe) | running 3 tests | test lab_policy_rejects_unknown_fields_at_repository_file ... ok | test repository_lab_policy_is_valid ... ok | test lab_policy_issues_expected_capabilities ... ok | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
                       "blocked_reason":  ""
                   },
@@ -155,8 +155,8 @@
                       "status":  "PASS",
                       "command":  "PROPTEST_CASES=5000 cargo test -p axiom-core -p axiom-policy --test properties --locked",
                       "exit_code":  0,
-                      "duration_seconds":  18.46,
-                      "summary":  "test any_mac_bitflip_rejected ... ok | test any_binding_change_rejected ... ok | test sign_verify_any_key ... ok | test mutated_valid_policy_is_handled_total ... ok | test arbitrary_policy_toml_is_handled_total ... ok | test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.82s",
+                      "duration_seconds":  18.67,
+                      "summary":  "test any_mac_bitflip_rejected ... ok | test sign_verify_any_key ... ok | test any_binding_change_rejected ... ok | test mutated_valid_policy_is_handled_total ... ok | test arbitrary_policy_toml_is_handled_total ... ok | test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.98s",
                       "blocked_reason":  ""
                   },
                   {
@@ -175,7 +175,7 @@
                       "status":  "PASS",
                       "command":  "required-documents check",
                       "exit_code":  0,
-                      "duration_seconds":  0.02,
+                      "duration_seconds":  0.01,
                       "summary":  "all required documents present",
                       "blocked_reason":  ""
                   }
