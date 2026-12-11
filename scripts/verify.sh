@@ -142,16 +142,35 @@ fi
 run_gate lab-policy "Repository lab policy validates" "cargo test -p axiom-policy --test lab_policy --locked" "" \
   cargo test -p axiom-policy --test lab_policy --locked
 
-if [[ -d "$ROOT/guard/tests" || -d "$ROOT/sdk/python/tests" ]]; then
-  run_gate python-tests "Python tests" "python -m pytest guard sdk/python" "" python -m pytest guard sdk/python
+if have python && [[ -d "$ROOT/guard/tests" ]]; then
+  run_gate python-tests "Python tests (guard + SDK)" "python -m pytest guard/tests -q" "" \
+    env PYTHONPATH="$ROOT/guard" python -m pytest guard/tests -q
 else
-  record_gate python-tests "Python tests" "UNVERIFIED" "python -m pytest guard sdk/python" "null" "null" "" "no Python tests implemented yet"
+  record_gate python-tests "Python tests (guard + SDK)" "UNVERIFIED" "python -m pytest guard/tests -q" "null" "null" "" \
+    "python interpreter or guard tests unavailable"
+fi
+
+GUARD_WEIGHTS="$ROOT/guard/.cache/models--ibm-granite--granite-guardian-3.1-2b"
+if have python && [[ -d "$GUARD_WEIGHTS" ]]; then
+  run_gate guard-real-model "Real Granite Guardian spot check (pinned weights, CPU)" \
+    "python guard/smoke_real_model.py" "" \
+    env PYTHONPATH="$ROOT/guard" python guard/smoke_real_model.py
+else
+  record_gate guard-real-model "Real Granite Guardian spot check (pinned weights, CPU)" "BLOCKED" \
+    "python guard/smoke_real_model.py" "null" "null" "" \
+    "pinned Granite Guardian 3.1 2B weights not present in guard/.cache (5.07 GB, not committed); fetch per guard/README.md"
 fi
 
 if [[ -f "$ROOT/scripts/os_isolation_test.sh" ]]; then
-  run_gate os-isolation "OS isolation tests" "bash scripts/os_isolation_test.sh" "" bash scripts/os_isolation_test.sh
+  if [[ "$(uname -s)" == "Linux" ]] && have podman; then
+    run_gate os-isolation "OS isolation tests (rootless Podman)" "bash scripts/os_isolation_test.sh" "" \
+      bash scripts/os_isolation_test.sh
+  else
+    record_gate os-isolation "OS isolation tests (rootless Podman)" "BLOCKED" "bash scripts/os_isolation_test.sh" "null" "null" "" \
+      "requires Linux with rootless Podman; unavailable on this host"
+  fi
 else
-  record_gate os-isolation "OS isolation tests" "UNVERIFIED" "bash scripts/os_isolation_test.sh" "null" "null" "" "isolation test harness not implemented yet"
+  record_gate os-isolation "OS isolation tests (rootless Podman)" "UNVERIFIED" "bash scripts/os_isolation_test.sh" "null" "null" "" "isolation test harness not implemented yet"
 fi
 
 if [[ -f "$ROOT/fuzz/Cargo.toml" ]]; then

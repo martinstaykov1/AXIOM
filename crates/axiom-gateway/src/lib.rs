@@ -26,6 +26,7 @@ pub mod admin;
 pub mod auth;
 pub mod config;
 pub mod error;
+pub mod guard;
 pub mod routes;
 pub mod server;
 pub mod state;
@@ -33,6 +34,10 @@ pub mod state;
 pub use auth::{AdminToken, ApiScope, ApiTokenRecord, IssuedToken, TokenStore};
 pub use config::{AdminCredential, GatewayConfig, ReleaseGrant};
 pub use error::GatewayError;
+pub use guard::{
+    ContentGuard, GuardClient, GuardDecision, GuardEndpointConfig, GuardError, GuardOutcome,
+    GuardProfile, GuardRole, GuardVerdict,
+};
 pub use routes::{ActionResponse, ApprovalRequiredInfo, Authenticated, PublicReceipt};
 pub use server::Gateway;
 pub use state::{AppState, ModelRouteInfo, ModelRouter};

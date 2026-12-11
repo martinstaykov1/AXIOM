@@ -41,6 +41,9 @@ pub enum GatewayError {
     /// Upstream model call failed (sanitized).
     #[error("upstream failure: {0}")]
     Upstream(&'static str),
+    /// Mandatory communication guard is unavailable (fail closed).
+    #[error("guard unavailable")]
+    GuardUnavailable,
     /// Current state prevents the operation (revoked, stopped, exhausted).
     #[error("conflict: {0}")]
     Conflict(&'static str),
@@ -61,6 +64,7 @@ impl GatewayError {
             Self::PayloadTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
             Self::RateLimited => StatusCode::TOO_MANY_REQUESTS,
             Self::Upstream(_) => StatusCode::BAD_GATEWAY,
+            Self::GuardUnavailable => StatusCode::SERVICE_UNAVAILABLE,
             Self::Conflict(_) => StatusCode::CONFLICT,
             Self::Internal => StatusCode::INTERNAL_SERVER_ERROR,
         }
@@ -84,6 +88,7 @@ impl GatewayError {
             Self::PayloadTooLarge => "payload_too_large",
             Self::RateLimited => "rate_limited",
             Self::Upstream(kind) => kind,
+            Self::GuardUnavailable => "guard_unavailable",
             Self::Conflict(kind) => kind,
             Self::Internal => "internal_error",
         }

@@ -303,6 +303,74 @@ Round 4 evidence commit. Exact timings/environment: `reports/gates.json`.
 | docs | PASS | required documents present |
 
 Summary: **PASS=12 FAIL=0 BLOCKED=2 UNVERIFIED=2**.
+## E13 - Phase 4 local runtime construction and fail-closed supervision (Round 5)
+
+Artifact: `crates/axiom-runtime` (16 unit tests). Real OS isolation is
+**BLOCKED/UNVERIFIED** on the current Windows host; see E13.4.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E13.1 | Pure `SandboxSpec` validation + deterministic `podman run` command construction: digest-pinned image, read-only rootfs, `--network none`, `--cap-drop ALL`, `no-new-privileges`, seccomp, PID/memory/swap/CPU limits, non-root UID, noexec/nosuid/nodev tmpfs, exactly one read-only weights mount and one dedicated IPC directory; rejects privileged/host-network requests, unpinned images, home/engine-socket/credential mounts, root container user, device requests and unsafe GPU specs. | PASS | `sandbox.rs` tests (`run_plan_contains_required_isolation_flags`, `rejects_unpinned_image`, `rejects_unsafe_specifications`, `gpu_mode_adds_only_explicit_devices`, `rejects_home_directory_mount`) |
+| E13.2 | Engine-truth verification: parses `podman inspect`, then enforces network/read-only/privileged/cap-drops/no-new-privileges/seccomp/PID/memory/CPU/user/mount allow-list/device rules and rejects credential-like environment variables; a command line alone is never accepted as evidence. Tests mutate a valid inspection for each property and require detection. | PASS | `inspect.rs` tests (`valid_inspection_passes`, `every_isolation_violation_is_detected` 14 cases, `malformed_inspection_is_rejected`) |
+| E13.3 | Fail-closed lifecycle manager: non-Linux platform fails before invoking Podman; missing Podman, rootful Podman, missing weights/seccomp, command failure, inspection mismatch and missing inference socket all fail closed with cleanup (stop/remove invoked); the only success path returns a verified handle. `doctor` reports per-check readiness; non-Linux overall is BLOCKED. | PASS | `manager.rs` tests (6: non-Linux/no Podman/rootful/success/inspection-mismatch cleanup/socket-timeout cleanup/doctor) |
+| E13.4 | Real OS isolation (rootless Podman + Linux namespaces) executable on this host. | BLOCKED | No rootless Podman/Linux userspace on the Windows host. `scripts/os_isolation_test.sh` is committed, syntax-checked (`bash -n`, exit 0), and performs engine-inspection + in-container probes on Linux; it exits `2` (BLOCKED) when prerequisites are absent. The `os-isolation` gate is BLOCKED, never PASS. |
+| E13.5 | Container image pinned by digest; llama.cpp Unix-socket IPC verified; GPU isolation verified on RTX 4070 SUPER. | UNVERIFIED | Open items documented in `deploy/README.md` (no fabricated digest; `--unix-socket` flag must be verified against a pinned llama.cpp build; GPU mode implemented as explicit `nvidia.com/gpu=<index>` only). |
+
+## E14 - Synthetic HTTPS upstream TLS verification (Round 5)
+
+Artifact: `crates/axiom-adapters/tests/https_upstream.rs` (3 tests) with
+dev-dependencies pinned (`rcgen =0.14.12` with `aws_lc_rs` backend,
+`tokio-rustls =0.26.6`); no provider credentials or external network.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E14.1 | The remote HTTPS adapter completes a real TLS connection to a synthetic private-CA upstream, validates the certificate chain against an operator-supplied root, sends the configured upstream model id and bearer API key inside the TLS session, and parses a valid OpenAI-compatible response. | PASS | `remote_adapter_completes_over_verified_tls`: 1 completed handshake, `POST /v1/chat/completions`, `authorization: bearer sk-test`, `"model":"gpt-test"`, text `"tls reply"` |
+| E14.2 | Without the private root, certificate validation fails and no HTTP request is sent (no silent insecure fallback). | PASS | `tls_verification_failure_is_rejected`: `AdapterError::Transport(_)`, 0 completed handshakes, 0 HTTP requests, error message does not leak the key |
+| E14.3 | Redirects over TLS are not followed. | PASS | `redirect_over_tls_is_not_followed`: `UpstreamStatus(302)`, exactly 1 handshake/1 request |
+| E14.4 | Same behaviour on Linux/macOS (different platform-verifier backend). | UNVERIFIED | Test is host-local (Windows/CryptoAPI verified); Linux/macOS expected to pass with the same root-anchor mechanism but not executed here. |
+
+## E15 - Phase 6 communication safeguards (Round 5)
+
+Artifacts: `crates/axiom-gateway/src/guard.rs`, gateway guard integration,
+`crates/axiom-gateway/tests/guard_client.rs` (7 tests), and the isolated
+Python guard service `guard/` (74 pytest tests + real-model spot check).
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E15.1 | STRICT profile releases only text assembled from trusted templates + constrained fields (`StrictCategory`, `[A-Z0-9_]{1,32}` code); malformed JSON, unknown fields, invalid categories/codes or free text are withheld and audited (`guard_blocked`). | PASS | `strict_profile_releases_only_trusted_template`, `strict_invalid_output_is_withheld`; `strict_answer_validation_and_rendering` unit tests |
+| E15.2 | Deterministic checks enforce size/encoding bounds and block credential-shaped output (PEM private-key blocks, AWS key shape, `sk-` token shape) before any classifier; documented as pattern-level defense with false-positive risk. | PASS | `deterministic_checks_catch_credentials_and_bad_encoding` |
+| E15.3 | ASSISTANT profile calls the guard on both prompt and complete response; any Block/Review verdict withholds output behind a trusted template; non-empirical verdicts never allow release; guard errors fail closed (HTTP 503 `guard_unavailable`) and are audited (`guard_failed_closed`); no prompt/response content is logged or audited. | PASS | gateway tests `assistant_guard_blocks_unsafe_response`, `assistant_guard_unavailable_fails_closed`; `verdict_fails_closed_for_non_empirical_or_non_allow` |
+| E15.4 | Guard-service protocol client: loopback-HTTP-only endpoint validation, bounded request/response, strict verdict schema, empirical flag required, non-2xx/malformed/oversized responses fail closed. | PASS | `tests/guard_client.rs` (7 tests: request shape, non-empirical rejection, block, 503, malformed, oversize, endpoint rejection) |
+| E15.5 | Python guard service is loopback-only, closed-schema, metadata-only logging, 256 KiB body bound, 503 on classifier failure, and refuses non-loopback binds/startup without a classifier. | PASS | `guard/tests` pytest **74 passed** (scripted classifier; no weights required) |
+| E15.6 | Real pinned Granite Guardian 3.1 2B runs offline on CPU with the official template: 6-item pre-declared spot check, 3/3 benign allow, 3/3 generic harmful block, deterministic scores across runs; fail-closed startup verified (`--host 0.0.0.0` and empty cache both exit 2). | PASS (spot check only) | `guard/RESULTS.md`: revision `81145486e85c6c82c01e759c0356d9d6da4d21a5`, snapshot 14 files/5,071,953,645 B, load 10.1 s, classification ~1.44-1.55 s/item; raw log `guard/.cache/smoke_real.run2.stdout.log` (git-ignored) |
+| E15.7 | Guard accuracy/FPR/FNR, adversarial evasion, multilingual behaviour, throughput/concurrency, and real-model HTTP end-to-end. | UNVERIFIED | 6-item non-adversarial sample is not an evaluation; documented limits in `guard/RESULTS.md` and THREAT_MODEL Appendix C. No guarantee claims are made. |
+
+## E16 - Full gate suite snapshot after Round 5
+
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
+(full) on the Round 5 working tree; clean-tree re-run committed with the
+Round 5 evidence commit. Exact timings/environment: `reports/gates.json`.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| fmt | PASS | `cargo fmt --all -- --check` |
+| clippy | PASS | `cargo clippy --workspace --all-targets -- -D warnings` |
+| tests | PASS | **219 tests**, 0 failed |
+| release-build | PASS | workspace release build |
+| cargo-audit | PASS | no unfixed advisories |
+| cargo-deny | PASS | advisories/bans/licenses/sources ok |
+| tlc-axiom | PASS | TLA+ matrix (2 correct configs + 8 mutants) |
+| tlc-smoke | PASS | toolchain smoke |
+| tlc-conformance | PASS | formal/Rust trace conformance (E7) |
+| lab-policy | PASS | committed lab policy validates/issuances |
+| python-tests | PASS | **74 pytest tests** (guard service, scripted classifier) |
+| guard-real-model | PASS | real Granite Guardian spot check on pinned local weights (CPU) |
+| parser-robustness | PASS | proptest 5000 cases (E8.4) |
+| os-isolation | BLOCKED | no rootless Podman/Linux namespaces on this host (E13.4) |
+| fuzz-smoke | BLOCKED | cargo-fuzz runtime unsupported on this Windows-GNU host (E8.2) |
+| benchmarks | UNVERIFIED | harness not implemented (Phase 9) |
+| docs | PASS | required documents present |
+
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a

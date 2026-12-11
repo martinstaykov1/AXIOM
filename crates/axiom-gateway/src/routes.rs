@@ -39,6 +39,7 @@ use axiom_core::time::Timestamp;
 
 use crate::auth::{ApiScope, ApiTokenRecord};
 use crate::error::GatewayError;
+use crate::guard::guard_response;
 use crate::state::AppState;
 
 /// Authenticated API token extracted from the `Authorization: Bearer` header.
@@ -283,6 +284,12 @@ async fn chat_completions(
 ) -> Result<Response, GatewayError> {
     require_scope(&auth, ApiScope::Chat)?;
     let Json(request) = body?;
+    let prompt_text = request
+        .messages
+        .iter()
+        .map(|message| message.content.as_str())
+        .collect::<Vec<_>>()
+        .join("\n");
     let route_id = request.model.clone();
     let adapter = state
         .models
@@ -344,6 +351,45 @@ async fn chat_completions(
         "model call completed",
     )?;
 
+    // Communication-safety pipeline: deterministic checks + (ASSISTANT) the
+    // isolated empirical classifier. Failures fail closed; blocked output is
+    // replaced by a trusted template and audited without content.
+    let guard_outcome = match guard_response(
+        state.config.profile,
+        state.guard.clone(),
+        &prompt_text,
+        response.text.as_str(),
+    )
+    .await
+    {
+        Ok(outcome) => outcome,
+        Err(error) => {
+            if matches!(error, GatewayError::GuardUnavailable) {
+                record_event(
+                    &state,
+                    &auth.0.tenant,
+                    AuditKind::GuardFailedClosed,
+                    None,
+                    "guard unavailable; response withheld",
+                )?;
+            }
+            return Err(error);
+        }
+    };
+    if let Some(reason) = guard_outcome.blocked {
+        record_event(
+            &state,
+            &auth.0.tenant,
+            AuditKind::GuardBlocked,
+            None,
+            &format!("guard withheld model output: {reason}"),
+        )?;
+        tracing::warn!(reason, "communication guard withheld model output");
+    }
+    let profile_name = match state.config.profile {
+        crate::guard::GuardProfile::Strict => "strict",
+        crate::guard::GuardProfile::Assistant => "assistant",
+    };
     let policy_header = policy_version_header(&state)?;
     let usage = response.usage.map_or_else(
         || json!({ "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0 }),
@@ -362,24 +408,39 @@ async fn chat_completions(
         "model": route_id,
         "choices": [{
             "index": 0,
-            "message": { "role": "assistant", "content": response.text.as_str() },
+            "message": { "role": "assistant", "content": guard_outcome.released_text },
             "finish_reason": finish_reason_name(response.finish_reason),
         }],
         "usage": usage,
         "axiom": {
             "destination": adapter.destination().as_str(),
             "upstream_model": response.upstream_model,
+            "guard": {
+                "profile": profile_name,
+                "blocked": guard_outcome.blocked,
+                "latency_ms": guard_outcome.guard_latency_ms,
+                "id": guard_outcome.guard_id,
+            },
         },
     });
-    Ok((
-        StatusCode::OK,
-        [(
-            header::HeaderName::from_static("x-axiom-policy-version"),
-            policy_header,
-        )],
-        Json(body),
-    )
-        .into_response())
+    let mut http_response = (StatusCode::OK, Json(body)).into_response();
+    let headers = http_response.headers_mut();
+    headers.insert(
+        header::HeaderName::from_static("x-axiom-policy-version"),
+        policy_header,
+    );
+    headers.insert(
+        header::HeaderName::from_static("x-axiom-guard-latency-ms"),
+        HeaderValue::from_str(&guard_outcome.guard_latency_ms.to_string())
+            .unwrap_or_else(|_| HeaderValue::from_static("0")),
+    );
+    if guard_outcome.blocked.is_some() {
+        headers.insert(
+            header::HeaderName::from_static("x-axiom-guard-blocked"),
+            HeaderValue::from_static("1"),
+        );
+    }
+    Ok(http_response)
 }
 
 fn random_hex(bytes: usize) -> String {

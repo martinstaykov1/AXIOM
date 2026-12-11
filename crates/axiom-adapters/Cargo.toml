@@ -21,6 +21,11 @@ zeroize.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+# HTTPS-upstream integration tests: synthetic private-CA TLS server. rcgen uses
+# the aws-lc-rs backend so tests share the already-built rustls crypto provider
+# instead of compiling a second (ring) C backend.
+rcgen = { version = "=0.14.12", default-features = false, features = ["crypto", "pem", "aws_lc_rs"] }
+tokio-rustls = "=0.26.6"
 
 [lints]
 workspace = true

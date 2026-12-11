@@ -686,3 +686,23 @@ Residual-risk updates:
   correctness. Trace-conformance between model and Rust kernel is pending.
 * Crash-recovery evidence is currently an in-process simulation; real
   process-kill tests are deferred to the Phase 9 harness.
+
+## Appendix C - Empirical communication guard (Phase 6) and its limits
+
+The ASSISTANT profile adds an empirical guard layer: deterministic structural
+and credential-leak checks in Rust, plus an isolated loopback service running
+IBM Granite Guardian 3.1 2B (pinned revision
+`81145486e85c6c82c01e759c0356d9d6da4d21a5`, Apache-2.0) over prompt and
+complete response. The guard is defense-in-depth, not a security boundary:
+classifiers can be evaded, miscalibrated, or produce false positives/negatives,
+and the 6-item spot check in `guard/RESULTS.md` is not an evaluation. Guard
+availability failures fail closed for protected output. Guard inputs are the
+prompt and model output only; capability IDs, approval IDs, tokens, keys and
+audit internals are never sent to it. The guard service binds loopback only,
+is started as a separate process, and no network access happens during model
+loading or classification (`local_files_only=True`). The STRICT profile does
+not rely on classification for output safety: it releases only text assembled
+from trusted templates and constrained fields, and withholds invalid output.
+Neither profile is claimed to prevent all harmful content, jailbreaks,
+steganographic or multilingual attacks, timing/covert channels, or
+compromise of the local host/administrator.

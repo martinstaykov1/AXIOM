@@ -1,0 +1,24 @@
+# AXIOM guard/ dependencies -- pinned for the REAL classifier path.
+#
+# Host reference: Windows 11, Python 3.12.10, CPU only (no CUDA required).
+# Verified installed versions (2026-12-11):
+#   python -c "import torch, transformers, numpy; print(torch.__version__, transformers.__version__, numpy.__version__)"
+#   -> 2.14.1+cpu 5.20.1 2.5.4
+#
+# Install (CPU wheels; the +cpu local version resolves from the PyTorch CPU index):
+#   python -m pip install --user -r guard/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+#
+# The PyTorch -> tokenizers -> safetensors -> huggingface_hub transitive
+# dependencies are resolved by pip; only the packages the guard code imports
+# directly are pinned here.
+
+torch==2.14.1+cpu
+transformers==5.20.1
+numpy==2.5.4
+
+# Used by the documented pinned-weight fetch (huggingface_hub.snapshot_download);
+# also a transformers dependency.
+huggingface_hub==1.33.0
+
+# Tests only (the guard test suite does not require model weights or torch).
+pytest==9.1.1

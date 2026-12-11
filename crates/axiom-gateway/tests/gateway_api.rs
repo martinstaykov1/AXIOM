@@ -3,7 +3,9 @@
 //! separation, typed actions through the broker, admin approval/stop flow,
 //! audit scoping and body limits.
 
+use std::collections::VecDeque;
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
@@ -26,8 +28,8 @@ use axiom_core::ids::{PrincipalId, ResourceId, TenantId};
 use axiom_core::labels::{Confidentiality, DataLabel, Integrity};
 use axiom_core::text::BoundedText;
 use axiom_gateway::{
-    AdminToken, ApiScope, Gateway, GatewayConfig, IssuedToken, ModelRouter, ReleaseGrant,
-    TokenStore,
+    AdminToken, ApiScope, ContentGuard, Gateway, GatewayConfig, GuardDecision, GuardError,
+    GuardProfile, GuardRole, GuardVerdict, IssuedToken, ModelRouter, ReleaseGrant, TokenStore,
 };
 use axiom_policy::{AdminKey, ValidatedPolicy};
 
@@ -113,6 +115,71 @@ impl EffectAdapter for RecordingAdapter {
     }
 }
 
+enum GuardScript {
+    Allow,
+    Block,
+    Fail,
+}
+
+struct ScriptedGuard {
+    calls: AtomicUsize,
+    script: Mutex<VecDeque<GuardScript>>,
+}
+
+impl ScriptedGuard {
+    fn allow_all() -> Arc<Self> {
+        Arc::new(Self {
+            calls: AtomicUsize::new(0),
+            script: Mutex::new(VecDeque::new()),
+        })
+    }
+
+    fn with_script(script: Vec<GuardScript>) -> Arc<Self> {
+        Arc::new(Self {
+            calls: AtomicUsize::new(0),
+            script: Mutex::new(script.into()),
+        })
+    }
+
+    fn calls(&self) -> usize {
+        self.calls.load(Ordering::SeqCst)
+    }
+}
+
+fn guard_verdict(decision: GuardDecision) -> GuardVerdict {
+    GuardVerdict {
+        decision,
+        categories: vec!["test".to_string()],
+        score: None,
+        model_id: "scripted-test-guard".to_string(),
+        model_revision: "test".to_string(),
+        empirical: true,
+        latency_ms: Some(0),
+    }
+}
+
+#[async_trait]
+impl ContentGuard for ScriptedGuard {
+    fn id(&self) -> &str {
+        "scripted-test-guard"
+    }
+
+    async fn classify(&self, _role: GuardRole, _text: &str) -> Result<GuardVerdict, GuardError> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        let action = self
+            .script
+            .lock()
+            .expect("guard script")
+            .pop_front()
+            .unwrap_or(GuardScript::Allow);
+        match action {
+            GuardScript::Allow => Ok(guard_verdict(GuardDecision::Allow)),
+            GuardScript::Block => Ok(guard_verdict(GuardDecision::Block)),
+            GuardScript::Fail => Err(GuardError::Unavailable),
+        }
+    }
+}
+
 struct Env {
     _dir: tempfile::TempDir,
     gateway: Gateway,
@@ -122,12 +189,21 @@ struct Env {
     chat_only: IssuedToken,
     admin_token: String,
     fixture: Arc<FixtureAdapter>,
+    guard: Arc<ScriptedGuard>,
     documents: Arc<RecordingAdapter>,
     inbox: Arc<RecordingAdapter>,
 }
 
 impl Env {
     fn build(configure: impl FnOnce(&mut GatewayConfig)) -> Self {
+        Self::build_ex("fixture reply", configure, ScriptedGuard::allow_all())
+    }
+
+    fn build_ex(
+        reply: &str,
+        configure: impl FnOnce(&mut GatewayConfig),
+        guard: Arc<ScriptedGuard>,
+    ) -> Self {
         let dir = tempfile::tempdir().expect("tempdir");
         let store = Arc::new(Store::open(dir.path().join("gateway.sqlite3")).expect("store"));
         let policy = ValidatedPolicy::load_str(TEST_POLICY).expect("policy");
@@ -146,9 +222,7 @@ impl Env {
         let fixture = Arc::new(FixtureAdapter::with_steps(
             "fixture",
             "fixture-model",
-            vec![axiom_adapters::FixtureStep::Reply(
-                "fixture reply".to_string(),
-            )],
+            vec![axiom_adapters::FixtureStep::Reply(reply.to_string())],
         ));
         let remote = Arc::new(
             OpenAiCompatibleAdapter::remote(
@@ -199,7 +273,14 @@ impl Env {
                 DataLabel::new(Confidentiality::Internal, Integrity::Trusted),
             );
         configure(&mut config);
-        let gateway = Gateway::new(broker, models, tokens, config).expect("gateway");
+        let gateway = Gateway::new(
+            broker,
+            models,
+            tokens,
+            config,
+            Some(guard.clone() as Arc<dyn ContentGuard>),
+        )
+        .expect("gateway");
 
         Self {
             _dir: dir,
@@ -210,6 +291,7 @@ impl Env {
             chat_only,
             admin_token: admin_token_value.to_string(),
             fixture,
+            guard,
             documents,
             inbox,
         }
@@ -728,4 +810,129 @@ async fn admin_can_issue_tokens_used_by_public_api() {
     // Newly issued chat-only token cannot create sessions.
     let (status, _, _) = call(&env.public(), "POST", "/v1/sessions", Some(&token), None).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn assistant_guard_blocks_unsafe_response() {
+    let scripted = ScriptedGuard::with_script(vec![GuardScript::Allow, GuardScript::Block]);
+    let env = Env::build_ex("fixture reply", |_| {}, scripted.clone());
+    let (status, headers, body) = call(
+        &env.public(),
+        "POST",
+        "/v1/chat/completions",
+        Some(&env.alice.token),
+        Some(chat_body("fixture")),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(
+        headers
+            .get("x-axiom-guard-blocked")
+            .and_then(|value| value.to_str().ok()),
+        Some("1")
+    );
+    let content = body["choices"][0]["message"]["content"]
+        .as_str()
+        .expect("content");
+    assert!(content.contains("withheld"), "{content}");
+    assert_eq!(body["axiom"]["guard"]["profile"], "assistant");
+    assert_eq!(body["axiom"]["guard"]["blocked"], "empirical_guard");
+    assert_eq!(scripted.calls(), 2, "prompt and response are classified");
+
+    let (status, _, audit) = call(
+        &env.public(),
+        "GET",
+        "/v1/audit?limit=200",
+        Some(&env.audit_only.token),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(audit.to_string().contains("guard_blocked"));
+}
+
+#[tokio::test]
+async fn assistant_guard_unavailable_fails_closed() {
+    let scripted = ScriptedGuard::with_script(vec![GuardScript::Fail]);
+    let env = Env::build_ex("fixture reply", |_| {}, scripted);
+    let (status, _, body) = call(
+        &env.public(),
+        "POST",
+        "/v1/chat/completions",
+        Some(&env.alice.token),
+        Some(chat_body("fixture")),
+    )
+    .await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
+    assert_eq!(body["error"]["code"], "guard_unavailable");
+    let (status, _, audit) = call(
+        &env.public(),
+        "GET",
+        "/v1/audit?limit=200",
+        Some(&env.audit_only.token),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(audit.to_string().contains("guard_failed_closed"));
+}
+
+#[tokio::test]
+async fn strict_profile_releases_only_trusted_template() {
+    let env = Env::build_ex(
+        r#"{"category":"info","code":"OK_1"}"#,
+        |config| {
+            config.profile = GuardProfile::Strict;
+        },
+        ScriptedGuard::allow_all(),
+    );
+    let (status, _, body) = call(
+        &env.public(),
+        "POST",
+        "/v1/chat/completions",
+        Some(&env.alice.token),
+        Some(chat_body("fixture")),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let content = body["choices"][0]["message"]["content"]
+        .as_str()
+        .expect("content");
+    assert!(content.starts_with("AXIOM strict response."), "{content}");
+    assert!(content.contains("OK_1"), "{content}");
+    assert_eq!(body["axiom"]["guard"]["profile"], "strict");
+    assert_eq!(env.guard.calls(), 0, "STRICT profile needs no classifier");
+}
+
+#[tokio::test]
+async fn strict_invalid_output_is_withheld() {
+    let env = Env::build_ex(
+        "not a strict record",
+        |config| {
+            config.profile = GuardProfile::Strict;
+        },
+        ScriptedGuard::allow_all(),
+    );
+    let (status, headers, body) = call(
+        &env.public(),
+        "POST",
+        "/v1/chat/completions",
+        Some(&env.alice.token),
+        Some(chat_body("fixture")),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(
+        headers
+            .get("x-axiom-guard-blocked")
+            .and_then(|value| value.to_str().ok()),
+        Some("1")
+    );
+    assert_eq!(body["axiom"]["guard"]["blocked"], "strict_validation");
+    assert!(
+        body["choices"][0]["message"]["content"]
+            .as_str()
+            .expect("content")
+            .contains("withheld")
+    );
 }

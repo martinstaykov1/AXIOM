@@ -241,13 +241,34 @@ Invoke-Gate -Id 'lab-policy' -Name 'Repository lab policy validates' `
     -Command 'cargo test -p axiom-policy --test lab_policy --locked' `
     -Action { cargo test -p axiom-policy --test lab_policy --locked }
 
+$pythonTool = & $Tool 'python'
 $pythonTestDirs = @('guard/tests', 'sdk/python/tests')
 $havePythonTests = $false
 foreach ($d in $pythonTestDirs) { if (Test-Path (Join-Path $Root $d)) { $havePythonTests = $true } }
 Invoke-Gate -Id 'python-tests' -Name 'Python tests (guard + SDK)' `
-    -Command 'python -m pytest guard sdk/python' `
-    -Action { python -m pytest guard sdk/python } `
-    -UnverifiedReason $(if (-not $havePythonTests) { 'no Python tests implemented yet (Phases 6-7)' } else { $null })
+    -Command 'python -m pytest guard/tests -q' `
+    -Action {
+        $previous = $env:PYTHONPATH
+        $env:PYTHONPATH = Join-Path $Root 'guard'
+        try { python -m pytest guard/tests -q } finally {
+            if ($null -eq $previous) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
+            else { $env:PYTHONPATH = $previous }
+        }
+    } `
+    -UnverifiedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } elseif (-not $havePythonTests) { 'no Python tests implemented yet' } else { $null })
+
+$guardWeights = Join-Path $Root 'guard/.cache/models--ibm-granite--granite-guardian-3.1-2b'
+Invoke-Gate -Id 'guard-real-model' -Name 'Real Granite Guardian spot check (pinned weights, CPU)' `
+    -Command 'python guard/smoke_real_model.py' `
+    -Action {
+        $previous = $env:PYTHONPATH
+        $env:PYTHONPATH = Join-Path $Root 'guard'
+        try { python guard/smoke_real_model.py } finally {
+            if ($null -eq $previous) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
+            else { $env:PYTHONPATH = $previous }
+        }
+    } `
+    -BlockedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } elseif (-not (Test-Path $guardWeights)) { 'pinned Granite Guardian 3.1 2B weights are not present in guard/.cache (5.07 GB, not committed); fetch per guard/README.md' } else { $null })
 
 if ($IsWindowsHost) {
     Invoke-Gate -Id 'os-isolation' -Name 'OS isolation (rootless Podman) tests' `

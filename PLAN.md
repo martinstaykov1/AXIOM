@@ -8,14 +8,17 @@
 > `DEFERRED`.
 >
 > Current status: **Phases 0-3 DONE; formal verification DONE for the bounded
-> design; Phase 5 core DONE** (hardened model adapters: OpenAI-compatible,
-> Anthropic, loopback llama.cpp, deterministic fixture; Axum gateway with
-> scoped hashed tokens, loopback-only default binds, OpenAI-compatible subset,
-> session/action/receipt/audit routes wired to the broker, default-deny remote
-> release control, separate admin plane; 185 workspace tests). Remaining
-> Phase 5 items (guarded SSE streaming, synthetic-HTTPS upstream test,
-> Unix-socket admin transport) are tracked. Next: Phase 4 fail-closed Podman
-> runtime builder, then Phase 6 guards and Phase 7 typed tools + SDK.
+> design; Phase 5 core DONE; Phase 4 runtime core DONE; Phase 6 core DONE**
+> (219 Rust tests, 74 Python guard tests; remote TLS verified against a
+> synthetic private-CA HTTPS upstream; fail-closed Podman command builder +
+> engine-inspection verification + manager/doctor implemented; STRICT/ASSISTANT
+> guard pipeline integrated with a real pinned Granite Guardian 3.1 2B spot
+> check on CPU). Real OS isolation, image digest pinning, llama.cpp Unix-socket
+> IPC and GPU isolation remain BLOCKED/UNVERIFIED with explicit reasons.
+> Next: Phase 7 typed tools + Python HTTPX SDK, then Phase 8 CLI/dashboard,
+> Phase 9 benchmarks, Phase 10 performance + final report. Remaining Phase 5/6
+> items (guarded SSE streaming, Unix-socket admin transport, guard response-role
+> evaluation, benchmarks) are tracked.
 
 ## Global targets (hypotheses, not claims)
 
@@ -136,6 +139,26 @@ emergency stop, policy reload, token issuance). 185 workspace tests;
 end-to-end gateway tests over tower `oneshot`. Still open: guarded SSE
 streaming (currently rejected), synthetic-HTTPS upstream test, Unix-socket
 admin transport, guard integration (Phase 6).
+**Status:** RUNTIME CORE DONE (Round 5): `axiom-runtime` (16 tests) —
+validated isolation spec, pure Podman argv builder, post-start `podman inspect`
+verification, fail-closed manager with cleanup, `doctor` readiness report;
+`scripts/os_isolation_test.sh` Linux gate (engine inspection + in-container
+probes) syntax-checked, and the isolation gate reports BLOCKED on this
+Windows host. Open: digest-pinned image, llama.cpp Unix-socket flag
+verification, GPU isolation (`deploy/README.md`).
+
+**Status:** GUARD CORE DONE (Round 5): `guard/` Python service (official
+Granite Guardian 3.1 2B template + taxonomy, pinned revision
+`81145486e85c6c82c01e759c0356d9d6da4d21a5`, loopback-only, closed protocol,
+fail-closed, metadata-only logging) with 74 pytest tests and a verified real
+CPU spot check (3/3 benign allow, 3/3 generic harmful block, ~1.45 s/item);
+Rust gateway guard pipeline implements STRICT (trusted templates only) and
+ASSISTANT (deterministic checks + prompt/response classifier, fail-closed 503,
+audited blocks, content never logged) with 7 guard-client protocol tests and
+4 end-to-end gateway guard tests. Open/UNVERIFIED: classifier accuracy/FPR/
+FNR, evasion, multilingual, throughput, real-model HTTP end-to-end, guarded
+streaming.
+
 ## Phase 6 — Communication safeguards
 
 **Dirs:** `guard/`, `policies/`.

@@ -11,6 +11,7 @@ use serde::Serialize;
 use crate::auth::TokenStore;
 use crate::config::GatewayConfig;
 use crate::error::GatewayError;
+use crate::guard::{ContentGuard, GuardProfile};
 
 /// Operator-configured model routes (route id -> adapter). Route ids are the
 /// only model identifiers accepted from clients.
@@ -88,7 +89,6 @@ impl ModelRouter {
 }
 
 /// Gateway shared state (public and admin planes share it through `Arc`).
-#[derive(Debug)]
 pub struct AppState {
     /// Execution broker (sole authority for protected effects).
     pub broker: Broker,
@@ -100,6 +100,19 @@ pub struct AppState {
     pub config: GatewayConfig,
     /// Gateway start time (trusted clock).
     pub started_at: Timestamp,
+    /// Isolated empirical classifier used by the ASSISTANT profile.
+    pub guard: Option<Arc<dyn ContentGuard>>,
+}
+
+impl std::fmt::Debug for AppState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AppState")
+            .field("models", &self.models)
+            .field("config", &self.config)
+            .field("started_at", &self.started_at)
+            .field("guard", &self.guard.as_ref().map(|guard| guard.id()))
+            .finish_non_exhaustive()
+    }
 }
 
 impl AppState {
@@ -113,14 +126,19 @@ impl AppState {
         models: ModelRouter,
         tokens: TokenStore,
         config: GatewayConfig,
+        guard: Option<Arc<dyn ContentGuard>>,
     ) -> Result<Arc<Self>, GatewayError> {
         config.validate()?;
+        if config.profile == GuardProfile::Assistant && guard.is_none() {
+            return Err(GatewayError::Internal);
+        }
         Ok(Arc::new(Self {
             broker,
             models,
             tokens,
             config,
             started_at: Timestamp::now_utc(),
+            guard,
         }))
     }
 }

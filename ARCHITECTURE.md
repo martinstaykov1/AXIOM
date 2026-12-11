@@ -224,11 +224,23 @@ Implemented in Phase 5 (`axiom-adapters`, `axiom-gateway`):
   confidentiality)`; denied releases are audited. Release grants currently live
   in gateway configuration (operator file/env); moving them into the versioned
   policy engine is a tracked item.
-- Not yet implemented (tracked, not claimed): guarded SSE streaming (currently
-  rejected explicitly), synthetic-HTTPS upstream integration test (planned with
-  rcgen/rustls), Unix-socket admin transport, and the guard classifier
-  integration (Phase 6). Guard results will always be labelled `empirical`,
-  never "guarantee".
+- Remote path TLS is verified against a synthetic private-CA HTTPS upstream
+  (real TLS handshake + certificate validation, redirect refusal); see
+  EVIDENCE E14.
+- Communication safeguards (Phase 6, implemented):
+  * **STRICT**: the model must answer with a closed record
+    (`StrictCategory` + constrained code); the released text is assembled from
+    trusted templates only. Invalid output is withheld.
+  * **ASSISTANT**: deterministic structural/credential-leak checks plus two
+    calls to an isolated loopback guard service (prompt and complete response).
+    The classifier (Granite Guardian 3.1 2B, pinned revision) is **empirical**
+    and never a guarantee. Any guard error fails closed (503) and is audited;
+    blocked output is replaced by a trusted template; neither prompt nor
+    response content is logged or written to audit events. Guard latency is
+    measured and reported per response.
+  * Not yet implemented (tracked, not claimed): guarded SSE streaming (rejected
+    explicitly today), Unix-socket admin transport, real-model HTTP end-to-end
+    guard test, classifier response-role evaluation with user context.
 
 ## 9. Storage and audit
 
@@ -246,17 +258,37 @@ Implemented in Phase 5 (`axiom-adapters`, `axiom-gateway`):
 
 ## 10. Local runtime (rootless Podman)
 
-Command construction is a pure, unit-tested function. Required flags:
-`--rootless`, dedicated UID, `--read-only`, `--network none`, `--cap-drop ALL`,
-`--security-opt no-new-privileges`, `--security-opt seccomp=<profile>`,
-`--pids-limit`, `--memory`, `--cpus`, read-only weight mount, single IPC
-socket mount, no `--privileged`, no home mount, no engine socket mount.
-Fail closed if Podman is missing or any verification probe fails; never fall
-back to `std::process::Command` inference. GPU mode adds only
-`--device nvidia.com/gpu=all` (or explicit device set) after dedicated
-isolation tests; untested GPU boundary remains `UNVERIFIED`/`BLOCKED`.
-The local administrator can always remove or weaken AXIOM; this is documented
-and outside the security claims.
+Implemented in `axiom-runtime` (16 tests): a validated `SandboxSpec` holds the
+pinned image digest, read-only weights path, dedicated IPC directory, seccomp
+profile, non-root UID and memory/CPU/PID/tmpfs limits. `build_run_plan` emits
+the exact `podman run` argv (no shell): `--read-only`, `--network none`,
+`--cap-drop ALL`, `--security-opt no-new-privileges`,
+`--security-opt seccomp=<profile>`, `--pids-limit`, `--memory`/`--memory-swap`,
+`--cpus`, `--user`, a noexec/nosuid/nodev `/tmp` tmpfs, one read-only weights
+mount and one dedicated read-write IPC directory; it rejects unpinned images,
+privileged/host-network requests, home-directory mounts, engine sockets,
+credential paths, GPU device requests other than explicit
+`nvidia.com/gpu=<index>`, and ambient environment injection.
+
+The manager **fails closed**: non-Linux hosts, missing/rootful Podman, missing
+weights/seccomp, command failure, engine-inspection mismatch or a missing
+inference socket all abort start-up and clean up; there is no fallback to an
+unrestricted subprocess. Post-start verification parses `podman inspect`
+(engine truth, not the command line) and checks network/read-only/capabilities/
+no-new-privileges/seccomp/PID/memory/CPU/user/mounts/devices/env; any mismatch is
+an isolation violation. `doctor` reports per-check readiness and is `BLOCKED`
+on non-Linux hosts.
+
+Real OS-isolation evidence is **BLOCKED** on the current Windows host (no
+rootless Podman). `scripts/os_isolation_test.sh` is the Linux gate: it checks
+engine inspection plus in-container probes (non-root, read-only rootfs, no
+non-loopback interface, seccomp filter active, CapEff=0, no kvm/mem devices)
+and exits `2` (BLOCKED) when the environment or a digest-pinned test image /
+profile is missing. GPU isolation and the `--unix-socket` llama.cpp IPC flag
+remain **UNVERIFIED** until tested on a Linux/GPU host; the pinned container
+image digest is also an open item (`deploy/README.md`). The local administrator
+can always remove or weaken AXIOM; this is documented and outside the security
+claims.
 
 ## 11. Formal core
 

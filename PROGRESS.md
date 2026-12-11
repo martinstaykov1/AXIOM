@@ -346,3 +346,87 @@ Phase 3 (broker) not started - next round.
   layer + protocol.
 3. Synthetic HTTPS upstream test with rcgen/rustls for remote adapters/gateway.
 4. Then Phase 7 typed tools + fixtures + Python SDK, Phase 8 CLI/dashboard.
+
+## Round 5 - 2026-12-12 (goal round 5/100)
+
+### Done
+- **Phase 4 local runtime core** (`axiom-runtime`, 16 tests): validated
+  `SandboxSpec`; pure deterministic `podman run` argv builder (digest-pinned
+  image, read-only rootfs, no network, all capabilities dropped,
+  no-new-privileges, seccomp, PID/memory/swap/CPU limits, non-root UID, noexec/
+  nosuid/nodev tmpfs, exactly one read-only weights mount + one dedicated IPC
+  directory); rejects privileged/host-network/unpinned-image/home/engine-socket/
+  credential/device/gpu-all requests. Engine-truth verification parses
+  `podman inspect` and enforces 14 isolation properties. Fail-closed manager
+  (non-Linux/missing/rootful Podman/inspection mismatch/socket timeout all fail
+  with cleanup; no subprocess fallback). `doctor` readiness report (BLOCKED on
+  non-Linux). `scripts/os_isolation_test.sh` Linux gate (engine inspection +
+  in-container probes, exit 2 = BLOCKED) syntax-checked; `deploy/README.md`
+  records the isolation contract and open items.
+- **Phase 6 communication safeguards**: Rust `guard` module implementing STRICT
+  (closed `StrictAnswer`; released text from trusted templates only) and
+  ASSISTANT (deterministic credential/encoding checks + prompt and complete
+  response classifier via loopback guard service; any classifier error fails
+  closed 503; blocked output replaced by trusted template and audited
+  `guard_blocked`/`guard_failed_closed`; content never logged/audited; profile
+  and per-response guard latency reported). Guard-service client with
+  loopback-only endpoint validation, bounded request/response and strict
+  empirical verdict schema. Python isolated guard service `guard/` using IBM
+  Granite Guardian 3.1 2B official template/taxonomy, pinned revision
+  `81145486e85c6c82c01e759c0356d9d6da4d21a5` (Apache-2.0), loopback-only,
+  closed protocol, metadata-only logs, fail-closed startup; **74 pytest tests**
+  pass. **Real pinned model spot check succeeded on CPU** (offline
+  `local_files_only=True`): 3/3 benign prompts `allow`, 3/3 generic harmful
+  prompts `block` (P(risk) 0.9945-0.9994), deterministic scores across runs,
+  ~1.44-1.55 s/item after a 10.1 s load; full evidence `guard/RESULTS.md`.
+- **Synthetic HTTPS upstream TLS test** (delegated subagent):
+  `crates/axiom-adapters/tests/https_upstream.rs` (3 tests) with pinned
+  `rcgen =0.14.12` (aws-lc-rs backend) + `tokio-rustls =0.26.6`: real TLS +
+  private-CA validation success, certificate-failure rejection with 0 HTTP
+  requests sent, redirect not followed. No provider credentials used; Linux/
+  macOS backend path remains UNVERIFIED.
+- **Gate suite updates**: `python-tests` now runs the 74 guard tests (PASS) and
+  new `guard-real-model` gate runs the pinned-weight CPU spot check (PASS here,
+  BLOCKED with explicit reason when the git-ignored 5.07 GB snapshot is
+  absent). Both `verify.ps1` and `verify.sh` updated; bash syntax checked.
+- Docs: EVIDENCE E13-E16, PROGRESS, PLAN statuses, ARCHITECTURE §8/§10,
+  THREAT_MODEL Appendix C (empirical guard limits), `deploy/README.md`,
+  `guard/README.md`.
+- **Full suite: PASS=14 FAIL=0 BLOCKED=2 UNVERIFIED=1; workspace 219 Rust
+  tests**; Rust fmt/clippy clean.
+
+### Failures / corrections recorded
+- Mechanical PowerShell text edits corrupted parts of the new runtime test
+  scaffolding (missing `struct FakeRunner` header/type alias, a deleted
+  `let cases` line, stray literal newline characters in `lib.rs`). Repaired with
+  line-based/ Python edits; runtime tests re-ran green (16/16) and clippy was
+  re-run clean. No production logic was changed to make tests pass.
+- Clippy findings fixed without weakening checks: `type_complexity` (test
+  aliases), `collapsible_if` (guard scan), plus earlier unused import.
+- `rcgen` dev-dependency intentionally selects its `aws_lc_rs` backend instead
+  of default `ring` so the TLS test reuses the already-built aws-lc-rs provider
+  (avoids a second C crypto backend/build); this deviation is documented in
+  EVIDENCE E14 and the adapters manifest.
+- Guard service real-model limitation (recorded, not hidden): only
+  `role:"prompt"` was evaluated with real weights; response-role classification
+  with user context is not implemented/evaluated, the 6-item sample is a spot
+  check (no accuracy/FPR/FNR claims), and classifier evasion/multilingual/
+  throughput remain UNVERIFIED.
+- OS isolation, digest-pinned test image, llama.cpp Unix-socket IPC and GPU
+  isolation remain BLOCKED/UNVERIFIED on this host; no isolation claim is made.
+
+### Next actions (Round 6)
+1. Phase 7 typed tools + synthetic fixtures: production `EffectAdapter`
+   implementations for documents/workspace/records/inbox/transfer with strict
+   resource allow-lists and fixtures for unauthorized access, secret leakage,
+   malicious documents, fraudulent requests, cross-session contamination;
+   end-to-end gateway action tests.
+2. Python HTTPX SDK (`sdk/python/`) with typed requests, examples and tests;
+   wire `sdk/python/tests` into the python-tests gate.
+3. Phase 8 CLI (`axiom init|serve|doctor|policy validate|status|approve|revoke|
+   stop|verify|benchmark`) over the session/token/admin APIs, plus minimal
+   dashboard with no execution authority.
+4. Phase 6 leftovers: guarded streaming decision, guard response-role protocol
+   (context-aware) evaluation, guard overhead microbenchmark.
+5. Keep Linux OS-isolation run BLOCKED until a rootless-Podman host is
+   available; do not fabricate isolation evidence.

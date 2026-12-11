@@ -10,6 +10,7 @@ use crate::admin::admin_router;
 use crate::auth::TokenStore;
 use crate::config::GatewayConfig;
 use crate::error::GatewayError;
+use crate::guard::ContentGuard;
 use crate::routes::public_router;
 use crate::state::{AppState, ModelRouter};
 
@@ -30,9 +31,10 @@ impl Gateway {
         models: ModelRouter,
         tokens: TokenStore,
         config: GatewayConfig,
+        guard: Option<Arc<dyn ContentGuard>>,
     ) -> Result<Self, GatewayError> {
         Ok(Self {
-            state: AppState::new(broker, models, tokens, config)?,
+            state: AppState::new(broker, models, tokens, config, guard)?,
         })
     }
 

@@ -14,6 +14,7 @@ use axiom_core::labels::{Confidentiality, DataLabel};
 
 use crate::auth::AdminToken;
 use crate::error::GatewayError;
+use crate::guard::{GuardEndpointConfig, GuardProfile};
 
 /// Explicit authorization for releasing data to one remote model adapter.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,6 +55,11 @@ pub struct GatewayConfig {
     pub release_grants: Vec<ReleaseGrant>,
     /// Trusted label registry for opaque protected resources.
     pub resource_labels: BTreeMap<ResourceId, DataLabel>,
+    /// Communication-safety profile.
+    pub profile: GuardProfile,
+    /// Loopback endpoint of the isolated local guard service (required for the
+    /// ASSISTANT profile unless a guard is injected).
+    pub guard_endpoint: Option<GuardEndpointConfig>,
     /// Escape hatch for non-loopback binds; must be explicitly enabled.
     pub allow_non_loopback_bind: bool,
 }
@@ -69,6 +75,8 @@ impl Default for GatewayConfig {
             admin: None,
             release_grants: Vec::new(),
             resource_labels: BTreeMap::new(),
+            profile: GuardProfile::Assistant,
+            guard_endpoint: None,
             allow_non_loopback_bind: false,
         }
     }
@@ -96,6 +104,9 @@ impl GatewayConfig {
         {
             return Err(GatewayError::Internal);
         }
+        if let Some(endpoint) = &self.guard_endpoint {
+            endpoint.validate().map_err(|_| GatewayError::Internal)?;
+        }
         for grant in &self.release_grants {
             if grant.adapter_id.is_empty() || grant.adapter_id.len() > 64 {
                 return Err(GatewayError::Internal);
@@ -108,6 +119,20 @@ impl GatewayConfig {
     #[must_use]
     pub fn with_admin(mut self, token: AdminToken, principal: PrincipalId) -> Self {
         self.admin = Some(AdminCredential { token, principal });
+        self
+    }
+
+    /// Set the communication-safety profile.
+    #[must_use]
+    pub fn with_profile(mut self, profile: GuardProfile) -> Self {
+        self.profile = profile;
+        self
+    }
+
+    /// Configure the loopback guard-service endpoint.
+    #[must_use]
+    pub fn with_guard_endpoint(mut self, endpoint: GuardEndpointConfig) -> Self {
+        self.guard_endpoint = Some(endpoint);
         self
     }
 
