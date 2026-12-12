@@ -1,0 +1,21 @@
+
+########## cdi spec metadata ##########
+cdiVersion: 0.3.0
+kind: nvidia.com/gpu
+150
+total 48
+-rw-r--r-- 1 root root 47524 Dec 12 06:57 nvidia.yaml
+Error: template: info:1:7: executing "info" at <.Host.CDISpecDirs>: can't evaluate field CDISpecDirs in type *define.HostInfo
+
+########## CDI-1: rootless --device nvidia.com/gpu=all (default flags) ##########
+/usr/bin/nvidia-smi
+crw-rw-rw- 1 nobody nogroup 10, 258 Dec 12 03:09 /dev/dxg
+sh: 1: /usr/lib/wsl/lib/nvidia-smi: not found
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+[exit=0]
+
+########## CDI-2: rootless --device nvidia.com/gpu=all + full isolation flags ##########
+Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook` (exit code: 1)","level":"error","time":"2026-12-12T03:58:03.493693Z"}
+[exit=126]
+
+########## cdi probe done ##########

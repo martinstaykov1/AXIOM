@@ -1,0 +1,74 @@
+
+########## spec hooks section ##########
+16:    hooks:
+17-        - hookName: createContainer
+18-          path: /usr/bin/nvidia-cdi-hook
+19-          args:
+20-            - nvidia-cdi-hook
+21-            - create-symlinks
+22-            - --link
+23-            - /usr/lib/wsl/drivers/nv_dispig.inf_amd64_cc526ccc3287f5cd/nvidia-smi::/usr/bin/nvidia-smi
+24-          env:
+--- hook references ---
+18:          path: /usr/bin/nvidia-cdi-hook
+20:            - nvidia-cdi-hook
+21:            - create-symlinks
+27:          path: /usr/bin/nvidia-cdi-hook
+29:            - nvidia-cdi-hook
+
+########## nvidia-ctk cdi generate hook flags ##########
+   --nvidia-cdi-hook-path nvidia-cdi-hook, --nvidia-ctk-path nvidia-cdi-hook                                                                                  Specify the path to use for the nvidia-cdi-hook in the generated CDI specification. If not specified, the PATH will be searched for nvidia-cdi-hook. NOTE: That if this is specified as `nvidia-ctk`, the PATH will be searched for `nvidia-ctk` instead. [$NVIDIA_CTK_CDI_HOOK_PATH]
+   --disable-hook string, --disable-hooks string [ --disable-hook string, --disable-hooks string ]                                                            specify a specific hook to skip when generating CDI specifications. This can be specified multiple times and the special hook name 'all' can be used ensure that the generated CDI specification does not include any hooks. [$NVIDIA_CTK_CDI_GENERATE_DISABLED_HOOKS]
+   --enable-hook string, --enable-hooks string [ --enable-hook string, --enable-hooks string ]                                                                Explicitly enable a hook in the generated CDI specification. This overrides disabled hooks. This can be specified multiple times. [$NVIDIA_CTK_CDI_GENERATE_ENABLED_HOOKS]
+
+########## CDI hook failure isolation ##########
+
+--- RO only ---
+Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook` (exit code: 1)","level":"error","time":"2026-12-12T03:58:17.292024Z"}
+[exit=126]
+
+--- user 65534 only ---
+65534
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+[exit=0]
+
+--- cap-drop ALL only ---
+0
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+[exit=0]
+
+--- RO + user + tmpfs ---
+Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook` (exit code: 1)","level":"error","time":"2026-12-12T03:58:20.443619Z"}
+[exit=126]
+
+--- RO + tmpfs + noexec + user + capdrop + no-new-privs + seccomp default ---
+Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook` (exit code: 1)","level":"error","time":"2026-12-12T03:58:21.000989Z"}
+[exit=126]
+
+--- cap-add CHOWN for hook? ---
+0
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+[exit=0]
+
+--- RO but root user ---
+Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook` (exit code: 1)","level":"error","time":"2026-12-12T03:58:23.046588Z"}
+[exit=126]
+
+########## hook binary behavior ##########
+-rwxr-xr-x 1 root root 7533280 Nov  6 02:53 /usr/bin/nvidia-cdi-hook
+time="2026-12-12T06:58:23+03:00" level=warning msg="No CDI hook specified"
+NAME:
+   NVIDIA CDI Hook create-symlinks - A hook to create symlinks in the container.
+
+USAGE:
+   NVIDIA CDI Hook create-symlinks [options]
+
+OPTIONS:
+   --link string [ --link string ]  Specify a specific link to create. The link is specified as target::link. If the link exists in the container root, it is removed.
+   --help, -h                       show help
+
+GLOBAL OPTIONS:
+   --debug, -d  Enable debug-level logging [$NVIDIA_CTK_DEBUG, $NVIDIA_CDI_DEBUG]
+   --quiet      Suppress all output except for errors; overrides --debug [$NVIDIA_CTK_QUIET, $NVIDIA_CDI_QUIET]
+
+########## hook probe done ##########

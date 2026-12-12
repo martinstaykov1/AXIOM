@@ -1,0 +1,28 @@
+=== HostConfig keys of interest ===
+NetworkMode = "none"
+ReadonlyRootfs = true
+Privileged = false
+CapDrop = ["CAP_CHOWN", "CAP_DAC_OVERRIDE", "CAP_FOWNER", "CAP_FSETID", "CAP_KILL", "CAP_NET_BIND_SERVICE", "CAP_SETFCAP", "CAP_SETGID", "CAP_SETPCAP", "CAP_SETUID", "CAP_SYS_CHROOT"]
+CapAdd = []
+SecurityOpt = ["no-new-privileges", "seccomp=/home/axiom/axiom-wsl/seccomp.json"]
+PidsLimit = 63
+Memory = 8589934592
+MemorySwap = 8589934592
+Devices = [{"PathOnHost": "/dev/dxg", "PathInContainer": "/dev/dxg", "CgroupPermissions": ""}]
+DeviceCgroupRules = null
+Mounts = null
+Binds = ["/home/axiom/axiom-gpu/llama/llama-b13171:/opt/llama:ro,rprivate,rbind", "/home/axiom/axiom-gpu/cudart/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64:/opt/cudart:ro,rprivate,rbind", "/home/axiom/axiom-gpu/models/Qwen3-4B-Q4_K_M.gguf:/models/model.gguf:ro,rprivate,rbind", "/usr/lib/x86_64-linux-gnu/libgomp.so.1:/lib/x86_64-linux-gnu/libgomp.so.1:ro,rprivate,rbind", "/usr/lib/wsl/lib:/usr/lib/wsl/lib:ro,rprivate,nosuid,nodev,rbind", "/usr/lib/wsl/drivers:/usr/lib/wsl/drivers:ro,rprivate,nosuid,nodev,rbind"]
+UsernsMode = ""
+GroupAdd = []
+AutoRemove = false
+IpcMode = "shareable"
+PidMode = "private"
+Config.User = '65534:65534'
+Config.Env = ["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "container=podman", "LD_LIBRARY_PATH=/opt/cudart:/opt/llama:/usr/lib/wsl/lib", "HOME=/tmp", "HOSTNAME=1514ab5937e0", "NVIDIA_VISIBLE_DEVICES=void"]
+Config.CreateCommand = ["podman", "run", "--detach", "--name", "axiom-gpu-inspect-probe-15038", "--device", "nvidia.com/gpu=all", "--mount", "type=bind,src=/usr/lib/wsl/lib,dst=/usr/lib/wsl/lib,ro", "--mount", "type=bind,src=/usr/lib/wsl/drivers,dst=/usr/lib/wsl/drivers,ro", "--mount", "type=bind,src=/home/axiom/axiom-gpu
+Annotations = null
+Config.Annotations = {"io.container.manager": "libpod", "io.podman.annotations.seccomp": "/home/axiom/axiom-wsl/seccomp.json", "org.opencontainers.image.stopSignal": "15"}
+Mounts = [{"Type": "bind", "Source": "/home/axiom/axiom-gpu/llama/llama-b13171", "Destination": "/opt/llama", "Driver": "", "Mode": "", "Options": ["rbind"], "RW": false, "Propagation": "rprivate"}, {"Type": "bind", "Source": "/home/axiom/axiom-gpu/cudart/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64", "Destination": "/opt/cudart", "Driver": "", "Mode": "", "Options": ["rbind"], "RW": false, "Propagation": "rprivate"}, {"Type": "bind", "Source": "/home/axiom/axiom-gpu/models/Qwen3-4B-Q4_K_M.gguf", "Destination": "/models/model.gguf", "Driver": "", "Mode": "", "Options": ["rbind"], "RW": false, "Propagation": "rprivate"}, {"Type": "bind", "Source": "/usr/lib/x86_64-linux-gnu/libgomp.so.1", "Destination": "/lib/x86_64-linux-gnu/libgomp.so.1", "Driver": "", "Mode": "", "Options": ["rbind"], "RW": false, "Propagation": "rprivate"}, {"Type": "bind", "Source": "/usr/lib/wsl/lib", "Destination": "/usr/lib/wsl/lib", "Driver": "", "Mode": "", "Options": ["nosuid", "nodev", "rbind"], "RW": false, "Propagation": "rprivate"}, {"Type": "bind", "Source": "/usr/lib/wsl/drivers", "Destination": "/usr/lib/wsl/drivers", "Driver": "", "Mode": "", "Options": ["nosuid", "nodev", "rbind"], "RW": false, "Propagation": "rprivate"}]
+=== inspect grep nvidia.com/gpu ===
+      1 nvidia.com/gpu=all
+=== in-container mount table ===

@@ -1,0 +1,40 @@
+=== base image lib inventory ===
+-rw-r--r-- 1 root root 696512 Sep 16 18:47 /lib/x86_64-linux-gnu/libssl.so.3
+-rw-r--r-- 1 root root 5309400 Sep 16 18:47 /lib/x86_64-linux-gnu/libcrypto.so.3
+ls: cannot access '/lib/x86_64-linux-gnu/libgomp.so.1': No such file or directory
+lrwxrwxrwx 1 root root 19 Dec 18  2025 /lib/x86_64-linux-gnu/libstdc++.so.6 -> libstdc++.so.6.0.33
+-rw-r--r-- 1 root root 183024 Dec 18  2025 /lib/x86_64-linux-gnu/libgcc_s.so.1
+=== inference with strict isolation ===
+65534
+LLAMA_RC=0
+=== stderr (CUDA lines) ===
+0.00.112.210 I cmn  common_param: common_params_print_info: build 13171 (88405c1af) with GNU 13.3.0 for Linux x86_64
+0.00.112.219 I cmn  common_param: device_info:
+0.00.225.296 I cmn  common_param:   - CUDA0   : NVIDIA GeForce RTX 4070 SUPER (12281 MiB, 11051 MiB free)
+0.00.225.378 I cmn  common_param: system_info: n_threads = 8 (n_threads_batch = 8) / 28 | CUDA : ARCHS = 500,610,700,750,800,860,890,900,1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.00.325.144 I common_memory_breakdown_print: |   - CUDA0 (RTX 4070 SUPER) | 12281 = 11051 + (2602 =  2375 +     144 +      83) +       -1372 |
+0.00.354.543 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 4070 SUPER) (0000:01:00.0) - 11051 MiB free
+0.00.436.465 I load_tensors: offloading output layer to GPU
+0.00.436.477 I load_tensors: offloading 35 repeating layers to GPU
+0.00.436.477 I load_tensors: offloaded 37/37 layers to GPU
+0.00.436.480 I load_tensors:   CPU_Mapped model buffer size =   304.28 MiB
+0.00.436.481 I load_tensors:        CUDA0 model buffer size =  2375.91 MiB
+0.00.663.381 I llama_context:  CUDA_Host  output buffer size =     0.58 MiB
+0.00.667.406 I llama_kv_cache:      CUDA0 KV buffer size =   144.00 MiB
+0.00.678.300 I sched_reserve:      CUDA0 compute buffer size =    83.01 MiB
+0.00.678.325 I sched_reserve:  CUDA_Host compute buffer size =    21.02 MiB
+0.01.146.381 I common_memory_breakdown_print: |   - CUDA0 (RTX 4070 SUPER) | 12281 = 8417 + (2602 =  2375 +     144 +      83) +        1261 |
+=== stdout tail ===
+
+> The capital of France is
+
+[Start thinking]
+
+Okay, the user is asking, "The capital of France is..." and they've provided a placeholder for the answer. Let me think about this.
+
+[ Prompt: 689.5 t/s | Generation: 146.6 t/s ]
+
+> 
+
+Exiting...
+[exit=0]

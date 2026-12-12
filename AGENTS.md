@@ -115,11 +115,15 @@ These are development-host facts, not product requirements:
    pinned nightly (`nightly-2026-12-12`) and cargo-fuzz 0.13.2 inside
    Ubuntu 24.04 WSL2, and `scripts/verify.ps1` runs it (bounded plan) when the
    toolchain is present. Keep fuzz build/corpus state outside the repo.
-8. **CUDA GPU validation is Windows-native.** The official llama.cpp CUDA
-   b13171 build + bundled cudart runs on the RTX 4070 SUPER with the cached
-   pinned GGUF (`benchmarks/gpu/run_gpu_validation.ps1`); GPU device isolation
-   is NOT tested and must never be claimed. `scripts/verify.ps1` runs a short
-   GPU gate when the cached CUDA build/model and `nvidia-smi` are present.
+8. **CUDA GPU validation is Windows-native inference plus WSL2 GPU-device
+   isolation.** The official llama.cpp CUDA b13171 build + bundled cudart runs
+   on the RTX 4070 SUPER with the cached pinned GGUF
+   (`benchmarks/gpu/run_gpu_validation.ps1`). GPU device isolation is tested on
+   WSL2 Ubuntu 24.04 + rootless Podman + NVIDIA CDI
+   (`deploy/wsl/gpu/run-gpu-isolation.sh`, 48/48 checks; E41); bare-metal
+   vendor-hook isolation and AXIOM runtime-manager/gateway GPU integration are
+   NOT verified and must not be claimed. Both a short CUDA gate and the WSL2
+   gpu-isolation gate run in `scripts/verify.ps1` when prerequisites are present.
 9. **cargo-deny needs a workspace CARGO_HOME.** The default user CARGO_HOME is
    read-only for cargo-deny's advisory database under the host execution
    sandbox; `scripts/verify.*` run this gate with `CARGO_HOME=<repo>/.cargo-home`

@@ -1,0 +1,35 @@
+=== ldd llama-cli ===
+	linux-vdso.so.1 (0x00007cefa325f000)
+	libllama-cli-impl.so => /home/axiom/axiom-gpu/llama/llama-b13171/./libllama-cli-impl.so (0x00007cefa3106000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007cefa3057000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007cefa2a00000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007cefa2600000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007cefa3029000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007cefa2200000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007cefa3261000)
+	libllama-server-impl.so => /home/axiom/axiom-gpu/llama/llama-b13171/./libllama-server-impl.so (0x00007cefa1a00000)
+	libllama-common.so.1 => /home/axiom/axiom-gpu/llama/llama-b13171/./libllama-common.so.1 (0x00007cefa1400000)
+	libllama.so.1 => /home/axiom/axiom-gpu/llama/llama-b13171/./libllama.so.1 (0x00007cefa0e00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007cefa2f3e000)
+	libmtmd.so.1 => /home/axiom/axiom-gpu/llama/llama-b13171/./libmtmd.so.1 (0x00007cefa0a00000)
+	libggml.so.1 => /home/axiom/axiom-gpu/llama/llama-b13171/./libggml.so.1 (0x00007cefa2f2f000)
+	libggml-base.so.1 => /home/axiom/axiom-gpu/llama/llama-b13171/./libggml-base.so.1 (0x00007cefa2922000)
+	libgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007cefa28cc000)
+=== not found in llama-cli ===
+none
+=== libggml-cuda ===
+	libcudart.so.12 => not found
+	libcublas.so.12 => not found
+	libcublasLt.so.12 => not found
+=== libgomp on host ===
+lrwxrwxrwx 1 root root 16 Dec  9 17:00 /usr/lib/x86_64-linux-gnu/libgomp.so.1 -> libgomp.so.1.0.0
+ii  libgomp1:amd64                  14.2.0-4ubuntu2~24.04.2                          amd64        GCC OpenMP (GOMP) support library
+ii  libstdc++-13-dev:amd64          13.3.0-6ubuntu2~24.04.2                          amd64        GNU Standard C++ Library v3 (development files)
+ii  libstdc++6:amd64                14.2.0-4ubuntu2~24.04.2                          amd64        GNU Standard C++ Library v3
+=== cudart libs deps ===
+-- /home/axiom/axiom-gpu/cudart/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64/libcublas.so.12
+none
+-- /home/axiom/axiom-gpu/cudart/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64/libcublasLt.so.12
+none
+-- /home/axiom/axiom-gpu/cudart/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64/libcudart.so.12
+none

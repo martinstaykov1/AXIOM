@@ -1,0 +1,8 @@
+﻿Token / secret scan - AgentDojo x AXIOM A/B baseline evidence
+generated_utc: 2026-12-12T04:03:22Z
+method: searched every file under benchmarks/agentdojo_axiom/evidence/prompt_defense/ and reports/agentdojo_baselines.{json,md} for the literal values of .workspace/.axiom/{admin.token,api.token,approval.key}; the values themselves are never printed
+files_scanned: 20
+secrets_checked: 3
+result: CLEAN - no admin token, API token or approval key appears in the scanned files
+
+Note: 64-hex values present in evidence are policy/action/outcome digests and model/policy SHA256 pins, not credentials.

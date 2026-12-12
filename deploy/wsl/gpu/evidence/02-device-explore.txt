@@ -1,0 +1,52 @@
+
+########## podman rootless ##########
+podman version 4.9.3
+true
+
+########## A: bind-mount /dev/dxg + /usr/lib/wsl/lib (rootless) ##########
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+Failed to properly shut down NVML: Driver Not Loaded
+
+[exit=255]
+
+########## B: --device /dev/dxg (rootless) ##########
+crw-rw-rw- 1 nobody nogroup 10, 258 Dec 12 03:09 /dev/dxg
+[exit=0]
+
+########## C: default container: is any GPU device visible? ##########
+ls: cannot access '/dev/dxg': No such file or directory
+core
+fd
+full
+mqueue
+null
+ptmx
+pts
+random
+shm
+stderr
+stdin
+stdout
+tty
+urandom
+zero
+[exit=0]
+
+########## D: /dev/dxg open probe from a non-root container user (bind mount) ##########
+crw-rw-rw- 1 nobody nogroup 10, 258 Dec 12 03:09 /dev/dxg
+head: error reading '/dev/dxg': Invalid argument
+DXG_READ_FAIL
+[exit=0]
+
+########## E: device cgroup controller state (rootless host) ##########
+cpu memory pids
+cpu memory pids
+
+########## F: nvidia-smi from inside container without WSL libs ##########
+sh: 1: nvidia-smi: not found
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+[exit=0]
+
+########## device probe done ##########

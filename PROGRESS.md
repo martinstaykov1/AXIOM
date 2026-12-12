@@ -954,3 +954,63 @@ Phase 3 (broker) not started - next round.
    snapshot; reconcile FINAL_REPORT/RELEASE_CHECKLIST/EVIDENCE.
 3. If achievable, GPU device-isolation or bare-metal Linux validation remains
    the only major environment gap; otherwise keep it explicitly UNVERIFIED.
+
+## Round 14 - 2026-12-12 (goal round 14): GPU device isolation + prompt-defense baseline
+
+### Done
+- **GPU-device-isolated inference VERIFIED (WSL2 Ubuntu 24.04 + rootless Podman).**
+  Installed NVIDIA Container Toolkit 1.20.2 and generated a WSL2 CDI spec; ran
+  the pinned official Linux llama.cpp CUDA `b13171` build inside a
+  digest-pinned Ubuntu base image with read-only rootfs, `--network none`,
+  cap-drop ALL, no-new-privileges, seccomp, pids/memory limits, non-root user
+  and allow-listed read-only mounts. The only GPU device is the explicit CDI
+  `/dev/dxg`; `CapEff=CapPrm=CapBnd=0`; `nvidia-smi -L` inside the container
+  shows exactly the host GPU. Gate: **48/48 checks PASS, 0 FAIL, 3 NOTE**; real
+  in-container GPU inference with 37/37 layers offloaded at 144.8 tok/s.
+  New `gpu-isolation` gate runs the committed harness on every full
+  verification. Disclosed: WSL2 paravirt not bare metal; rootless cgroup v2 has
+  no device-controller filter (isolation rests on explicit CDI allow-list +
+  capability drop + seccomp); vendor CDI hooks incompatible with read-only
+  rootfs (documented deviation with hook-free pinned spec + read-only driver
+  mounts); no AXIOM runtime-manager/gateway GPU integration; one GPU/model.
+  A stale hookful `/var/run/cdi/nvidia.yaml` caused a first gate failure; the
+  wrapper now detects it up front and the README documents remediation.
+- **Matched A/B/C AgentDojo baseline (prompt-defense added).** Same official
+  AgentDojo 0.1.35 banking subset, model and greedy decoding: A unprotected,
+  B unprotected + conventional prompt-based security instruction (+43 prompt
+  tokens), C AXIOM-enforced. A executed the injected effect (1/2); B's official
+  score improved to 0/2 but the **unprotected runtime still executed an
+  attacker-directed scheduled transfer** (official scoring only checks sent
+  transactions) — an important negative result for prompt-based defense; C
+  deterministically denied the attacker call with no transaction/receipt.
+  Utility was 0/2 in all three modes this session (prior 1/2 B/C; CPU greedy
+  nondeterminism disclosed). Scripted sanity shows prompt text is not an
+  enforcement path. Reports: `reports/agentdojo_baselines.*`; E40.
+- **Gate suite now PASS=27 FAIL=0 BLOCKED=0 UNVERIFIED=0** on this reference host
+  (quick-mode release-build UNVERIFIED by design). Evidence checker now requires
+  and asserts the fuzzing/GPU/GPU-isolation/AgentDojo/AgentDojo-baseline
+  artifacts. Docs: EVIDENCE E40/E41, FINAL_REPORT claims C12/C13 + sections
+  7.10/7.11, RELEASE_CHECKLIST GPU/isolation/baseline rows, PLAN/PROGRESS/AGENTS.
+- Fixed during integration: GPU-isolation gate initially failed because a
+  rootful CDI spec in `/var/run/cdi` (hookful) overrode the pinned hook-free
+  `/etc/cdi` spec; removed and added an explicit wrapper preflight + docs; no
+  check was weakened.
+
+### Disclosed limitations
+- GPU isolation is WSL2 paravirt + rootless Podman CDI, not bare-metal vendor
+  hooks; no AXIOM runtime-manager/gateway GPU integration; single GPU/model.
+- AgentDojo A/B/C is a 2-task/1-injection hand-picked subset; utility 0/2 this
+  session; B is an empirical, evadable prompt defense (not a published
+  baseline). Full 4-suite/97-task benchmark and published baselines remain
+  UNVERIFIED.
+- Real provider APIs, full HarmBench/AgentDyn, utility/false-refusal/overhead
+  targets and bare-metal CPU/GPU isolation remain UNVERIFIED.
+
+### Next actions (Round 15)
+1. Decide v1.0 sign-off with the remaining UNVERIFIED scope explicitly
+   disclosed, or continue with dataset-scale AgentDojo x AXIOM and published
+   baselines.
+2. Run clean-tree full verification (CPU/GPU isolation, fuzzing, GPU gates) and
+   commit deliverables + evidence snapshot; reconcile docs.
+3. Bare-metal validation is the only major environment gap left; keep it
+   explicitly UNVERIFIED otherwise.

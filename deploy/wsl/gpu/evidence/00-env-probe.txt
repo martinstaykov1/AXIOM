@@ -1,0 +1,168 @@
+
+=== date ===
+2026-12-12T03:55:07Z
+
+=== os ===
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_ID="24.04"
+ID=ubuntu
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+wsl_kernel_release=6.18.58.1-microsoft-standard-WSL2
+
+=== cpu-mem ===
+28
+               total        used        free      shared  buff/cache   available
+Mem:           15906         670       14554           4         905       15235
+Swap:           4096           0        4096
+
+=== cgroup ===
+cgroup2fs
+0::/non-systemd
+
+=== user ===
+uid=1000(axiom) gid=1000(axiom) groups=1000(axiom)
+Linger=yes
+/etc/subuid:axiom:100000:65536
+/etc/subgid:axiom:100000:65536
+
+=== nvidia-smi ===
+/usr/lib/wsl/lib/nvidia-smi
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+
+--- nvidia-smi version/header ---
+Sat Dec 12 06:55:07 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.57.01              KMD Version: 610.88        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4070 ...    On  |   00000000:01:00.0 Off |                  N/A |
+|  0%   36C    P8              8W /  220W |    1066MiB /  12282MiB |      1%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A              35      G   /Xwayland                             N/A      |
++-----------------------------------------------------------------------------------------+
+[exit=0]
+
+--- nvidia-smi -q driver/cuda summary ---
+Driver Version                                         : 610.88 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]
+CUDA Version                                           : 13.3 [Deprecated; will be removed in CUDA 14.0. Use CUDA UMD Version instead]
+    Product Name                                       : NVIDIA GeForce RTX 4070 SUPER
+    GPU UUID                                           : GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463
+    VBIOS Version                                      : 95.04.69.40.0a
+        Bus Id                                         : 00000000:01:00.0
+[exit=0]
+
+=== dev-dxg ===
+crw-rw-rw- 1 root root 10, 258 Dec 12 06:09 /dev/dxg
+total 0
+crw-rw---- 1 root video  226,   0 Dec 12 06:09 card0
+crw-rw---- 1 root render 226, 128 Dec 12 06:09 renderD128
+nvidia /dev nodes: 
+nvidia character devices: 
+
+=== driver-version-files ===
+cat: /proc/driver/nvidia/version: No such file or directory
+total 398812
+-r-xr-xr-x 4 root root    187984 Aug 18 09:53 libcuda.so
+-r-xr-xr-x 4 root root    187984 Aug 18 09:53 libcuda.so.1
+-r-xr-xr-x 4 root root    187984 Aug 18 09:53 libcuda.so.1.1
+-r-xr-xr-x 2 root root  11851896 Aug 18 09:53 libcudadebugger.so.1
+-r-xr-xr-x 1 root root    801840 Oct 20  2023 libd3d12.so
+-r-xr-xr-x 1 root root   6880344 Oct 20  2023 libd3d12core.so
+-r-xr-xr-x 1 root root    942048 Mar 31  2024 libdxcore.so
+-r-xr-xr-x 3 root root  27339552 Aug 18 09:53 libnvcuvid.so
+-r-xr-xr-x 3 root root  27339552 Aug 18 09:53 libnvcuvid.so.1
+-r-xr-xr-x 1 root root 154232352 Feb 18  2026 libnvdxdlkernels.so
+-r-xr-xr-x 3 root root    272528 Aug 18 09:53 libnvidia-encode.so
+-r-xr-xr-x 3 root root    272528 Aug 18 09:53 libnvidia-encode.so.1
+-r-xr-xr-x 2 root root 107337736 Aug 18 09:53 libnvidia-gpucomp.so
+lrwxrwxrwx 1 root root        20 Dec 12 06:09 libnvidia-gpucomp.so.610.57.01 -> libnvidia-gpucomp.so
+-r-xr-xr-x 2 root root    289176 Aug 18 09:53 libnvidia-ml.so.1
+-r-xr-xr-x 2 root root   5488824 Aug 18 09:53 libnvidia-ngx.so.1
+-r-xr-xr-x 2 root root     67608 Feb 18  2026 libnvidia-opticalflow.so
+-r-xr-xr-x 2 root root     67608 Feb 18  2026 libnvidia-opticalflow.so.1
+-r-xr-xr-x 2 root root     14224 Aug 18 09:53 libnvoptix.so.1
+total 104
+dr-xr-xr-x 1 root root  4096 Jun  6  2026 1394.inf_amd64_ff5c4e8141fc4520
+dr-xr-xr-x 1 root root  4096 Apr  1  2024 3ware.inf_amd64_408ceed6ec8ab6cd
+dr-xr-xr-x 1 root root  4096 Jun  6  2026 61883.inf_amd64_9b37c5172d1526af
+dr-xr-xr-x 1 root root  4096 Nov 11 05:44 acpi.inf_amd64_7607cd321fcade88
+
+=== cuda-toolkit ===
+nvcc absent
+ls: cannot access '/usr/local/cuda*': No such file or directory
+
+=== podman ===
+podman version 4.9.3
+true
+systemd Error: template: info:1:31: executing "info" at <.Host.CgroupVersion>: can't evaluate field CgroupVersion in type *define.HostInfo
+overlay
+running
+cpu memory pids
+cpu memory pids
+cat: /proc/sys/kernel/unprivileged_userns_clone: No such file or directory
+unprivileged_userns_clone: file absent
+
+=== nvidia-container-toolkit ===
+nvidia-ctk absent
+nvidia-container-cli absent
+nvidia-container-runtime absent
+no nvidia-container packages installed
+ls: cannot access '/etc/cdi': No such file or directory
+ls: cannot access '/home/axiom/.config/cdi': No such file or directory
+-rw-r--r-- 1 root root 28948 Feb  1  2024 /usr/share/containers/containers.conf
+cat: /etc/containers/containers.conf: No such file or directory
+cat: /home/axiom/.config/containers/containers.conf: No such file or directory
+no user containers.conf
+# For more information on this configuration file, see containers-registries.conf(5).
+#
+# NOTE: RISK OF USING UNQUALIFIED IMAGE NAMES
+# We recommend always using fully qualified image names including the registry
+# server (full dns name), namespace, image name, and tag
+# (e.g., registry.redhat.io/ubi8/ubi:latest). Pulling by digest (i.e.,
+# quay.io/repository/name@digest) further eliminates the ambiguity of tags.
+# When using short names, there is always an inherent risk that the image being
+# pulled could be spoofed. For example, a user wants to pull an image named
+# `foobar` from a registry and expects it to come from myregistry.com. If
+# myregistry.com is not first in the search list, an attacker could place a
+# different `foobar` image at a registry earlier in the search list. The user
+# would accidentally pull and run the attacker's image and code rather than the
+# intended content. We recommend only adding registries which are completely
+# trusted (i.e., registries which don't allow unknown or anonymous users to
+# create accounts with arbitrary names). This will prevent an image from being
+# spoofed, squatted or otherwise made insecure.  If it is necessary to use one
+# of these registries, it should be added at the end of the list.
+#
+# # An array of host[:port] registries to try when pulling an unqualified image, in order.
+# unqualified-search-registries = ["example.com"]
+#
+# [[registry]]
+# # The "prefix" field is used to choose the relevant [[registry]] TOML table;
+# # (only) the TOML table with the longest match for the input image name
+# # (taking into account namespace/repo/tag/digest separators) is used.
+# #
+# # The prefix can also be of the form: *.example.com for wildcard subdomain
+# # matching.
+# #
+
+=== repo-visibility ===
+drwxrwxrwx 1 axiom axiom 4096 Dec 12 00:50 /mnt/c/Users/marti/Downloads/dfg
+-rwxrwxrwx 1 axiom axiom 2497280256 Dec 12 04:26 /mnt/c/Users/marti/Downloads/dfg/benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
+7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5  /mnt/c/Users/marti/Downloads/dfg/benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
+
+=== existing-evidence ===
+-rw-r--r-- 1 axiom axiom 256 Dec 12 04:53 /home/axiom/axiom-wsl/pins.env
+# Generated by deploy/wsl/prepare-artifacts.sh on 2026-12-12T01:53:57Z
+AXIOM_ISOLATION_TEST_IMAGE='docker.io/library/alpine@sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e'
+AXIOM_SECCOMP_PROFILE='/home/axiom/axiom-wsl/seccomp.json'
+
+=== probe done: 2026-12-12T03:55:17Z ===

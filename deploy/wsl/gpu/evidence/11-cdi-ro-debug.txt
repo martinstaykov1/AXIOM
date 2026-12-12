@@ -1,0 +1,57 @@
+=== RO + user + capdrop ===
+LD_LIBRARY_PATH=
+NVIDIA_VISIBLE_DEVICES=void
+---
+total 920
+-r-xr-xr-x 1 nobody nogroup 942048 Mar 31  2024 libdxcore.so
+---
+SMI=/usr/lib/wsl/drivers/nv_dispig.inf_amd64_cc526ccc3287f5cd/nvidia-smi
+	linux-vdso.so.1 (0x0000749ed5b9d000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x0000749ed5b8e000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000749ed5aa5000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x0000749ed5aa0000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000749ed588d000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x0000749ed5888000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000749ed5b9f000)
+---
+NVIDIA-SMI couldn't find libnvidia-ml.so library in your system. Please make sure that the NVIDIA Display Driver is properly installed and present in your system.
+Please also try adding directory that contains libnvidia-ml.so to your system PATH.
+[exit=12]
+=== rw + user + capdrop (control) ===
+LD_LIBRARY_PATH=
+NVIDIA_VISIBLE_DEVICES=void
+---
+total 920
+-r-xr-xr-x 1 nobody nogroup 942048 Mar 31  2024 libdxcore.so
+---
+SMI=/usr/lib/wsl/drivers/nv_dispig.inf_amd64_cc526ccc3287f5cd/nvidia-smi
+	linux-vdso.so.1 (0x00007d531b573000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007d531b564000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007d531b47b000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007d531b476000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007d531b263000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007d531b25e000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007d531b575000)
+---
+NVIDIA-SMI couldn't find libnvidia-ml.so library in your system. Please make sure that the NVIDIA Display Driver is properly installed and present in your system.
+Please also try adding directory that contains libnvidia-ml.so to your system PATH.
+[exit=12]
+=== RO + root ===
+LD_LIBRARY_PATH=
+NVIDIA_VISIBLE_DEVICES=void
+---
+total 920
+-r-xr-xr-x 1 nobody nogroup 942048 Mar 31  2024 libdxcore.so
+---
+SMI=/usr/lib/wsl/drivers/nv_dispig.inf_amd64_cc526ccc3287f5cd/nvidia-smi
+	linux-vdso.so.1 (0x00007dacbe628000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007dacbe619000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007dacbe530000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007dacbe52b000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007dacbe318000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007dacbe313000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007dacbe62a000)
+---
+NVIDIA-SMI couldn't find libnvidia-ml.so library in your system. Please make sure that the NVIDIA Display Driver is properly installed and present in your system.
+Please also try adding directory that contains libnvidia-ml.so to your system PATH.
+[exit=12]

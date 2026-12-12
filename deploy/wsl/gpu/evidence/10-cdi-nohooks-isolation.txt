@@ -1,0 +1,6 @@
+=== nohooks spec + full isolation flags ===
+Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook` (exit code: 1)","level":"error","time":"2026-12-12T03:58:50.356067Z"}
+[exit=126]
+=== device inventory RO+user+capdrop ===
+Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook` (exit code: 1)","level":"error","time":"2026-12-12T03:58:51.014253Z"}
+[exit=126]

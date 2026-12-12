@@ -1,0 +1,29 @@
+
+########## regenerate CDI without hooks ##########
+time="2026-12-12T06:58:36+03:00" level=info msg="Selecting /usr/lib/wsl/drivers/nv_dispig.inf_amd64_cc526ccc3287f5cd/vulkan-1-x64.dll as /usr/lib/wsl/drivers/nv_dispig.inf_amd64_cc526ccc3287f5cd/vulkan-1-x64.dll"
+time="2026-12-12T06:58:36+03:00" level=info msg="Selecting /usr/lib/wsl/drivers/nv_dispig.inf_amd64_cc526ccc3287f5cd/vulkan-1-x86.dll as /usr/lib/wsl/drivers/nv_dispig.inf_amd64_cc526ccc3287f5cd/vulkan-1-x86.dll"
+time="2026-12-12T06:58:36+03:00" level=info msg="Generated CDI spec with version 0.3.0"
+GENERATE_RC=0
+0
+cdiVersion: 0.3.0
+kind: nvidia.com/gpu
+
+########## install no-hooks spec system-wide (needs root; run via caller) ##########
+total 48
+-rw-r--r-- 1 root root 47524 Dec 12 06:57 nvidia.yaml
+
+########## CDI nohooks + full isolation flags ##########
+Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook` (exit code: 1)","level":"error","time":"2026-12-12T03:58:36.684719Z"}
+[exit=126]
+
+########## container device inventory under CDI+isolation ##########
+Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook` (exit code: 1)","level":"error","time":"2026-12-12T03:58:37.378182Z"}
+[exit=126]
+
+########## full isolation flags on ORIGINAL spec (hook) with driver-store nvidia-smi, writable-rootfs root user ##########
+65534
+smi-path=/usr/lib/wsl/drivers/nv_dispig.inf_amd64_cc526ccc3287f5cd/nvidia-smi
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+[exit=0]
+
+########## nohooks probe done ##########

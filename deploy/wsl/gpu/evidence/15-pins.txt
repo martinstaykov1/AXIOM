@@ -1,0 +1,61 @@
+=== podman CDI support flags ===
+      --blkio-weight-device DEVICE_NAME:WEIGHT   Block IO weight (relative device weight, format: DEVICE_NAME:WEIGHT)
+      --device strings                           Add a host device to the container
+      --device-cgroup-rule strings               Add a rule to the cgroup allowed devices list
+      --device-read-bps strings                  Limit read rate (bytes per second) from a device (e.g. --device-read-bps=/dev/sda:1mb)
+      --device-read-iops strings                 Limit read rate (IO per second) from a device (e.g. --device-read-iops=/dev/sda:1000)
+      --device-write-bps strings                 Limit write rate (bytes per second) to a device (e.g. --device-write-bps=/dev/sda:1mb)
+      --device-write-iops strings                Limit write rate (IO per second) to a device (e.g. --device-write-iops=/dev/sda:1000)
+podman version 4.9.3
+=== ubuntu image pin ===
+c847a562cd51fccc7a4a756c7afe6fba01e5249a7c8d611e7501137f4bcbb7bd size=80726900 created=2026-11-23 10:52:29.664632547 +0000 UTC digest=sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+docker.io/library/ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+docker.io/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+=== seccomp profile ===
+-rw-r--r-- 1 axiom axiom 16401 Dec 12 04:53 /home/axiom/axiom-wsl/seccomp.json
+-rw-r--r-- 1 root  root  16401 Feb  1  2024 /usr/share/containers/seccomp.json
+cc374cf23846ce1f62f4dc807a8e2b8673c783c6f56cb475467621035d281e6c  /usr/share/containers/seccomp.json
+cc374cf23846ce1f62f4dc807a8e2b8673c783c6f56cb475467621035d281e6c  /home/axiom/axiom-wsl/seccomp.json
+=== llama/cudart pins ===
+ae71fc04fd352174d58f64280ffec8fef0b082e78abab54cf32b711581878699  /home/axiom/axiom-gpu/dl/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64.tar.gz
+cf3216ad10c759152cefae78fd99ed06c3463a0fbe0ca90d03acf237cf666742  /home/axiom/axiom-gpu/dl/llama-b13171-bin-ubuntu-cuda-12.8-x64.tar.gz
+f8ff1a440e49771e3f6457a746e5a1428ab8d879bd8b922acc8e0425f41ed818  /home/axiom/axiom-gpu/llama/llama-b13171/llama-cli
+ad52200485399d2a8f8bc293a865cd94dc20c141458d395835a34c300514d8b2  /home/axiom/axiom-gpu/llama/llama-b13171/libggml-cuda.so
+libcublas.so.12
+libcublasLt.so.12
+libcudart.so.12
+=== model pin ===
+7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5  /home/axiom/axiom-gpu/models/Qwen3-4B-Q4_K_M.gguf
+2497280256 bytes
+=== cdi spec pins ===
+40d49d1f1be97289e1e62b75f559e346d905a043f5d264b64989e6712ee70a88  /home/axiom/axiom-gpu/cdi/nvidia-nohooks.yaml
+9189e30eacb602486ed6003ae6c30bb62d9622c58fb5f387d3808a38ee53a894  /home/axiom/axiom-gpu/cdi/nvidia.yaml
+40d49d1f1be97289e1e62b75f559e346d905a043f5d264b64989e6712ee70a88  /etc/cdi/nvidia.yaml
+40d49d1f1be97289e1e62b75f559e346d905a043f5d264b64989e6712ee70a88  /var/run/cdi/nvidia.yaml
+cdiVersion: 0.3.0
+kind: nvidia.com/gpu
+150
+=== nvidia container toolkit versions ===
+NVIDIA Container Toolkit CLI version 1.20.2
+commit: adbd28c39b60f8eb7e03115b5ac61e58703f0ce7
+cli-version: 1.20.2
+lib-version: 1.20.2
+build date: 2026-11-05T23:51+00:00
+build revision: 3e428194f8616a81e16834d27365e4a663668533
+build compiler: x86_64-linux-gnu-gcc-7 7.5.0
+build platform: x86_64
+build flags: -D_GNU_SOURCE -D_FORTIFY_SOURCE=2 -DNDEBUG -std=gnu11 -O2 -g -fdata-sections -ffunction-sections -fplan9-extensions -fstack-protector -fno-strict-aliasing -fvisibility=hidden -Wall -Wextra -Wcast-align -Wpointer-arith -Wmissing-prototypes -Wnonnull -Wwrite-strings -Wlogical-op -Wformat=2 -Wmissing-format-attribute -Winit-self -Wshadow -Wstrict-prototypes -Wunreachable-code -Wconversion -Wsign-conversion -Wno-unknown-warning-option -Wno-format-extra-args -Wno-gnu-alignof-expression -Wl,-zrelro -Wl,-znow -Wl,-zdefs -Wl,--gc-sections
+libnvidia-container-tools 1.20.2-1
+libnvidia-container1:amd64 1.20.2-1
+nvidia-container-toolkit 1.20.2-1
+nvidia-container-toolkit-base 1.20.2-1
+=== host gpu/libgomp facts ===
+NVIDIA GeForce RTX 4070 SUPER, GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463, 610.88, 12282 MiB
+lrwxrwxrwx 1 root root     16 Dec  9 17:00 /usr/lib/x86_64-linux-gnu/libgomp.so.1 -> libgomp.so.1.0.0
+-rw-r--r-- 1 root root 352304 Dec  9 17:00 /usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0
+9764c1d108d206ca681320d9111fbba20797e85e021198354dbc75a256dd1402  /usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0
+libgomp1:amd64 14.2.0-4ubuntu2~24.04.2
+=== cgroup controllers ===
+cpu memory pids
+cpuset cpu io memory hugetlb pids rdma
+/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0

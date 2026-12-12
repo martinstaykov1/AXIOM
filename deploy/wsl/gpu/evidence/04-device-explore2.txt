@@ -1,0 +1,100 @@
+
+########## host: nvidia /dev + wsl lib layout ##########
+crw-rw-rw- 1 root root 10, 258 Dec 12 06:09 /dev/dxg
+
+/dev/dri:
+total 0
+drwxr-xr-x  2 root root         80 Dec 12 06:09 .
+drwxr-xr-x 15 root root       3840 Dec 12 06:09 ..
+crw-rw----  1 root video  226,   0 Dec 12 06:09 card0
+crw-rw----  1 root render 226, 128 Dec 12 06:09 renderD128
+total 20
+drwxr-xr-x  4 root root 4096 Dec 12 04:52 .
+drwxr-xr-x 59 root root 4096 Dec 12 04:56 ..
+dr-xr-xr-x  1 root root 4096 Dec 10 03:40 drivers
+drwxr-xr-x  1 root root   80 Dec 12 06:09 lib
+-rw-r--r--  1 root root  662 Jun 10  2026 wait-for-cloud-init
+-rwxr-xr-x  1 root root 5268 Jun 10  2026 wsl-setup
+/usr/lib/wsl/lib/nvidia-smi: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=c3cbdf647373b5d8c8b3d478a3231db67371d9c2, for GNU/Linux 2.6.32, stripped
+	linux-vdso.so.1 (0x0000759e2151b000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x0000759e21509000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000759e21420000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x0000759e2141b000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000759e21200000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x0000759e21416000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000759e2151d000)
+
+########## G: whole /usr/lib/wsl + /dev/dxg + /dev/dri, as root in container ##########
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+[exit=0]
+
+########## H: minimal: /dev/dxg only + lib dir, as container root, default caps ##########
+crw-rw-rw- 1 nobody nogroup 10, 258 Dec 12 03:09 /dev/dxg
+	linux-vdso.so.1 (0x0000711ff94b6000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x0000711ff94a7000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000711ff93be000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x0000711ff93b9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000711ff91a6000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x0000711ff91a1000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000711ff94b8000)
+        11:	find library=libpthread.so.0 [0]; searching
+        11:	 search path=/usr/lib/wsl/lib/glibc-hwcaps/x86-64-v3:/usr/lib/wsl/lib/glibc-hwcaps/x86-64-v2:/usr/lib/wsl/lib		(LD_LIBRARY_PATH)
+        11:	  trying file=/usr/lib/wsl/lib/glibc-hwcaps/x86-64-v3/libpthread.so.0
+        11:	  trying file=/usr/lib/wsl/lib/glibc-hwcaps/x86-64-v2/libpthread.so.0
+        11:	  trying file=/usr/lib/wsl/lib/libpthread.so.0
+        11:	 search cache=/etc/ld.so.cache
+        11:	  trying file=/lib/x86_64-linux-gnu/libpthread.so.0
+        11:	
+        11:	find library=libm.so.6 [0]; searching
+        11:	 search path=/usr/lib/wsl/lib		(LD_LIBRARY_PATH)
+        11:	  trying file=/usr/lib/wsl/lib/libm.so.6
+        11:	 search cache=/etc/ld.so.cache
+        11:	  trying file=/lib/x86_64-linux-gnu/libm.so.6
+        11:	
+        11:	find library=libdl.so.2 [0]; searching
+        11:	 search path=/usr/lib/wsl/lib		(LD_LIBRARY_PATH)
+        11:	  trying file=/usr/lib/wsl/lib/libdl.so.2
+        11:	 search cache=/etc/ld.so.cache
+        11:	  trying file=/lib/x86_64-linux-gnu/libdl.so.2
+        11:	
+        11:	find library=libc.so.6 [0]; searching
+        11:	 search path=/usr/lib/wsl/lib		(LD_LIBRARY_PATH)
+        11:	  trying file=/usr/lib/wsl/lib/libc.so.6
+        11:	 search cache=/etc/ld.so.cache
+        11:	  trying file=/lib/x86_64-linux-gnu/libc.so.6
+        11:	
+        11:	find library=librt.so.1 [0]; searching
+        11:	 search path=/usr/lib/wsl/lib		(LD_LIBRARY_PATH)
+        11:	  trying file=/usr/lib/wsl/lib/librt.so.1
+        11:	 search cache=/etc/ld.so.cache
+        11:	  trying file=/lib/x86_64-linux-gnu/librt.so.1
+        11:	
+        11:	
+        11:	calling init: /lib64/ld-linux-x86-64.so.2
+        11:	
+        11:	
+        11:	calling init: /lib/x86_64-linux-gnu/libc.so.6
+        11:	
+        11:	
+        11:	calling init: /lib/x86_64-linux-gnu/librt.so.1
+[exit=0]
+
+########## I: sanitized binary access check (libcuda load) ##########
+/usr/lib/x86_64-linux-gnu/libc.so.6
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+Failed to properly shut down NVML: Driver Not Loaded
+
+[exit=0]
+
+########## J: does the container see the dxg char device major/minor expected? ##########
+a:102 666 65534:65534
+[exit=0]
+
+########## K: host namespace sanity: /proc/driver/nvidia and sysfs nvidia ##########
+rtc
+ls: cannot access '/sys/module/nvidia': No such file or directory
+no /sys/module/nvidia (expected on WSL)
+ls: cannot access '/sys/bus/misc/devices': No such file or directory
+
+########## probe2 done ##########

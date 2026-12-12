@@ -425,6 +425,26 @@ else {
         -BlockedReason 'CUDA GPU validation prerequisites not present on this host: needs NVIDIA CUDA driver + nvidia-smi, the official llama.cpp CUDA release cache and the pinned Qwen GGUF (see benchmarks/gpu/README.md)'
 }
 
+$gpuIsoScript = Join-Path $Root 'deploy/wsl/gpu/run-gpu-isolation.sh'
+$gpuIsoReady = $false
+if ((Test-Path $gpuIsoScript) -and $IsWindowsHost) {
+    & wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc 'test -f "$HOME/axiom-gpu/pins.env" && command -v podman >/dev/null' 2>$null | Out-Null
+    $gpuIsoReady = ($LASTEXITCODE -eq 0)
+}
+if ($gpuIsoReady) {
+    $wslDriveIso = $Root.Substring(0, 1).ToLowerInvariant()
+    $wslRootIso = '/mnt/' + $wslDriveIso + ($Root.Substring(2) -replace '\\', '/')
+    $script:WslGpuIsoPath = $wslRootIso + '/deploy/wsl/gpu/run-gpu-isolation.sh'
+    Invoke-Gate -Id 'gpu-isolation' -Name 'GPU device isolation (rootless Podman on WSL2 Ubuntu 24.04)' `
+        -Command ('wsl.exe -d Ubuntu-24.04 -u axiom -- bash ' + $script:WslGpuIsoPath) `
+        -Action { & wsl.exe -d Ubuntu-24.04 -u axiom -- bash $script:WslGpuIsoPath }
+}
+else {
+    Invoke-Gate -Id 'gpu-isolation' -Name 'GPU device isolation (rootless Podman on WSL2 Ubuntu 24.04)' `
+        -Command 'wsl.exe -d Ubuntu-24.04 -u axiom -- bash deploy/wsl/gpu/run-gpu-isolation.sh' `
+        -BlockedReason 'WSL2 Ubuntu 24.04 + rootless Podman GPU/CDI test environment not set up on this host; run deploy/wsl/gpu/setup-gpu.sh and prepare-gpu-artifacts.sh (see deploy/wsl/gpu/README.md)'
+}
+
 $benchScript = Join-Path $Root 'scripts/run_benchmarks.ps1'
 Invoke-Gate -Id 'benchmarks' -Name 'Benchmark suite (kernel + gateway fixture microbenchmarks)' `
     -Command 'scripts/run_benchmarks.ps1' `

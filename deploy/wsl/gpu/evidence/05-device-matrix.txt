@@ -1,0 +1,42 @@
+########## mount-matrix start ##########
+
+--- M1 root: dxg+lib only ---
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+Failed to properly shut down NVML: Driver Not Loaded
+sh: 1: Bad substitution
+[podman-exit=2]
+
+--- M2 root: dxg+lib+dri ---
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+Failed to properly shut down NVML: Driver Not Loaded
+sh: 1: Bad substitution
+[podman-exit=2]
+
+--- M3 root: dxg+whole /usr/lib/wsl ---
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+sh: 1: Bad substitution
+[podman-exit=2]
+
+--- M4 65534: dxg+whole /usr/lib/wsl ---
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+sh: 1: Bad substitution
+[podman-exit=2]
+
+--- M5 65534: dxg+whole /usr/lib/wsl+dri ---
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+sh: 1: Bad substitution
+[podman-exit=2]
+
+--- M6 root: dxg+lib+drivers ---
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+sh: 1: Bad substitution
+[podman-exit=2]
+
+--- M7 root: dxg+lib+dri+drivers + read-only rootfs + tmpfs ---
+GPU 0: NVIDIA GeForce RTX 4070 SUPER (UUID: GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463)
+sh: 1: Bad substitution
+[podman-exit=2]
+
+########## mount-matrix done ##########

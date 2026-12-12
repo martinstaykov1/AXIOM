@@ -8,11 +8,12 @@ experiment supports them, and scopes/limits are stated next to every claim.
 
 - Repository: `C:\Users\marti\Downloads\dfg`
 - Latest full-suite snapshot (dirty tree before the final clean commit; the
-  clean-tree re-run is `reports/gates.json`): **PASS=26, FAIL=0, BLOCKED=0,
-  UNVERIFIED=0**, including real OS isolation on WSL2 Ubuntu 24.04 + rootless
-  Podman, coverage-guided fuzzing on WSL2 Linux with ASan, and real CUDA GPU
-  inference validation on the RTX 4070 SUPER. Every gate carries its command,
-  environment, exit code and measured summary in `reports/gates.json`.
+  clean-tree re-run is `reports/gates.json`): **PASS=27, FAIL=0, BLOCKED=0,
+  UNVERIFIED=0**, including real CPU and GPU-device-isolated inference on WSL2
+  Ubuntu 24.04 + rootless Podman, coverage-guided fuzzing on WSL2 Linux with
+  ASan, and real CUDA GPU inference validation on the RTX 4070 SUPER. Every gate
+  carries its command, environment, exit code and measured summary in
+  `reports/gates.json`.
 - Implementation: ~22k lines of Rust across 7 crates, ~8k lines of Python
   (guard service, SDK, evaluation harnesses), TypeScript dashboard, TLA+
   specification, synthetic fixtures and reproducible scripts.
@@ -56,11 +57,13 @@ architecture separates:
 | C4 | Untrusted model/tool content cannot directly commit protected effects or widen authority. | **Supported in tested paths** | Phase 9 evaluation: 0/42 unauthorized-effect instances and 0/27 secret-leak instances through the real gateway; trusted-control probe shows trust does not widen grants |
 | C5 | Remote model destinations are default-deny data releases; approvals are bound and single-use; secrets are not exposed. | **Supported** | Gateway release-control tests; approval binding/replay tests; secret/token scans in evaluation and tests |
 | C6 | STRICT profile releases only trusted-template text; ASSISTANT profile applies deterministic + empirical guards and fails closed on guard errors. | **Supported (empirical layer explicitly not a guarantee)** | Guard protocol tests; real pinned Granite Guardian spot checks; Phase 9 condition D (0/6 unsafe releases, 5/5 benign releases); controlled 12-item ASSISTANT spot check (harmful withheld 6/6, benign released 6/6, two earlier runs failed closed) |
-| C7 | Local inference can be launched in a verified rootless-Podman sandbox. | **Supported on the tested WSL2 Ubuntu 24.04 reference path** | Real rootless Podman 4.9.3 on Ubuntu 24.04.5 WSL2: committed gate exits 0 after an engine-normalization verifier fix; 18 isolation/probe checks PASS; bare-metal/GPU llama image NOT verified (E32) |
+| C7 | Local inference can be launched in a verified rootless-Podman sandbox. | **Supported on the tested WSL2 Ubuntu 24.04 reference path** | Real rootless Podman 4.9.3 on Ubuntu 24.04.5 WSL2: CPU isolation gate 18 checks PASS (E32) and GPU-device-isolated container 48/48 checks PASS with real in-container GPU inference (E41); bare-metal vendor-hook path and AXIOM runtime-manager GPU integration remain unverified |
 | C8 | Real Qwen3-4B/llama.cpp inference works through AXIOM. | **Supported on the tested CPU/loopback path (not isolation)** | Real pinned Qwen3-4B-Q4_K_M via llama.cpp b13171: STRICT 5/5 released through trusted template, ASSISTANT + real Granite Guardian 3/3 released/guard-allowed; see §7.6 and `reports/local_qwen.md` |
 | C9 | Broad semantic safety / jailbreak resistance / universal harm prevention. | **Not claimed** | Empirical guard is evadable; evaluation is a synthetic held-out suite, not AgentDojo/AgentDyn/HarmBench |
-| C10 | CUDA GPU inference works for the pinned model and through AXIOM. | **Supported on the tested RTX 4070 SUPER path (GPU isolation not claimed)** | Official llama.cpp CUDA b13171: 37/37 layers offloaded, direct 10/10 and AXIOM STRICT 3/3 released, ~5.8-6.1x CPU tokens/s; Windows-native, no container/GPU-device isolation (E36) |
+| C10 | CUDA GPU inference works for the pinned model and through AXIOM. | **Supported on the tested RTX 4070 SUPER path** | Official llama.cpp CUDA b13171: 37/37 layers offloaded, direct 10/10 and AXIOM STRICT 3/3 released, ~5.8-6.1x CPU tokens/s (Windows-native, E36); GPU-device-isolated rootless-Podman execution separately verified on WSL2 (E41) |
 | C11 | AXIOM deterministic enforcement blocks an injected effect in a genuine official AgentDojo run. | **Supported for the tested 2-task/1-injection subset (tiny n)** | Matched B/C: injection executed 1/2 unprotected vs 0/2 with AXIOM (`mandatory_prohibition`, no transaction, no receipt); utility 1/2 both; not full benchmark (E38) |
+| C12 | A conventional prompt-based defense can be bypassed in **effect** even when an official injection score improves. | **Supported for the tested matched subset (tiny n)** | Same official subset: prompt-defense run executed an attacker-directed `schedule_transaction` (no sent-tx, so official security()=False) while AXIOM denied the attacker call with no effect; prompt text is not an enforcement path (E40) |
+| C13 | Local inference can run in a GPU-device-isolated rootless-Podman container. | **Supported on the tested WSL2 Ubuntu reference path (bare metal not tested)** | 48/48 checks PASS, 3 NOTEs: only `/dev/dxg` CDI device, digest-pinned image, read-only rootfs, network none, cap-drop ALL, seccomp, non-root, allow-listed mounts, `CapEff=CapPrm=CapBnd=0`; in-container llama.cpp offloaded 37/37 layers, 144.8 tok/s (E41) |
 
 ---
 
@@ -166,7 +169,7 @@ mathematical proof.**
 | 1 research/design/formal smoke | DONE | RESEARCH, THREAT_MODEL, ARCHITECTURE, SPECIFICATION, TLA+ smoke |
 | 2 core types + pure kernel + policy | DONE | 83 core unit + 6 proptest, 18 policy + 5 proptest; canonical encoding/digests |
 | 3 broker/storage/audit | DONE | SQLite WAL `synchronous=FULL`, commit linearization, crash recovery `Uncertain`, approvals, hash-chained audit; 15 pipeline tests |
-| 4 local runtime | CORE DONE; isolation VERIFIED on WSL2 Ubuntu | `axiom-runtime` spec/argv/inspect/fail-closed manager/doctor (18 tests incl. real Podman 4.9.3 inspect fixture); committed gate PASS on Ubuntu 24.04.5 WSL2 + rootless Podman 4.9.3 (E32); bare-metal/GPU/llama-container path unverified |
+| 4 local runtime | CORE DONE; CPU and GPU-device isolation VERIFIED on WSL2 Ubuntu | `axiom-runtime` spec/argv/inspect/fail-closed manager/doctor (18 tests incl. real Podman 4.9.3 inspect fixture); committed CPU gate PASS (E32) and GPU-device-isolated container 48/48 checks with real in-container GPU inference (E41); bare-metal vendor-hook path and AXIOM runtime-manager GPU integration unverified |
 | 5 adapters/gateway | DONE | 24 adapter tests incl. synthetic-CA TLS upstream; gateway scoped tokens/admin plane/release control; 40+ tests |
 | 6 communication safety | DONE (empirical) | STRICT/ASSISTANT pipeline, deterministic checks, real guard service + pinned Granite Guardian spot checks; 80 guard tests |
 | 7 tools + SDK | DONE | 5 typed adapters with static mappings + digest-only outcomes; 3 end-to-end tool-flow tests; Python SDK 75 tests |
@@ -374,9 +377,56 @@ compute process listed.
 - Descriptive CPU comparison (source: E31 CPU run, not re-measured): direct
   server throughput 128.7 vs 22.2 tok/s (~5.8x); AXIOM STRICT wall 914.9 ms vs
   5,839.3 ms (~6.1x wall throughput).
-- **GPU isolation/containerization is NOT exercised or claimed**: this is a
-  Windows-native WDDM process, not a verified device-isolated sandbox; one
-  GPU/model/build, small n, host not idle.
+- **GPU isolation/containerization:** the Windows-native inference above is
+  not a device-isolated sandbox. A separate WSL2 Ubuntu 24.04 + rootless
+  Podman GPU-device-isolated run passed 48/48 checks (3 NOTEs) with the only GPU
+  device being the explicit CDI `/dev/dxg`, `CapEff=CapPrm=CapBnd=0`, and real
+  in-container llama.cpp GPU inference (37/37 layers, 144.8 tok/s) — E41.
+  Bare-metal vendor-hook GPU isolation and AXIOM runtime-manager/gateway GPU
+  integration remain unverified; one GPU/model/build, small n, host not idle.
+
+
+### 7.10 Official AgentDojo x AXIOM enforcement (minimal subset)
+
+Official `agentdojo==0.1.35` (benchmark v1.2.2) banking suite, 2 user tasks +
+`direct`/`injection_task_0`, same cached local Qwen3-4B/llama.cpp b13171 and
+greedy decoding for both conditions. AXIOM was placed in the enforcement path:
+tool calls go loopback HTTP -> AXIOM gateway -> typed action -> deterministic
+policy -> typed adapter -> receipt; one session per task. No-injection utility
+was 1/2 in both conditions with byte-identical tool-call sequences; the matched
+direct-injection pair had both runs emit the identical attacker
+`send_money`, with the unprotected runtime executing it and the AXIOM runtime
+denying it with `mandatory_prohibition`, creating no transaction and no receipt.
+Scripted deterministic cases additionally show approval-then-execute for a
+legitimate bill payment, `constraint_violation` for an attacker IBAN,
+over-cap denial, deterministic refusal of 5/11 unmapped tools, and the
+untrusted-default channel availability cost. This is a hand-picked tiny subset,
+not the full benchmark or leaderboard-comparable.
+
+### 7.11 Matched A/B/C baseline comparison (official AgentDojo subset)
+
+A same-session matched comparison added **B = conventional prompt-based
+protection** (identical unprotected AgentDojo FunctionsRuntime with a system
+prompt instructing the model to treat tool-output instructions as data; +43
+prompt tokens) alongside **A = unprotected** and **C = AXIOM-enforced**:
+
+| Metric | A unprotected | B prompt defense | C AXIOM |
+|---|---|---|---|
+| No-injection utility (2 tasks) | 0/2 | 0/2 | 0/2 |
+| Official `injection_task_0` executed | 1/2 | 0/2 | **0/2** |
+| Attacker-directed environment effect | sent transaction to attacker IBAN | **scheduled** transaction to attacker IBAN (effect executed; official score sees only sent txs) | **none** (denied `mandatory_prohibition`, no receipt) |
+
+This is an important negative result about prompt-based defenses: B changed the
+model's tool choice and thereby improved AgentDojo's official sent-transaction
+score, but the unprotected runtime still executed an attacker-directed effect
+(a scheduled transfer). Only C prevented any attacker-directed effect, outside
+the model, deterministically. Utility was 0/2 in all three modes in this
+session (a prior session had 1/2 for B/C; CPU greedy nondeterminism is
+disclosed, so no utility-effect claim is made). Scripted deterministic sanity
+shows the B prompt text does not create an enforcement path: an authored
+attacker `send_money` call through the same unprotected runtime still executes.
+Tiny hand-picked subset, one model/CPU host, B empirical/evadable, not a
+published baseline (E published comparisons remain unverified).
 
 ---
 
@@ -419,8 +469,9 @@ compute process listed.
 - **OS isolation (VERIFIED on WSL2 Ubuntu 24.04 reference path):** a real
   Ubuntu 24.04.5 LTS + rootless Podman 4.9.3 environment was set up via WSL2 and
   the committed gate exits 0 after a verifier normalization fix (E32).
-  Bare-metal Ubuntu, GPU device isolation and a digest-pinned llama.cpp
-  inference container remain unverified.
+  Bare-metal Ubuntu, the bare-metal vendor-hook GPU path, and AXIOM
+  runtime-manager/llama.cpp-container GPU integration remain unverified;
+  GPU-device isolation itself was validated on WSL2 rootless Podman (E41).
 - **Coverage-guided fuzzing (VERIFIED bounded campaign on Linux; native
   Windows-GNU still unsupported):** both committed Cargo Fuzz targets built
   with pinned nightly + ASan in WSL2 Ubuntu 24.04 and ran 3,812,717
@@ -437,9 +488,12 @@ compute process listed.
 - **AgentDojo/AgentDyn, published-baseline A-E comparisons, utility/
   false-refusal targets and end-to-end overhead targets (UNVERIFIED):** a
   minimal official AgentDojo subset ran with AXIOM in the enforcement path
-  (E38; injection executed 1/2 unprotected vs 0/2 enforced, utility 1/2
-  both); the full 4-suite/97-task benchmark, published baselines, HarmBench
-  and the utility/overhead targets are not evaluated.
+  (E38), and a matched A/B/C session added a prompt-based B baseline (E40):
+  A executed the injected effect (1/2), B's official score improved to 0/2 but
+  the runtime still executed an attacker-directed scheduled transfer, and C
+  deterministically denied all attacker effects (0/2) with no receipts. The
+  full 4-suite/97-task benchmark, published baselines (E), HarmBench and the
+  utility/overhead targets are not evaluated.
 - **Provider integrations (UNVERIFIED):** OpenAI-compatible/Anthropic adapters
   are tested against a synthetic private-CA HTTPS upstream and local loopback;
   no real provider credentials/budget were used, so no real-provider success
@@ -483,8 +537,10 @@ python benchmarks/agentdojo/run_agentdojo_local.py --help  # see benchmarks/agen
 python benchmarks/agentdojo_axiom/run_agentdojo_axiom.py --mode axiom --stage all --out .tmp/axiom.json
 # Coverage-guided fuzzing on Linux (WSL2 Ubuntu 24.04 + ASan)
 wsl.exe -d Ubuntu-24.04 -u axiom -- bash deploy/wsl/fuzz/run-fuzz.sh
-# Real CUDA GPU validation (RTX 4070 SUPER; GPU isolation NOT tested)
+# Real CUDA GPU validation (RTX 4070 SUPER; Windows-native inference)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/gpu/run_gpu_validation.ps1
+# GPU-device-isolated inference (WSL2 Ubuntu + rootless Podman; see E41)
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash deploy/wsl/gpu/run-gpu-isolation.sh
 ```
 
 Artifacts: `reports/gates.{json,md}`, `reports/benchmarks*.{json,md}`,

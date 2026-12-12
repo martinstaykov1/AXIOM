@@ -1,0 +1,16 @@
+PASS  probe: non-root user (uid=65534)
+PASS  probe: rootfs is read-only
+PASS  probe: root mount is ro
+PASS  probe: CapEff=CapPrm=CapBnd=0
+PASS  probe: seccomp filter active
+PASS  probe: no_new_privs set
+PASS  probe: network none: only loopback interface
+PASS  probe: no network routes
+PASS  probe: explicit GPU device /dev/dxg present
+PASS  probe: no /dev/nvidia* nodes
+PASS  probe: no /dev/dri wildcard exposure
+PASS  probe: no kvm/mem devices
+PASS  probe: no host home directory mounted
+PASS  probe: no engine/socket mounts
+PASS  probe: cannot create device nodes (CapEff=0 + userns)
+PASS  probe: model mount is read-only

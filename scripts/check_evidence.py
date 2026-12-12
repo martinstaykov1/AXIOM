@@ -29,7 +29,9 @@ REQUIRED = [
     "reports/local_qwen.md",
     "reports/fuzzing.json",
     "reports/gpu.json",
+    "reports/gpu_isolation.json",
     "reports/agentdojo_axiom.json",
+    "reports/agentdojo_baselines.json",
     "EVIDENCE.md",
 ]
 
@@ -118,9 +120,11 @@ def main() -> int:
         "semantic_safety": "reports/semantic_safety.json",
         "agentdojo": "reports/agentdojo.json",
         "agentdojo_axiom": "reports/agentdojo_axiom.json",
+        "agentdojo_baselines": "reports/agentdojo_baselines.json",
         "os_isolation": "reports/os_isolation.json",
         "fuzzing": "reports/fuzzing.json",
         "gpu": "reports/gpu.json",
+        "gpu_isolation": "reports/gpu_isolation.json",
     }
     present = {name: (repo / rel).is_file() for name, rel in optional.items()}
     checks.append({"name": "optional-evidence-inventory", "ok": True, "detail": json.dumps(present)})
@@ -141,6 +145,17 @@ def main() -> int:
             "AXIOM" in str(enforced.get("summary", "")),
             "summary mentions AXIOM",
         )
+    if present["gpu_isolation"]:
+        gpu_iso = load_json(repo / optional["gpu_isolation"])
+        check("gpu-isolation:pass", gpu_iso.get("status") == "PASS", str(gpu_iso.get("status")))
+        iso_text = json.dumps(gpu_iso).lower()
+        check("gpu-isolation:discloses-bare-metal", "bare-metal" in iso_text or "bare metal" in iso_text, "bare-metal disclosure")
+        check("gpu-isolation:discloses-runtime-manager", "runtime-manager" in iso_text, "runtime-manager disclosure")
+    if present["agentdojo_baselines"]:
+        baselines = load_json(repo / optional["agentdojo_baselines"])
+        check("agentdojo-baselines:pass", str(baselines.get("status")).startswith("PASS"), str(baselines.get("status")))
+        serialized = json.dumps(baselines).lower()
+        check("agentdojo-baselines:prompt-defense-disclosed", "prompt" in serialized, "prompt defense missing")
     if present["os_isolation"]:
         isolation = load_json(repo / optional["os_isolation"])
         check("os-isolation:pass", isolation.get("status") == "PASS", str(isolation.get("status")))

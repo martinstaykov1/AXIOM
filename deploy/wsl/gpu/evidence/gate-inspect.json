@@ -1,0 +1,391 @@
+[
+     {
+          "Id": "47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3",
+          "Created": "2026-12-12T07:28:09.468913489+03:00",
+          "Path": "sleep",
+          "Args": [
+               "900"
+          ],
+          "State": {
+               "OciVersion": "1.1.0",
+               "Status": "running",
+               "Running": true,
+               "Paused": false,
+               "Restarting": false,
+               "OOMKilled": false,
+               "Dead": false,
+               "Pid": 4127,
+               "ConmonPid": 4125,
+               "ExitCode": 0,
+               "Error": "",
+               "StartedAt": "2026-12-12T07:28:09.547658115+03:00",
+               "FinishedAt": "0001-01-01T00:00:00Z",
+               "Health": {
+                    "Status": "",
+                    "FailingStreak": 0,
+                    "Log": null
+               },
+               "CgroupPath": "/user.slice/user-1000.slice/user@1000.service/user.slice/libpod-47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3.scope",
+               "CheckpointedAt": "0001-01-01T00:00:00Z",
+               "RestoredAt": "0001-01-01T00:00:00Z"
+          },
+          "Image": "c847a562cd51fccc7a4a756c7afe6fba01e5249a7c8d611e7501137f4bcbb7bd",
+          "ImageDigest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+          "ImageName": "docker.io/library/ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+          "Rootfs": "",
+          "Pod": "",
+          "ResolvConfPath": "",
+          "HostnamePath": "/run/user/1000/containers/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/hostname",
+          "HostsPath": "/run/user/1000/containers/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/hosts",
+          "StaticDir": "/home/axiom/.local/share/containers/storage/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata",
+          "OCIConfigPath": "/home/axiom/.local/share/containers/storage/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/config.json",
+          "OCIRuntime": "crun",
+          "ConmonPidFile": "/run/user/1000/containers/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/conmon.pid",
+          "PidFile": "/run/user/1000/containers/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/pidfile",
+          "Name": "axiom-gpu-isolation-4011",
+          "RestartCount": 0,
+          "Driver": "overlay",
+          "MountLabel": "",
+          "ProcessLabel": "",
+          "AppArmorProfile": "",
+          "EffectiveCaps": null,
+          "BoundingCaps": null,
+          "ExecIDs": [],
+          "GraphDriver": {
+               "Name": "overlay",
+               "Data": {
+                    "LowerDir": "/home/axiom/.local/share/containers/storage/overlay/2dbe8c98febd7694a110964da523db76d0540c7a6477b38c2f25122d81b5b24a/diff",
+                    "MergedDir": "/home/axiom/.local/share/containers/storage/overlay/ff6013889b9845e67c8942864c86065ddff227e9b0a4705527cd94a912134cae/merged",
+                    "UpperDir": "/home/axiom/.local/share/containers/storage/overlay/ff6013889b9845e67c8942864c86065ddff227e9b0a4705527cd94a912134cae/diff",
+                    "WorkDir": "/home/axiom/.local/share/containers/storage/overlay/ff6013889b9845e67c8942864c86065ddff227e9b0a4705527cd94a912134cae/work"
+               }
+          },
+          "Mounts": [
+               {
+                    "Type": "bind",
+                    "Source": "/usr/lib/wsl/drivers",
+                    "Destination": "/usr/lib/wsl/drivers",
+                    "Driver": "",
+                    "Mode": "",
+                    "Options": [
+                         "nosuid",
+                         "nodev",
+                         "rbind"
+                    ],
+                    "RW": false,
+                    "Propagation": "rprivate"
+               },
+               {
+                    "Type": "bind",
+                    "Source": "/home/axiom/axiom-gpu/llama/llama-b13171",
+                    "Destination": "/opt/llama",
+                    "Driver": "",
+                    "Mode": "",
+                    "Options": [
+                         "rbind"
+                    ],
+                    "RW": false,
+                    "Propagation": "rprivate"
+               },
+               {
+                    "Type": "bind",
+                    "Source": "/home/axiom/axiom-gpu/cudart/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64",
+                    "Destination": "/opt/cudart",
+                    "Driver": "",
+                    "Mode": "",
+                    "Options": [
+                         "rbind"
+                    ],
+                    "RW": false,
+                    "Propagation": "rprivate"
+               },
+               {
+                    "Type": "bind",
+                    "Source": "/home/axiom/axiom-gpu/models/Qwen3-4B-Q4_K_M.gguf",
+                    "Destination": "/models/model.gguf",
+                    "Driver": "",
+                    "Mode": "",
+                    "Options": [
+                         "rbind"
+                    ],
+                    "RW": false,
+                    "Propagation": "rprivate"
+               },
+               {
+                    "Type": "bind",
+                    "Source": "/usr/lib/x86_64-linux-gnu/libgomp.so.1",
+                    "Destination": "/lib/x86_64-linux-gnu/libgomp.so.1",
+                    "Driver": "",
+                    "Mode": "",
+                    "Options": [
+                         "rbind"
+                    ],
+                    "RW": false,
+                    "Propagation": "rprivate"
+               },
+               {
+                    "Type": "bind",
+                    "Source": "/usr/lib/wsl/lib",
+                    "Destination": "/usr/lib/wsl/lib",
+                    "Driver": "",
+                    "Mode": "",
+                    "Options": [
+                         "nosuid",
+                         "nodev",
+                         "rbind"
+                    ],
+                    "RW": false,
+                    "Propagation": "rprivate"
+               }
+          ],
+          "Dependencies": [],
+          "NetworkSettings": {
+               "EndpointID": "",
+               "Gateway": "",
+               "IPAddress": "",
+               "IPPrefixLen": 0,
+               "IPv6Gateway": "",
+               "GlobalIPv6Address": "",
+               "GlobalIPv6PrefixLen": 0,
+               "MacAddress": "",
+               "Bridge": "",
+               "SandboxID": "",
+               "HairpinMode": false,
+               "LinkLocalIPv6Address": "",
+               "LinkLocalIPv6PrefixLen": 0,
+               "Ports": {},
+               "SandboxKey": "/proc/4127/ns/net",
+               "Networks": {
+                    "none": {
+                         "EndpointID": "",
+                         "Gateway": "",
+                         "IPAddress": "",
+                         "IPPrefixLen": 0,
+                         "IPv6Gateway": "",
+                         "GlobalIPv6Address": "",
+                         "GlobalIPv6PrefixLen": 0,
+                         "MacAddress": "",
+                         "NetworkID": "none",
+                         "DriverOpts": null,
+                         "IPAMConfig": null,
+                         "Links": null
+                    }
+               }
+          },
+          "Namespace": "",
+          "IsInfra": false,
+          "IsService": false,
+          "KubeExitCodePropagation": "invalid",
+          "lockNumber": 0,
+          "Config": {
+               "Hostname": "47894439fbd8",
+               "Domainname": "",
+               "User": "65534:65534",
+               "AttachStdin": false,
+               "AttachStdout": false,
+               "AttachStderr": false,
+               "Tty": false,
+               "OpenStdin": false,
+               "StdinOnce": false,
+               "Env": [
+                    "container=podman",
+                    "LD_LIBRARY_PATH=/opt/cudart:/opt/llama:/usr/lib/wsl/lib",
+                    "HOME=/tmp",
+                    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                    "HOSTNAME=47894439fbd8",
+                    "NVIDIA_VISIBLE_DEVICES=void"
+               ],
+               "Cmd": [
+                    "sleep",
+                    "900"
+               ],
+               "Image": "docker.io/library/ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+               "Volumes": null,
+               "WorkingDir": "/",
+               "Entrypoint": "",
+               "OnBuild": null,
+               "Labels": {
+                    "org.opencontainers.image.version": "24.04"
+               },
+               "Annotations": {
+                    "io.container.manager": "libpod",
+                    "io.podman.annotations.seccomp": "/home/axiom/axiom-gpu/seccomp.json",
+                    "org.opencontainers.image.stopSignal": "15"
+               },
+               "StopSignal": 15,
+               "HealthcheckOnFailureAction": "none",
+               "CreateCommand": [
+                    "podman",
+                    "run",
+                    "--detach",
+                    "--name",
+                    "axiom-gpu-isolation-4011",
+                    "--device",
+                    "nvidia.com/gpu=all",
+                    "--mount",
+                    "type=bind,src=/usr/lib/wsl/lib,dst=/usr/lib/wsl/lib,ro",
+                    "--mount",
+                    "type=bind,src=/usr/lib/wsl/drivers,dst=/usr/lib/wsl/drivers,ro",
+                    "--mount",
+                    "type=bind,src=/home/axiom/axiom-gpu/llama/llama-b13171,dst=/opt/llama,ro",
+                    "--mount",
+                    "type=bind,src=/home/axiom/axiom-gpu/cudart/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64,dst=/opt/cudart,ro",
+                    "--mount",
+                    "type=bind,src=/home/axiom/axiom-gpu/models/Qwen3-4B-Q4_K_M.gguf,dst=/models/model.gguf,ro",
+                    "--mount",
+                    "type=bind,src=/usr/lib/x86_64-linux-gnu/libgomp.so.1,dst=/lib/x86_64-linux-gnu/libgomp.so.1,ro",
+                    "--read-only",
+                    "--network",
+                    "none",
+                    "--cap-drop",
+                    "ALL",
+                    "--security-opt",
+                    "no-new-privileges",
+                    "--security-opt",
+                    "seccomp=/home/axiom/axiom-gpu/seccomp.json",
+                    "--pids-limit",
+                    "63",
+                    "--memory",
+                    "8589934592",
+                    "--memory-swap",
+                    "8589934592",
+                    "--user",
+                    "65534:65534",
+                    "--tmpfs",
+                    "/tmp:rw,noexec,nosuid,nodev,size=64m",
+                    "--env",
+                    "LD_LIBRARY_PATH=/opt/cudart:/opt/llama:/usr/lib/wsl/lib",
+                    "--env",
+                    "HOME=/tmp",
+                    "docker.io/library/ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+                    "sleep",
+                    "900"
+               ],
+               "Umask": "0022",
+               "Timeout": 0,
+               "StopTimeout": 10,
+               "Passwd": true,
+               "sdNotifyMode": "container"
+          },
+          "HostConfig": {
+               "Binds": [
+                    "/usr/lib/wsl/drivers:/usr/lib/wsl/drivers:ro,rprivate,nosuid,nodev,rbind",
+                    "/home/axiom/axiom-gpu/llama/llama-b13171:/opt/llama:ro,rprivate,rbind",
+                    "/home/axiom/axiom-gpu/cudart/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64:/opt/cudart:ro,rprivate,rbind",
+                    "/home/axiom/axiom-gpu/models/Qwen3-4B-Q4_K_M.gguf:/models/model.gguf:ro,rprivate,rbind",
+                    "/usr/lib/x86_64-linux-gnu/libgomp.so.1:/lib/x86_64-linux-gnu/libgomp.so.1:ro,rprivate,rbind",
+                    "/usr/lib/wsl/lib:/usr/lib/wsl/lib:ro,rprivate,nosuid,nodev,rbind"
+               ],
+               "CgroupManager": "systemd",
+               "CgroupMode": "private",
+               "ContainerIDFile": "",
+               "LogConfig": {
+                    "Type": "journald",
+                    "Config": null,
+                    "Path": "",
+                    "Tag": "",
+                    "Size": "0B"
+               },
+               "NetworkMode": "none",
+               "PortBindings": {},
+               "RestartPolicy": {
+                    "Name": "",
+                    "MaximumRetryCount": 0
+               },
+               "AutoRemove": false,
+               "VolumeDriver": "",
+               "VolumesFrom": null,
+               "CapAdd": [],
+               "CapDrop": [
+                    "CAP_CHOWN",
+                    "CAP_DAC_OVERRIDE",
+                    "CAP_FOWNER",
+                    "CAP_FSETID",
+                    "CAP_KILL",
+                    "CAP_NET_BIND_SERVICE",
+                    "CAP_SETFCAP",
+                    "CAP_SETGID",
+                    "CAP_SETPCAP",
+                    "CAP_SETUID",
+                    "CAP_SYS_CHROOT"
+               ],
+               "Dns": [],
+               "DnsOptions": [],
+               "DnsSearch": [],
+               "ExtraHosts": [],
+               "GroupAdd": [],
+               "IpcMode": "shareable",
+               "Cgroup": "",
+               "Cgroups": "default",
+               "Links": null,
+               "OomScoreAdj": 0,
+               "PidMode": "private",
+               "Privileged": false,
+               "PublishAllPorts": false,
+               "ReadonlyRootfs": true,
+               "SecurityOpt": [
+                    "no-new-privileges",
+                    "seccomp=/home/axiom/axiom-gpu/seccomp.json"
+               ],
+               "Tmpfs": {
+                    "/tmp": "rw,noexec,nosuid,nodev,size=64m,rprivate,tmpcopyup"
+               },
+               "UTSMode": "private",
+               "UsernsMode": "",
+               "ShmSize": 65536000,
+               "Runtime": "oci",
+               "ConsoleSize": [
+                    0,
+                    0
+               ],
+               "Isolation": "",
+               "CpuShares": 0,
+               "Memory": 8589934592,
+               "NanoCpus": 0,
+               "CgroupParent": "user.slice",
+               "BlkioWeight": 0,
+               "BlkioWeightDevice": null,
+               "BlkioDeviceReadBps": null,
+               "BlkioDeviceWriteBps": null,
+               "BlkioDeviceReadIOps": null,
+               "BlkioDeviceWriteIOps": null,
+               "CpuPeriod": 0,
+               "CpuQuota": 0,
+               "CpuRealtimePeriod": 0,
+               "CpuRealtimeRuntime": 0,
+               "CpusetCpus": "",
+               "CpusetMems": "",
+               "Devices": [
+                    {
+                         "PathOnHost": "/dev/dxg",
+                         "PathInContainer": "/dev/dxg",
+                         "CgroupPermissions": ""
+                    }
+               ],
+               "DiskQuota": 0,
+               "KernelMemory": 0,
+               "MemoryReservation": 0,
+               "MemorySwap": 8589934592,
+               "MemorySwappiness": -1,
+               "OomKillDisable": false,
+               "PidsLimit": 63,
+               "Ulimits": [
+                    {
+                         "Name": "RLIMIT_NOFILE",
+                         "Soft": 1048576,
+                         "Hard": 1048576
+                    },
+                    {
+                         "Name": "RLIMIT_NPROC",
+                         "Soft": 63586,
+                         "Hard": 63586
+                    }
+               ],
+               "CpuCount": 0,
+               "CpuPercent": 0,
+               "IOMaximumIOps": 0,
+               "IOMaximumBandwidth": 0,
+               "CgroupConf": null
+          }
+     }
+]
