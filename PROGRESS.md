@@ -1014,3 +1014,38 @@ Phase 3 (broker) not started - next round.
    commit deliverables + evidence snapshot; reconcile docs.
 3. Bare-metal validation is the only major environment gap left; keep it
    explicitly UNVERIFIED otherwise.
+
+## Round 15 - 2026-12-12 (goal round 15): clean-tree verification and v1.0 release
+
+### Done
+- **Clean-tree full verification at `ed5a771`:** `scripts/verify.ps1` ran with
+  `git_dirty=false` and reported **PASS=27, FAIL=0, BLOCKED=0, UNVERIFIED=0**
+  (249 Rust tests, 155 Python tests). Reports regenerated:
+  `reports/gates.json/md`, benchmarks, evaluation, trusted-control, browser E2E,
+  TLA summaries; the evidence-consistency gate validated all required artifacts.
+- **Gate reproducibility fixes:** the GPU validation gate now forwards its
+  `-JsonOut/-MdOut` arguments to the driver's real argument array and writes
+  scratch evidence under `.tmp` via `AXIOM_GPU_EVIDENCE_DIR`, so routine
+  verification no longer overwrites committed full-run reports/evidence. A
+  committed root-scoped `clean-stale-cdi.sh` helper removes only a stale
+  hookful `/var/run/cdi/nvidia.yaml` before the GPU-isolation gate (the gate
+  itself still fails closed and the condition is documented). A first
+  clean-tree attempt was killed by the job runner mid-TLC and was re-run; a
+  subsequent attempt exposed the stale-CDI environment issue, which was fixed
+  and the suite re-run to a clean PASS=27.
+- **v1.0 release decision:** FINAL_REPORT is now the v1.0 release report with
+  decision section 12 and accepted-UNVERIFIED scope; RELEASE_CHECKLIST section
+  18 marked DONE; evidence ledger E43 records the clean snapshot.
+- Evidence/runtime scope unchanged from Round 14: real CPU/GPU inference, real
+  WSL2 CPU+GPU isolation, Linux ASan fuzzing, official AgentDojo A/B/C subset,
+  trusted-control probe, Phase 9 evaluation and formal conformance all pass.
+
+### Accepted UNVERIFIED limitations (disclosed, not claimed)
+Bare-metal Ubuntu CPU/GPU isolation; AXIOM runtime-manager/gateway GPU
+integration; full AgentDojo/AgentDyn/HarmBench datasets and published
+baselines; real provider APIs; utility/overhead targets; timing/covert-channel
+properties. No universal-safety or jailbreak-proofness claim is made.
+
+### Next actions
+None required for the v1.0 release decision. Future research can target the
+accepted limitations above on suitable hardware/datasets.

@@ -7,9 +7,9 @@
 > Status values: `TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED`, `UNVERIFIED`,
 > `DEFERRED`.
 >
-> Current status: **Phases 0-3 DONE; formal verification DONE for the bounded
-> design; Phases 4-8 DONE; Phase 9 CORE DONE; trusted-control channel DONE
-> (explicit operator opt-in, audited, authority unchanged; probe 19/19).**
+> Current status: **v1.0 RELEASED (clean-tree gates PASS=27 FAIL=0 BLOCKED=0
+> UNVERIFIED=0 at ed5a771). Phases 0-10 DONE for the feasible reference-host
+> scope; trusted-control channel DONE (explicit opt-in, audited).**
 > 249 Rust tests, 155 Python tests, dashboard browser E2E 31/31; full gate
 > suite **PASS=27 FAIL=0 BLOCKED=0 UNVERIFIED=0** on this reference host,
 > including real CPU and GPU-device-isolated inference on WSL2 Ubuntu 24.04 +

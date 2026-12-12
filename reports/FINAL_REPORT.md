@@ -1,23 +1,26 @@
-# AXIOM — Final Scientific Report (v1.0 candidate)
+# AXIOM — Final Scientific Report (v1.0 release)
 
-**Status: v1.0 candidate, not declared complete.** This report consolidates the
-implemented system, its formal and empirical evidence, reproducible
-measurements, negative results and the items that remain UNVERIFIED or BLOCKED.
-It is intentionally conservative: claims are made only where a gate or captured
-experiment supports them, and scopes/limits are stated next to every claim.
+**Status: v1.0 release.** All host-feasible critical gates pass on the
+reference host (**PASS=27, FAIL=0, BLOCKED=0, UNVERIFIED=0**), working
+demonstrations are reproducible, the source tree is clean, and the remaining
+non-feasible evaluation scope is explicitly disclosed as accepted limitations
+(see section 12). This report consolidates the implemented system, its formal
+and empirical evidence, reproducible measurements and negative results. Claims
+are made only where a gate or captured experiment supports them, and
+scopes/limits are stated next to every claim. It does not claim universal
+safety, perfect alignment, zero jailbreaks or an unbreakable system.
 
 - Repository: `C:\Users\marti\Downloads\dfg`
-- Latest full-suite snapshot (dirty tree before the final clean commit; the
-  clean-tree re-run is `reports/gates.json`): **PASS=27, FAIL=0, BLOCKED=0,
-  UNVERIFIED=0**, including real CPU and GPU-device-isolated inference on WSL2
-  Ubuntu 24.04 + rootless Podman, coverage-guided fuzzing on WSL2 Linux with
-  ASan, and real CUDA GPU inference validation on the RTX 4070 SUPER. Every gate
-  carries its command, environment, exit code and measured summary in
-  `reports/gates.json`.
+- Clean-tree full-suite snapshot at commit `ed5a771` (`reports/gates.json`,
+  `git_dirty=false`): **PASS=27, FAIL=0, BLOCKED=0, UNVERIFIED=0**, including
+  real CPU and GPU-device-isolated inference on WSL2 Ubuntu 24.04 + rootless
+  Podman, coverage-guided fuzzing on WSL2 Linux with ASan, and real CUDA GPU
+  inference validation on the RTX 4070 SUPER. Every gate carries its command,
+  environment, exit code and measured summary in `reports/gates.json`.
 - Implementation: ~22k lines of Rust across 7 crates, ~8k lines of Python
   (guard service, SDK, evaluation harnesses), TypeScript dashboard, TLA+
   specification, synthetic fixtures and reproducible scripts.
-- Evidence ledger: `EVIDENCE.md` (E1–E30). Reproduce with
+- Evidence ledger: `EVIDENCE.md` (E1–E43). Reproduce with
   `pwsh -File scripts/verify.ps1` (Windows) or `bash scripts/verify.sh`
   (Linux/WSL2). No external provider credentials, real attacks or deployment
   are used anywhere in this work.
@@ -560,3 +563,39 @@ remaining failures, limits and unverified claims are disclosed above and in
 research hypotheses, not achievements. Security claims are bounded by the
 stated threat model; the formal work is finite-state model checking plus bounded
 trace conformance, not an implementation-level proof.
+
+---
+
+## 12. v1.0 release decision
+
+**Decision: AXIOM v1.0 is released as a working, reproducible research runtime
+with the evidence and limitations in this report.** The release criterion used
+is the one stated in the objective: all feasible critical gates pass, working
+demonstrations are reproducible, remaining failures are disclosed, source is
+clean, and the final scientific report is complete.
+
+- **Passing on the reference host (clean tree `ed5a771`):** 27 gates, including
+  fmt/clippy, 249 Rust tests, release build, cargo-audit/deny, full TLA+
+  matrix/smoke/trace-conformance, lab policy, 155 Python tests, trusted-control
+  probe, Phase 9 evaluation, browser E2E, guard prompt/response checks,
+  dashboard static checks, real gateway E2E, benchmark harness + CIs, evidence
+  consistency, real WSL2 Ubuntu CPU isolation and GPU-device-isolated inference,
+  WSL2 Linux ASan fuzzing, real Windows CUDA GPU inference, and docs.
+- **Working demonstrations:** real local Qwen3-4B via llama.cpp on CPU and CUDA
+  GPU; real AXIOM gateway STRICT/ASSISTANT paths; real Granite Guardian 3.1;
+  efficient/crash-safe broker; CLI/dashboard/SDK; official AgentDojo minimal
+  subset with AXIOM in the enforcement path and A/B/C prompt-defense baseline.
+- **Disclosed negative results:** prompt-based defense did not prevent an
+  attacker-directed scheduled transfer even when the official score improved;
+  conservative lab policy causes benign medium-risk denials unless a trusted
+  channel is explicitly issued; empirical guard adds ~1.4-2.2 s per classifier
+  call and is evadable; fuzzing is bounded smoke-scale; semantic checks are
+  tiny controlled samples.
+
+**Accepted UNVERIFIED limitations (not feasible in this environment, therefore
+not fabricated or silently skipped):** bare-metal Ubuntu CPU/GPU isolation
+(WSL2 only), AXIOM runtime-manager/gateway GPU integration, full AgentDojo/
+AgentDyn/HarmBench datasets and leaderboard-comparable statistics, published
+defense baselines (E), real provider API integrations (no credentials/budget),
+utility >=99% and <=2% overhead targets, and timing/covert-channel properties.
+These are research-remaining items, not claims of protection.

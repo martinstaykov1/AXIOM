@@ -188,9 +188,18 @@ are preserved in every round.
 |---|---|---|
 | Inspect workspace, maintain AGENTS/PROGRESS/PLAN/EVIDENCE, persist checkpoints/decisions/failures/next actions | DONE | PROGRESS rounds 1–9; EVIDENCE; PLAN; AGENTS |
 | Continuously research/implement/test/challenge/repair/reverify; never weaken tests; no unauthorized costs/attacks/deployment | DONE | 10 goal rounds; previously passing gates preserved; no external costs |
-| Complete only after feasible critical gates pass, demos reproducible, failures disclosed, code clean, final scientific report complete | IN PROGRESS | working demos reproducible; remaining BLOCKED/UNVERIFIED disclosed; FINAL_REPORT draft; completion decision pending |
+| Complete only after feasible critical gates pass, demos reproducible, failures disclosed, code clean, final scientific report complete | DONE (v1.0 release) | clean-tree gates PASS=27 FAIL=0 BLOCKED=0 UNVERIFIED=0 at ed5a771; demos reproducible; accepted UNVERIFIED scope disclosed in FINAL_REPORT section 12; FINAL_REPORT complete |
 
-## Remaining work for a v1.0 completion decision
+## v1.0 release decision
+
+**Released.** All feasible critical gates pass on the reference host
+(PASS=27 FAIL=0 BLOCKED=0 UNVERIFIED=0, clean tree `ed5a771`), demonstrations
+are reproducible, the source is clean, and the final scientific report is
+complete. The items below are **accepted UNVERIFIED limitations** of this
+release (non-feasible in the current environment), not hidden failures and not
+claims of protection.
+
+## Accepted UNVERIFIED limitations / future work
 
 1. **Bare-metal Ubuntu validation:** repeat CPU/GPU isolation on native Linux
    (the WSL2 paths pass, E32/E41); WSL2 paravirt GPU device isolation and in-

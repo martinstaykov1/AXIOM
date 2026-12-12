@@ -790,6 +790,23 @@ GPU isolation (E41), prompt-defense negative result. Remaining UNVERIFIED scope
 APIs, utility/overhead targets) is disclosed in FINAL_REPORT section 9 and
 RELEASE_CHECKLIST remaining work.
 
+## E43 - Clean-tree v1.0 release snapshot (Round 15)
+
+`scripts/verify.ps1` on the clean tree at commit `ed5a771`
+(`reports/gates.json` `git_dirty=false`, 2026-12-12): **PASS=27, FAIL=0,
+BLOCKED=0, UNVERIFIED=0** (249 Rust tests, 155 Python tests). The suite includes
+fmt, clippy, Rust tests, release build, cargo-audit/deny, full TLA+ matrix,
+TLC smoke, formal/Rust trace conformance, lab policy, Python tests,
+trusted-control probe, Phase 9 A/B/C/D evaluation, headless browser E2E, real
+Guardian prompt/response checks, dashboard static checks, real loopback gateway
+E2E, kernel/gateway benchmarks, benchmark CIs, evidence consistency, real WSL2
+Ubuntu CPU isolation (18 checks), real WSL2 GPU-device-isolated inference
+(48/48 checks + in-container GPU inference), WSL2 Linux ASan fuzzing
+(3,812,717 execs, 0 findings), Windows CUDA GPU validation, docs, and the new
+GPU-isolation gate. FINAL_REPORT section 12 records the v1.0 release decision
+and the accepted UNVERIFIED limitations; RELEASE_CHECKLIST section 18 is DONE.
+No BLOCKED or UNVERIFIED gates remain on this reference host.
+
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a
