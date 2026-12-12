@@ -1082,7 +1082,7 @@ accepted limitations above on suitable hardware/datasets.
 - First fence-derivation form (`${VAR:-$(cd "$(dirname "${BASH_SOURCE[0]}")…")}`)
   breaks bash parsing; replaced with an explicit two-step derivation and
   functionally verified it in WSL2.
-- JSON-escaped personal paths (`Users\\marti`) survived the first scrub;
+- JSON-escaped personal paths survived the first scrub;
   second scrub pass handled escaped forms (220 lines). All tracked JSON
   re-validated with `check_evidence.py` (exit 0).
 

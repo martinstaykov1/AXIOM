@@ -1,10 +1,10 @@
 {
-    "generated_utc":  "2026-12-12T03:54:08Z",
+    "generated_utc":  "2026-12-12T12:31:34Z",
     "driver_exit_code":  0,
-    "driver_elapsed_seconds":  7.24,
+    "driver_elapsed_seconds":  9.8,
     "driver_console_log":  "<repo>\\benchmarks\\gpu\\evidence\\driver_console.log",
-    "llama_server_pid":  7224,
-    "load_seconds":  1.33,
+    "llama_server_pid":  27216,
+    "load_seconds":  1.6,
     "reports":  [
                     "reports/gpu.json",
                     "reports/gpu.md"

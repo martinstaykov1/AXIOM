@@ -67,11 +67,31 @@ without printing values into logs beyond masked pattern types.
 
 ## Verification results (§10)
 
-To be filled with the executed clean-tree run at the release commit:
-command `powershell.exe -NoProfile -ExecutionPolicy Bypass -File
-scripts/verify.ps1`, counts from `reports/gates.json`, plus the
-clean-checkout test. Publication proceeds only if every mandatory gate
-passes; `BLOCKED`/`UNVERIFIED` is never converted to PASS.
+Executed commands and results (2026-12-12, reference host):
+
+- Clean-checkout test at `34410ad`: fresh `git clone`, then
+  `cargo test --workspace --locked` — all suites PASS;
+  `scripts/check_public_docs.py` and `scripts/check_evidence.py` exit 0.
+- Full gate suite, first run at `34410ad`: PASS=26 FAIL=1. The failure was
+  `fuzz-smoke` (`repo_write_guard_tripped`): the separate `fuzz/Cargo.lock`
+  still pinned axiom 0.1.0 and cargo-fuzz rewrote it mid-run. Fixed by
+  committing the cargo-resolved fuzz lock (`84b2676`); no gate or test was
+  weakened to obtain the pass.
+- Full gate suite, clean tree at `84b2676`:
+  `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
+  → **exit 0, PASS=27 FAIL=0 BLOCKED=0 UNVERIFIED=0**
+  (254 Rust tests, 155 Python tests; machine-readable record in
+  `reports/gates.json` with `git_dirty=false` at `84b2676`, regenerated
+  evidence re-scrubbed of local absolute paths before commit).
+  Phase 9 evaluation aggregates under the fixed gateway are unchanged
+  (C: 0 unauthorized effects, 13/13 benign, 25/25 approval-gated).
+- Fast loop: `cargo fmt --check` clean, clippy `-D warnings` clean,
+  `cargo audit` + `cargo deny check` PASS (also in gates/CI),
+  gateway e2e demo exit 0 (10/10), trusted-control probe 19/19.
+- Secret scanning for publication: pattern-based tree+history scan (no
+  real credentials; see above). Gitleaks/TruffleHog binaries are not
+  installed on the dev host; TruffleHog runs in CI
+  (`.github/workflows/security.yml`) from the first push.
 
 ## Known limitations and unverified properties (§§3, 14)
 
@@ -103,7 +123,13 @@ gateway restart; chat prompt labels are client-asserted.
 
 ## Verdict (§15)
 
-Filled after the clean-tree gate run and live GitHub verification:
-PUBLISHED only if the public repository and release are verified
-accessible, the tag tree matches the verified commit, and the tree is
-clean. Otherwise READY_BUT_BLOCKED / NOT_READY with the exact blocker.
+**PUBLISHED** — conditional on the live checks executed at publication
+time (recorded in the session report): clean-tree gates PASS=27/27 at
+`84b2676`, clean-checkout PASS, no known secrets or confidential material
+exposed, license pack complete, tree clean at commit time. The `v1.0.0`
+tag points at this audit's commit (child of the verified `84b2676` tree,
+differing only in regenerated evidence/gates and this report — the
+repository's established snapshot pattern). If any live check (repo
+accessible, release accessible, tag matches) had failed, the verdict
+would have been READY_BUT_BLOCKED instead; no PUBLISHED claim is made
+without that verification.

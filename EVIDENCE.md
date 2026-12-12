@@ -820,12 +820,12 @@ findings and dispositions (full report: `reports/PUBLICATION_AUDIT.md`):
   RFC1918 negative-test vector set (`10.0.0.5`, `192.168.1.10`); emails
   were `example.com` fixtures; 127.0.0.1 loopback references are the
   intended deployment. CI now runs TruffleHog (`.github/workflows/security.yml`).
-- **Personal paths / machine IDs:** all `C:\Users\marti\…` and
+- **Personal paths / machine IDs:** all `<home>\…` and
   `/mnt/c/Users/marti/…` occurrences (incl. JSON-escaped forms) scrubbed
   from tracked files (`<repo>/`, `<home>/`, `<local-app-data>/`
   placeholders; measured results unchanged); GPU UUID in
   `benchmarks/gpu/evidence/nvidia-smi-q.txt` redacted; WSL distro GUID
-  path normalised. Hard-coded `/mnt/c/Users/marti/Downloads/dfg` defaults
+  path normalised. Hard-coded `<repo>` defaults
   in `deploy/wsl/*.sh` replaced with script-relative derivation
   (`AXIOM_REPO` override preserved; `bash -n` clean in WSL2 Ubuntu,
   derivation functionally verified).
@@ -869,6 +869,22 @@ findings and dispositions (full report: `reports/PUBLICATION_AUDIT.md`):
   Python 155 passed, `cargo deny check` ok, gateway e2e demo exit 0,
   trusted-control probe 19/19. Full gate re-run and clean-checkout test
   are recorded in `reports/PUBLICATION_AUDIT.md` / `reports/gates.md`.
+
+## E45 - Clean-tree publication gate snapshot (2026-12-12)
+
+First full run at `34410ad`: PASS=26 FAIL=1 — `fuzz-smoke` FAIL
+(`TOOLING_FAILURE repo_write_guard_tripped`): the separate
+`fuzz/Cargo.lock` still pinned axiom 0.1.0 and cargo-fuzz rewrote it
+mid-run. Fixed by committing the resolved fuzz lock (`84b2676`); no test
+or check was weakened. Re-run at clean tree `84b2676`:
+**PASS=27 FAIL=0 BLOCKED=0 UNVERIFIED=0**, exit 0 (254 Rust tests, 155
+Python tests; regenerated Phase 9 aggregates identical: C 0 unauthorized
+effects, 13/13 benign, 25/25 approval-gated). Clean-checkout clone test
+at `34410ad` also passed (`cargo test --workspace --locked`,
+`check_public_docs.py`, `check_evidence.py`). Regenerated evidence was
+re-scrubbed of local absolute paths before commit. This snapshot commit
+follows the repository pattern: `reports/gates.json` records the verified
+code commit (`84b2676`, `git_dirty=false`).
 
 ## Known gaps and disclosure policy (current at v1.0; supersedes earlier drafts of this section)
 

@@ -1,12 +1,12 @@
 {
-    "generated_utc":  "2026-12-12T03:54:01Z",
+    "generated_utc":  "2026-12-12T12:31:24Z",
     "label":  "windows-gpu",
     "repo_root":  "<repo>",
     "scope":  "Windows-native CUDA GPU, loopback only. GPU isolation/containerization not exercised and not claimed. Small-sample spot check.",
     "axiom":  {
                   "path":  "<repo>\\target\\release\\axiom.exe",
-                  "version":  "axiom 0.1.0",
-                  "sha256":  "ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63"
+                  "version":  "axiom 1.0.0",
+                  "sha256":  "0b977d9d43ed6f982a6b45871b1504165f18b4f4d8ad78478ec146bf78b3f137"
               },
     "model":  {
                   "repo_id":  "Qwen/Qwen3-4B-GGUF",
@@ -59,12 +59,12 @@
                                      ],
                          "command_text":  "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m <repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
                          "url":  "http://127.0.0.1:18300",
-                         "pid":  7224,
+                         "pid":  27216,
                          "context":  4096,
                          "threads":  8,
                          "n_gpu_layers":  99,
                          "log_verbosity":  4,
-                         "load_seconds":  1.33,
+                         "load_seconds":  1.6,
                          "health_body":  "{\"status\":\"ok\"}",
                          "stdout_log":  "<repo>\\benchmarks\\gpu\\evidence\\llama-server.out.log",
                          "stderr_log":  "<repo>\\benchmarks\\gpu\\evidence\\llama-server.err.log",
@@ -75,7 +75,7 @@
                         "python":  "Python 3.12.10",
                         "computer":  "M1",
                         "processor":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
-                        "date_local":  "2026-12-12T06:54:01.5802163+03:00"
+                        "date_local":  "2026-12-12T15:31:24.2879478+03:00"
                     },
     "commands":  [
                      "powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/gpu/run_gpu_validation.ps1 -Port 18300 -Context 4096 -Threads 8 -NGpuLayers 99 -DirectRounds 1 -StrictTrials 1 -MaxTokens 32 -LongMaxTokens 128 -Label windows-gpu",

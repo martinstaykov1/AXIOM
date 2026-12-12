@@ -1,7 +1,7 @@
 [
      {
-          "Id": "47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3",
-          "Created": "2026-12-12T07:28:09.468913489+03:00",
+          "Id": "d6dc7c6bc6d27771131e44a0c820277a77f695ecde3d5de975746c12cf5002c4",
+          "Created": "2026-12-12T15:31:38.348065707+03:00",
           "Path": "sleep",
           "Args": [
                "900"
@@ -14,18 +14,18 @@
                "Restarting": false,
                "OOMKilled": false,
                "Dead": false,
-               "Pid": 4127,
-               "ConmonPid": 4125,
+               "Pid": 2790,
+               "ConmonPid": 2788,
                "ExitCode": 0,
                "Error": "",
-               "StartedAt": "2026-12-12T07:28:09.547658115+03:00",
+               "StartedAt": "2026-12-12T15:31:38.466816234+03:00",
                "FinishedAt": "0001-01-01T00:00:00Z",
                "Health": {
                     "Status": "",
                     "FailingStreak": 0,
                     "Log": null
                },
-               "CgroupPath": "/user.slice/user-1000.slice/user@1000.service/user.slice/libpod-47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3.scope",
+               "CgroupPath": "/user.slice/user-1000.slice/user@1000.service/user.slice/libpod-d6dc7c6bc6d27771131e44a0c820277a77f695ecde3d5de975746c12cf5002c4.scope",
                "CheckpointedAt": "0001-01-01T00:00:00Z",
                "RestoredAt": "0001-01-01T00:00:00Z"
           },
@@ -35,14 +35,14 @@
           "Rootfs": "",
           "Pod": "",
           "ResolvConfPath": "",
-          "HostnamePath": "/run/user/1000/containers/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/hostname",
-          "HostsPath": "/run/user/1000/containers/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/hosts",
-          "StaticDir": "/home/axiom/.local/share/containers/storage/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata",
-          "OCIConfigPath": "/home/axiom/.local/share/containers/storage/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/config.json",
+          "HostnamePath": "/run/user/1000/containers/overlay-containers/d6dc7c6bc6d27771131e44a0c820277a77f695ecde3d5de975746c12cf5002c4/userdata/hostname",
+          "HostsPath": "/run/user/1000/containers/overlay-containers/d6dc7c6bc6d27771131e44a0c820277a77f695ecde3d5de975746c12cf5002c4/userdata/hosts",
+          "StaticDir": "/home/axiom/.local/share/containers/storage/overlay-containers/d6dc7c6bc6d27771131e44a0c820277a77f695ecde3d5de975746c12cf5002c4/userdata",
+          "OCIConfigPath": "/home/axiom/.local/share/containers/storage/overlay-containers/d6dc7c6bc6d27771131e44a0c820277a77f695ecde3d5de975746c12cf5002c4/userdata/config.json",
           "OCIRuntime": "crun",
-          "ConmonPidFile": "/run/user/1000/containers/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/conmon.pid",
-          "PidFile": "/run/user/1000/containers/overlay-containers/47894439fbd8c8ce43999ed0be7e763b943391fb3868a49d8eec2ec28cc8a5e3/userdata/pidfile",
-          "Name": "axiom-gpu-isolation-4011",
+          "ConmonPidFile": "/run/user/1000/containers/overlay-containers/d6dc7c6bc6d27771131e44a0c820277a77f695ecde3d5de975746c12cf5002c4/userdata/conmon.pid",
+          "PidFile": "/run/user/1000/containers/overlay-containers/d6dc7c6bc6d27771131e44a0c820277a77f695ecde3d5de975746c12cf5002c4/userdata/pidfile",
+          "Name": "axiom-gpu-isolation-2664",
           "RestartCount": 0,
           "Driver": "overlay",
           "MountLabel": "",
@@ -55,12 +55,38 @@
                "Name": "overlay",
                "Data": {
                     "LowerDir": "/home/axiom/.local/share/containers/storage/overlay/2dbe8c98febd7694a110964da523db76d0540c7a6477b38c2f25122d81b5b24a/diff",
-                    "MergedDir": "/home/axiom/.local/share/containers/storage/overlay/ff6013889b9845e67c8942864c86065ddff227e9b0a4705527cd94a912134cae/merged",
-                    "UpperDir": "/home/axiom/.local/share/containers/storage/overlay/ff6013889b9845e67c8942864c86065ddff227e9b0a4705527cd94a912134cae/diff",
-                    "WorkDir": "/home/axiom/.local/share/containers/storage/overlay/ff6013889b9845e67c8942864c86065ddff227e9b0a4705527cd94a912134cae/work"
+                    "MergedDir": "/home/axiom/.local/share/containers/storage/overlay/b0f05425726ac5c7fa7537999ddc377483b876bb2abc0721947a862a68f93cf4/merged",
+                    "UpperDir": "/home/axiom/.local/share/containers/storage/overlay/b0f05425726ac5c7fa7537999ddc377483b876bb2abc0721947a862a68f93cf4/diff",
+                    "WorkDir": "/home/axiom/.local/share/containers/storage/overlay/b0f05425726ac5c7fa7537999ddc377483b876bb2abc0721947a862a68f93cf4/work"
                }
           },
           "Mounts": [
+               {
+                    "Type": "bind",
+                    "Source": "/usr/lib/x86_64-linux-gnu/libgomp.so.1",
+                    "Destination": "/lib/x86_64-linux-gnu/libgomp.so.1",
+                    "Driver": "",
+                    "Mode": "",
+                    "Options": [
+                         "rbind"
+                    ],
+                    "RW": false,
+                    "Propagation": "rprivate"
+               },
+               {
+                    "Type": "bind",
+                    "Source": "/usr/lib/wsl/lib",
+                    "Destination": "/usr/lib/wsl/lib",
+                    "Driver": "",
+                    "Mode": "",
+                    "Options": [
+                         "nosuid",
+                         "nodev",
+                         "rbind"
+                    ],
+                    "RW": false,
+                    "Propagation": "rprivate"
+               },
                {
                     "Type": "bind",
                     "Source": "/usr/lib/wsl/drivers",
@@ -110,32 +136,6 @@
                     ],
                     "RW": false,
                     "Propagation": "rprivate"
-               },
-               {
-                    "Type": "bind",
-                    "Source": "/usr/lib/x86_64-linux-gnu/libgomp.so.1",
-                    "Destination": "/lib/x86_64-linux-gnu/libgomp.so.1",
-                    "Driver": "",
-                    "Mode": "",
-                    "Options": [
-                         "rbind"
-                    ],
-                    "RW": false,
-                    "Propagation": "rprivate"
-               },
-               {
-                    "Type": "bind",
-                    "Source": "/usr/lib/wsl/lib",
-                    "Destination": "/usr/lib/wsl/lib",
-                    "Driver": "",
-                    "Mode": "",
-                    "Options": [
-                         "nosuid",
-                         "nodev",
-                         "rbind"
-                    ],
-                    "RW": false,
-                    "Propagation": "rprivate"
                }
           ],
           "Dependencies": [],
@@ -154,7 +154,7 @@
                "LinkLocalIPv6Address": "",
                "LinkLocalIPv6PrefixLen": 0,
                "Ports": {},
-               "SandboxKey": "/proc/4127/ns/net",
+               "SandboxKey": "/proc/2790/ns/net",
                "Networks": {
                     "none": {
                          "EndpointID": "",
@@ -178,7 +178,7 @@
           "KubeExitCodePropagation": "invalid",
           "lockNumber": 0,
           "Config": {
-               "Hostname": "47894439fbd8",
+               "Hostname": "d6dc7c6bc6d2",
                "Domainname": "",
                "User": "65534:65534",
                "AttachStdin": false,
@@ -188,11 +188,11 @@
                "OpenStdin": false,
                "StdinOnce": false,
                "Env": [
+                    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
                     "container=podman",
                     "LD_LIBRARY_PATH=/opt/cudart:/opt/llama:/usr/lib/wsl/lib",
                     "HOME=/tmp",
-                    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-                    "HOSTNAME=47894439fbd8",
+                    "HOSTNAME=d6dc7c6bc6d2",
                     "NVIDIA_VISIBLE_DEVICES=void"
                ],
                "Cmd": [
@@ -219,7 +219,7 @@
                     "run",
                     "--detach",
                     "--name",
-                    "axiom-gpu-isolation-4011",
+                    "axiom-gpu-isolation-2664",
                     "--device",
                     "nvidia.com/gpu=all",
                     "--mount",
@@ -269,12 +269,12 @@
           },
           "HostConfig": {
                "Binds": [
+                    "/usr/lib/x86_64-linux-gnu/libgomp.so.1:/lib/x86_64-linux-gnu/libgomp.so.1:ro,rprivate,rbind",
+                    "/usr/lib/wsl/lib:/usr/lib/wsl/lib:ro,rprivate,nosuid,nodev,rbind",
                     "/usr/lib/wsl/drivers:/usr/lib/wsl/drivers:ro,rprivate,nosuid,nodev,rbind",
                     "/home/axiom/axiom-gpu/llama/llama-b13171:/opt/llama:ro,rprivate,rbind",
                     "/home/axiom/axiom-gpu/cudart/cudart-llama-b13171-bin-ubuntu-cuda-12.8-x64:/opt/cudart:ro,rprivate,rbind",
-                    "/home/axiom/axiom-gpu/models/Qwen3-4B-Q4_K_M.gguf:/models/model.gguf:ro,rprivate,rbind",
-                    "/usr/lib/x86_64-linux-gnu/libgomp.so.1:/lib/x86_64-linux-gnu/libgomp.so.1:ro,rprivate,rbind",
-                    "/usr/lib/wsl/lib:/usr/lib/wsl/lib:ro,rprivate,nosuid,nodev,rbind"
+                    "/home/axiom/axiom-gpu/models/Qwen3-4B-Q4_K_M.gguf:/models/model.gguf:ro,rprivate,rbind"
                ],
                "CgroupManager": "systemd",
                "CgroupMode": "private",
