@@ -12,7 +12,7 @@
 # dependencies are resolved by pip; only the packages the guard code imports
 # directly are pinned here.
 
-torch==2.14.1+cpu
+torch==2.15.0
 transformers==5.20.1
 numpy==2.5.4
 
