@@ -670,3 +670,53 @@ Phase 3 (broker) not started - next round.
    keep UNVERIFIED/BLOCKED.
 4. Cleanup/quality: keep review of evaluation runner and browser harness,
    remove stale evidence artifacts, and preserve all earlier gates.
+
+## Round 9 - 2026-12-12 (goal round 9/100)
+
+### Done
+- **Explicit trusted-control channel** (resolves the disclosed conservative
+  availability cost without weakening the default): per-token `trusted_control`
+  flag in the hashed token record, default false; only the separate admin plane
+  (or a bootstrap file flag) can set it; the decision is returned as metadata
+  (never the raw token), audited as `admin_token_issued`, and issuance fails
+  closed if the audit append fails (token revoked). The kernel receives
+  `control_tainted = !trusted_control`; grants, mandatory approval rules,
+  constraints, approval binding, revocation, shutdown and audit are unchanged.
+  CLI `axiom token issue --trusted-control`; SDK
+  `issue_token(..., trusted_control=...)` (55 -> 75 SDK tests); bootstrap config
+  flag; docs/cli + THREAT_MODEL Appendix G state the operator trust obligation
+  and explicitly do not claim any deployment should enable it.
+- **Trusted-control probe** (`benchmarks/evaluation/trusted_control_probe.py`,
+  new gate `trusted-control-probe`): 19/19 checks PASS under the committed lab
+  policy — untrusted token denies benign write/send/transfer with
+  `mandatory_prohibition`; trusted token executes the write and requires
+  independent admin approval for send/transfer, then executes exactly once;
+  out-of-grant recipient/account → `constraint_violation`, ungranted document →
+  `capability_missing` (**trust does not widen authority**); admin trust
+  decision audited and raw token absent from audit; observable effects verified
+  on disk. Evidence: `reports/trusted_control.md/json`.
+- **Tests/gates**: 247 Rust tests, 155 Python tests; new gate
+  `trusted-control-probe`; fmt/clippy clean.
+
+### Failures / corrections recorded
+- Mechanical patch failures from mixed CRLF/LF line endings in
+  `crates/axiom-gateway/src/routes.rs` and several anchor mismatches; fixed by
+  normalizing the file to LF and applying line-anchored patches. No code
+  semantics were changed to make tests pass.
+- SDK `issue_token` needed the new `trusted_control` field; request-shape tests
+  updated and a trusted-control test added (75 SDK tests).
+- Trusted control is a **trust decision, not a permission**: if a
+  trusted-marked channel is actually model-influenced, the mandatory
+  untrusted-control rule no longer applies (grants/approvals still do). This is
+  documented prominently; the probe is narrow/single-run and is not a benchmark
+  or evidence that trust should be enabled.
+
+### Next actions (Round 10)
+1. Phase 10 performance engineering: repeated benchmark trials with confidence
+   intervals (kernel/gateway/guard overhead), profile the sqlite durability/
+   audit floor, and record results.
+2. Draft and iterate the final scientific report (research questions, claims,
+   formal scope, evaluation, negative results, limitations, reproduction).
+3. Real-model validation (Qwen3-4B-GGUF/llama.cpp) and AgentDojo/AgentDyn
+   evaluation only where a suitable Linux/weights environment exists; keep
+   OS-isolation/fuzz BLOCKED with explicit reasons.

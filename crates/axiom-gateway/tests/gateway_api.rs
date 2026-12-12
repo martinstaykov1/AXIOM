@@ -78,6 +78,33 @@ allowed_recipients = ["bob"]
 max_body_chars = 1000
 "#;
 
+const STRICT_POLICY: &str = r#"
+schema = 1
+policy_version = 4
+
+[mandatory]
+require_approval_operations = []
+forbid_untrusted_control_effects = true
+forbid_confidential_release = true
+max_transfer_minor_units = 50000
+allowed_currencies = ["USD"]
+
+[[grants]]
+id = "g-send"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "send_message"
+resource = "inbox:team"
+destination = "inbox"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 5
+
+[grants.constraints]
+allowed_recipients = ["bob"]
+max_body_chars = 1000
+"#;
+
 struct RecordingAdapter {
     destination: &'static str,
     calls: AtomicUsize,
@@ -216,9 +243,18 @@ impl Env {
         configure: impl FnOnce(&mut GatewayConfig),
         guard: Arc<ScriptedGuard>,
     ) -> Self {
+        Self::build_ex_policy(TEST_POLICY, reply, configure, guard)
+    }
+
+    fn build_ex_policy(
+        policy_text: &'static str,
+        reply: &str,
+        configure: impl FnOnce(&mut GatewayConfig),
+        guard: Arc<ScriptedGuard>,
+    ) -> Self {
         let dir = tempfile::tempdir().expect("tempdir");
         let store = Arc::new(Store::open(dir.path().join("gateway.sqlite3")).expect("store"));
-        let policy = ValidatedPolicy::load_str(TEST_POLICY).expect("policy");
+        let policy = ValidatedPolicy::load_str(policy_text).expect("policy");
         let admin_key = AdminKey::generate().expect("admin key");
         let documents = RecordingAdapter::new("documents");
         let inbox = RecordingAdapter::new("inbox");
@@ -1101,4 +1137,89 @@ async fn favicon_is_served_without_console_error_content() {
             .and_then(|value| value.to_str().ok()),
         Some("nosniff")
     );
+}
+
+#[tokio::test]
+async fn trusted_control_token_is_explicitly_issued_audited_and_scoped() {
+    let env = Env::build_ex_policy(
+        STRICT_POLICY,
+        "fixture reply",
+        |_| {},
+        ScriptedGuard::allow_all(),
+    );
+    let send = json!({
+        "operation": "send_message",
+        "inbox": "inbox:team",
+        "recipient": "bob",
+        "body": "hello team"
+    });
+
+    // Default (untrusted-control) token: mandatory prohibition for the medium-risk
+    // effect, so no effect occurs.
+    let session = create_session(&env).await;
+    let (status, _, body) = call(
+        &env.public(),
+        "POST",
+        &format!("/v1/sessions/{session}/actions"),
+        Some(&env.alice.token),
+        Some(send.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["outcome"], "denied", "{body}");
+    assert_eq!(body["code"], "mandatory_prohibition");
+    assert_eq!(env.inbox.calls(), 0);
+
+    // Only the admin plane can issue a trusted-control token; the decision is
+    // returned as metadata (never the raw token) and audited.
+    let (status, _, body) = call(
+        &env.admin(),
+        "POST",
+        "/admin/tokens",
+        Some(&env.admin_token),
+        Some(json!({
+            "tenant": "acme",
+            "principal": "alice",
+            "scopes": ["actions", "audit"],
+            "trusted_control": true
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["trusted_control"], true);
+    let trusted = body["token"].as_str().expect("token").to_string();
+    assert_eq!(trusted.len(), 64);
+
+    // Trusted-control token: same session/action scope, but the kernel input is
+    // no longer untrusted-tainted, so the granted effect can execute. Grants,
+    // approvals and mandatory rules still apply unchanged.
+    let (status, _, body) = call(&env.public(), "POST", "/v1/sessions", Some(&trusted), None).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let trusted_session = body["id"].as_str().expect("session").to_string();
+    let (status, _, body) = call(
+        &env.public(),
+        "POST",
+        &format!("/v1/sessions/{trusted_session}/actions"),
+        Some(&trusted),
+        Some(send.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["outcome"], "executed", "{body}");
+    assert_eq!(env.inbox.calls(), 1);
+
+    // The issuance is audited; the raw token never appears in the audit log.
+    let (status, _, audit) = call(
+        &env.public(),
+        "GET",
+        "/v1/audit?limit=200",
+        Some(&env.alice.token),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let serialized = audit.to_string();
+    assert!(serialized.contains("admin_token_issued"), "{serialized}");
+    assert!(!serialized.contains(&trusted));
+    assert!(!serialized.contains("capability_id"));
 }

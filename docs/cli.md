@@ -16,7 +16,7 @@ protected admin plane, and runs verification/benchmarks.
 | `axiom approve <request-id>` / `axiom reject <request-id>` | Decide a pending approval | Request ids are 64-hex; approve only after reviewing the challenge |
 | `axiom revoke <session-id>` | Stop a session | Session ids are 32-hex |
 | `axiom stop --yes` | Emergency stop | Requires explicit `--yes`; durably disables new effects |
-| `axiom token issue --tenant acme --principal alice --scope chat --scope actions` | Issue a scoped API token | Raw token is printed **once**; only its SHA-256 hash is stored |
+| `axiom token issue --tenant acme --principal alice --scope chat --scope actions [--trusted-control]` | Issue a scoped API token | Raw token is printed **once**; only its SHA-256 hash is stored. `--trusted-control` is an explicit operator trust decision (default untrusted; audited; grants/approvals unchanged) |
 | `axiom verify [--quick]` | Run `scripts/verify.ps1` (Windows) or `scripts/verify.sh` | Returns the verification exit code |
 | `axiom benchmark --mode kernel --iterations 5000 --policy policies/lab.toml` | Deterministic `authorize()` microbenchmark | Batch-timed nanoseconds/decision |
 | `axiom benchmark --mode gateway --public-url ... --api-token-file ... --iterations 25` | Loopback gateway latency | Health/models/typed action/chat p50/p95/p99; no external providers |
@@ -130,6 +130,16 @@ Relative paths resolve against the configuration file's directory.
   independent bearer token.
 - Remote model destinations are data releases and require an exact
   `[[release_grants]]` entry; absent grants are denied and audited.
+- By default every public-API action is treated as untrusted-control input, so
+  the mandatory `forbid_untrusted_control_effects` rule blocks medium/high-risk
+  effects even when a grant exists. An operator can issue a **trusted-control**
+  API token (`axiom token issue --trusted-control`, `bootstrap.trusted_control = true`,
+  or `trusted_control` in `POST /admin/tokens`) only for channels where the
+  platform certifies proposals are human/trusted-principal originated and not
+  influenced by untrusted model/tool content. The trust decision is audited
+  (`admin_token_issued`), the raw token is never logged, and the kernel still
+  enforces grants, mandatory approval rules and all argument constraints —
+  trust changes only the control-taint input, never authority.
 - `axiom benchmark` never contacts external providers; gateway mode targets the
   operator's loopback gateway only.
 - Benchmarks in `reports/benchmarks.json` are CPU/fixture microbenchmarks and

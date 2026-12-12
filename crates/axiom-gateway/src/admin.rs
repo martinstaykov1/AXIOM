@@ -18,6 +18,7 @@ use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use axiom_core::audit::AuditKind;
 use axiom_core::ids::{ApprovalId, PrincipalId, SessionId, TenantId};
 use axiom_core::time::Timestamp;
 use axiom_policy::ValidatedPolicy;
@@ -196,6 +197,11 @@ struct IssueTokenRequest {
     tenant: TenantId,
     principal: PrincipalId,
     scopes: Vec<String>,
+    /// Explicit operator trust decision for the proposal channel (default
+    /// `false` = untrusted control). Only set for channels where the platform
+    /// guarantees proposals are human/trusted-principal originated.
+    #[serde(default)]
+    trusted_control: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -204,6 +210,7 @@ struct IssueTokenResponse {
     tenant: TenantId,
     principal: PrincipalId,
     scopes: Vec<String>,
+    trusted_control: bool,
 }
 
 async fn issue_token(
@@ -226,11 +233,37 @@ async fn issue_token(
             message: "at least one scope is required",
         });
     }
-    let issued = state.tokens.issue(
+    let issued = state.tokens.issue_with_trust(
         request.tenant.clone(),
         request.principal.clone(),
         scopes.clone(),
+        request.trusted_control,
     )?;
+    // The trust decision is a privileged action: audit it (metadata only, never
+    // the token value). If the audit chain is unavailable, revoke and fail.
+    let detail = format!(
+        "admin issued API token (trusted_control={}, scopes={})",
+        request.trusted_control,
+        scopes
+            .iter()
+            .map(|scope| scope.as_str())
+            .collect::<Vec<_>>()
+            .join(",")
+    );
+    if state
+        .broker
+        .record_event(
+            &request.tenant,
+            AuditKind::AdminTokenIssued,
+            None,
+            &detail,
+            Timestamp::now_utc(),
+        )
+        .is_err()
+    {
+        let _ = state.tokens.revoke(&issued.token);
+        return Err(GatewayError::Internal);
+    }
     Ok(Json(IssueTokenResponse {
         token: issued.token,
         tenant: request.tenant,
@@ -239,6 +272,7 @@ async fn issue_token(
             .iter()
             .map(|scope| scope.as_str().to_string())
             .collect(),
+        trusted_control: request.trusted_control,
     }))
 }
 

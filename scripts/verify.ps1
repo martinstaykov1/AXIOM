@@ -270,6 +270,13 @@ Invoke-Gate -Id 'dashboard-browser' -Name 'Browser E2E (headless Playwright, Rus
     -UnverifiedReason $(if (-not (Test-Path $browserScript)) { 'browser E2E script missing' } else { $null }) `
     -BlockedReason $(if ((Test-Path $browserScript) -and (-not (Test-Path $releaseBinary))) { 'release binary not built (release-build gate)' } elseif ((Test-Path $browserScript) -and (-not $pythonTool)) { 'python interpreter unavailable' } elseif ((Test-Path $browserScript) -and (-not $playwrightAvailable)) { 'python playwright package unavailable' } else { $null })
 
+$trustedProbe = Join-Path $Root 'benchmarks/evaluation/trusted_control_probe.py'
+Invoke-Gate -Id 'trusted-control-probe' -Name 'Trusted-control channel probe (explicit opt-in, audited)' `
+    -Command 'python benchmarks/evaluation/trusted_control_probe.py' `
+    -Action { python benchmarks/evaluation/trusted_control_probe.py } `
+    -UnverifiedReason $(if (-not (Test-Path $trustedProbe)) { 'trusted-control probe missing' } else { $null }) `
+    -BlockedReason $(if ((Test-Path $trustedProbe) -and (-not (Test-Path $releaseBinary))) { 'release binary not built (release-build gate)' } elseif ((Test-Path $trustedProbe) -and (-not $pythonTool)) { 'python interpreter unavailable' } else { $null })
+
 $evalScript = Join-Path $Root 'benchmarks/evaluation/run_evaluation.ps1'
 Invoke-Gate -Id 'phase9-evaluation' -Name 'Phase 9 held-out synthetic evaluation (A/B/C/D)' `
     -Command 'benchmarks/evaluation/run_evaluation.ps1' `
@@ -277,6 +284,7 @@ Invoke-Gate -Id 'phase9-evaluation' -Name 'Phase 9 held-out synthetic evaluation
     -UnverifiedReason $(if (-not (Test-Path $evalScript)) { 'evaluation harness missing' } else { $null }) `
     -BlockedReason $(if ((Test-Path $evalScript) -and (-not (Test-Path $releaseBinary))) { 'release binary not built (release-build gate)' } elseif ((Test-Path $evalScript) -and (-not $pythonTool)) { 'python interpreter unavailable' } else { $null })
 
+$guardWeights = Join-Path $Root 'guard/.cache/models--ibm-granite--granite-guardian-3.1-2b'
 $guardResponseRole = Join-Path $Root 'guard/smoke_response_role.py'
 Invoke-Gate -Id 'guard-response-role' -Name 'Real Granite Guardian response-role spot check (CPU)' `
     -Command 'python guard/smoke_response_role.py' `
@@ -296,7 +304,6 @@ Invoke-Gate -Id 'dashboard-static' -Name 'Dashboard static security/structure ch
     -Action { python dashboard/tests/static_check.py } `
     -UnverifiedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } elseif (-not (Test-Path $dashboardChecker)) { 'dashboard static checker missing' } else { $null })
 
-$guardWeights = Join-Path $Root 'guard/.cache/models--ibm-granite--granite-guardian-3.1-2b'
 Invoke-Gate -Id 'guard-real-model' -Name 'Real Granite Guardian spot check (pinned weights, CPU)' `
     -Command 'python guard/smoke_real_model.py' `
     -Action {

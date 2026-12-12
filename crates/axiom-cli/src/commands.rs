@@ -220,6 +220,7 @@ pub fn init(options: InitOptions) -> Result<Value, CliError> {
                 "audit".to_string(),
             ],
             api_token_file: ".axiom/api.token".to_string(),
+            trusted_control: false,
         }),
     };
     let secrets_dir = base.join(".axiom");
@@ -406,6 +407,7 @@ pub async fn issue_token(
     tenant: &str,
     principal: &str,
     scopes: &[String],
+    trusted_control: bool,
 ) -> Result<Value, CliError> {
     if scopes.is_empty() {
         return Err(CliError::Arguments(
@@ -425,6 +427,7 @@ pub async fn issue_token(
             "tenant": tenant,
             "principal": principal,
             "scopes": scopes,
+            "trusted_control": trusted_control,
         })),
     )
     .await

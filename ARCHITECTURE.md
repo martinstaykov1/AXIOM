@@ -241,6 +241,17 @@ Implemented in Phase 5 (`axiom-adapters`, `axiom-gateway`):
   * Not yet implemented (tracked, not claimed): guarded SSE streaming (rejected
     explicitly today), Unix-socket admin transport, real-model HTTP end-to-end
     guard test, classifier response-role evaluation with user context.
+- Control-trust channel (Phase 10): public-API action proposals are
+  untrusted-control by default, so the mandatory untrusted-control rule blocks
+  medium/high-risk effects. An operator may explicitly mark a token as
+  trusted-control (admin-plane issuance only, audited `admin_token_issued`,
+  default false, bootstrap flag) when the platform can certify the channel is
+  human/trusted-principal originated. This changes only the kernel's
+  `control_tainted` input; grants, approvals and constraints still apply. A
+  reproducible probe (`benchmarks/evaluation/trusted_control_probe.py`) shows
+  the conservative default denials, the trusted-channel approval workflow and
+  that trust does not widen authority (out-of-grant recipient/account/resource
+  still denied).
 - Typed tool registry (Phase 7, implemented in `axiom-broker::tools`): five
   reference adapters with trusted static resource→file/dataset mappings
   (`documents`, `artifacts`, `records`, `inbox`, `ledger`), bounded effects,

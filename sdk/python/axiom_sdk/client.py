@@ -411,9 +411,25 @@ class AxiomAdminClient(_BaseClient):
         )
 
     def issue_token(
-        self, tenant: str, principal: str, scopes: Sequence[str]
+        self,
+        tenant: str,
+        principal: str,
+        scopes: Sequence[str],
+        *,
+        trusted_control: bool = False,
     ) -> IssuedToken:
-        """``POST /admin/tokens`` - issue a scoped API token (shown once)."""
+        """``POST /admin/tokens`` - issue a scoped API token (shown once).
+
+        ``trusted_control`` must only be enabled for channels where the
+        platform guarantees proposals originate from a trusted human/principal
+        and are not influenced by untrusted model/tool content; the gateway
+        audits the decision. Grants and approvals still apply unchanged.
+        """
+        if not isinstance(trusted_control, bool):
+            raise AxiomError(
+                "trusted_control must be a boolean",
+                code="invalid_argument",
+            )
         return IssuedToken.from_json(
             self._request(
                 "POST",
@@ -422,6 +438,7 @@ class AxiomAdminClient(_BaseClient):
                     "tenant": tenant,
                     "principal": principal,
                     "scopes": list(scopes),
+                    "trusted_control": trusted_control,
                 },
             )
         )

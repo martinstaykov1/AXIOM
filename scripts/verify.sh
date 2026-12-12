@@ -170,6 +170,16 @@ else
     "requires a completed release build, python playwright and tests/browser/dashboard_e2e.py"
 fi
 
+if have python && [[ -x "$ROOT/target/release/axiom" && -f "$ROOT/benchmarks/evaluation/trusted_control_probe.py" ]]; then
+  run_gate trusted-control-probe "Trusted-control channel probe (explicit opt-in, audited)" \
+    "python benchmarks/evaluation/trusted_control_probe.py" "" \
+    python "$ROOT/benchmarks/evaluation/trusted_control_probe.py"
+else
+  record_gate trusted-control-probe "Trusted-control channel probe (explicit opt-in, audited)" "BLOCKED" \
+    "python benchmarks/evaluation/trusted_control_probe.py" "null" "null" "" \
+    "requires a completed release build and benchmarks/evaluation/trusted_control_probe.py"
+fi
+
 if have python && [[ -x "$ROOT/target/release/axiom" && -f "$ROOT/benchmarks/evaluation/run_evaluation.sh" ]]; then
   run_gate phase9-evaluation "Phase 9 held-out synthetic evaluation (A/B/C/D)" \
     "bash benchmarks/evaluation/run_evaluation.sh" "" \

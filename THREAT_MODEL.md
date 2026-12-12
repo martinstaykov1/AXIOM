@@ -762,3 +762,20 @@ loopback origins only and adds no authentication bypass. The empirical guard's
 CPU latency (~6.5 s p50 for two classifications per chat) is a real cost and is
 not claimed to be negligible; timing/covert channels and host compromise remain
 outside the claims.
+
+## Appendix G - Trusted-control channel (Round 10)
+
+An explicitly issued trusted-control token changes the kernel's
+`control_tainted` input from true (default) to false. This is a **trust
+decision**, not a permission: it must only be enabled for API channels where the
+platform certifies that proposals are originated by a trusted principal/human UI
+and cannot be influenced by untrusted model/tool/document content. If such a
+channel is actually model-influenced, the mandatory untrusted-control
+prohibition no longer applies, though grants, mandatory approval requirements,
+argument constraints, resource/destination allow-lists, approval binding,
+issuance limits, revocation, emergency stop and audit still do. Trust is
+recorded in the token, printed only as metadata (never the raw token), audited as
+`admin_token_issued`, defaults to false everywhere (admin token issuance,
+bootstrap import), and can only be set through the separately authenticated admin
+plane. The trusted-control probe is a narrow utility demonstration, not evidence
+that any deployment should enable trusted control.

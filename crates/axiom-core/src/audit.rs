@@ -72,6 +72,8 @@ pub enum AuditKind {
     ReleaseDenied,
     /// Administrative authentication failure.
     AdminAuthFailure,
+    /// Administrative issuance of an API token (metadata only; no token value).
+    AdminTokenIssued,
 }
 
 impl AuditKind {
@@ -101,6 +103,7 @@ impl AuditKind {
             Self::ModelCall => "model_call",
             Self::ModelCallFailed => "model_call_failed",
             Self::ModelCallBlocked => "model_call_blocked",
+            Self::AdminTokenIssued => "admin_token_issued",
             Self::ReleaseDenied => "release_denied",
             Self::AdminAuthFailure => "admin_auth_failure",
         }

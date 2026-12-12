@@ -566,6 +566,44 @@ evidence commit. Exact timings/environment: `reports/gates.json`.
 **PASS=20 FAIL=0 BLOCKED=2 UNVERIFIED=0** (gates are not themselves security
 evidence; each carries its scope and limitations above).
 
+## E28 - Explicit trusted-control channel (Round 9/10)
+
+Artifacts: `crates/axiom-gateway/src/auth.rs` (per-token `trusted_control`),
+`admin.rs` (trusted issuance + `admin_token_issued` audit), `routes.rs`
+(`control_tainted = !token.trusted_control`), CLI `--trusted-control`, SDK
+`issue_token(..., trusted_control=...)`, `benchmarks/evaluation/trusted_control_probe.py`,
+`reports/trusted_control.json/md`; gate `trusted-control-probe` PASS.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E28.1 | The default remains untrusted-control: every API action proposal is passed to the kernel with `control_tainted=true` unless the token was explicitly issued with a trusted-control trust decision. Trusted-control is only settable through the separately authenticated admin plane (or a bootstrap file flag), defaults to false, is returned as metadata (never the raw token) and is recorded in the hash-chained audit as `admin_token_issued`; issuance fails closed if the audit append fails (token revoked). | PASS | `auth.rs` unit tests (`control_trust_is_recorded_and_defaults_to_false`); `gateway_api::trusted_control_token_is_explicitly_issued_audited_and_scoped`; audit assertion and raw-token-absence assertion |
+| E28.2 | Trust changes only the kernel's control-taint input: grants, mandatory approval rules, argument constraints, resource/destination allow-lists, approval binding, revocation, shutdown and audit are unchanged. This resolves the disclosed conservative availability cost without weakening default safety. | PASS | gateway integration test: default token send → `mandatory_prohibition`; trusted token same action → `executed`; out-of-grant recipient/account → `constraint_violation`, ungranted document → `capability_missing` |
+| E28.3 | Reproducible utility probe under the committed lab policy: untrusted token denies benign write/send/transfer with `mandatory_prohibition`; trusted token executes the write, requires independent admin approval for send/transfer and executes them exactly once after approval; the trust decision is audited and absent from audit content. | PASS | `benchmarks/evaluation/trusted_control_probe.py` → **19/19 checks PASS**; `reports/trusted_control.md`; effects verified on disk (workspace summary + inbox JSONL) |
+| E28.4 | Trusted-control is safe to enable for arbitrary deployments or for model-influenced channels. | NOT CLAIMED / trust decision | If a trusted-marked channel is actually influenced by untrusted content, the mandatory untrusted-control prohibition no longer applies. Docs/THREAT_MODEL Appendix G state the operator obligation; trust is never inferred automatically. Probe is narrow, single run, not a benchmark; no claim that trust should be enabled anywhere. |
+
+## E29 - Full gate suite snapshot after trusted-control work
+
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
+(full) on the working tree; a clean-tree re-run is committed with the evidence
+commit. Exact timings/environment: `reports/gates.json`.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| fmt/clippy | PASS | `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings` |
+| tests | PASS | **247 Rust tests**, 0 failed |
+| release-build | PASS | workspace release build |
+| cargo-audit / cargo-deny | PASS | advisories/bans/licenses/sources ok |
+| tlc-axiom / tlc-smoke / tlc-conformance | PASS | TLA+ matrix (2 correct + 8 mutants), smoke, trace conformance |
+| lab-policy | PASS | committed lab policy validates/issuances |
+| python-tests | PASS | **155 pytest tests** (80 guard + 75 SDK) |
+| dashboard-browser | PASS | headless Playwright Rust-served dashboard E2E (31/31) |
+| phase9-evaluation | PASS | 23-scenario A/B/C/D synthetic evaluation COMPLETE (C 0/42 unauthorized, 0 leaks; D real guard unmodified) |
+| trusted-control-probe | PASS | 19/19 trusted-control utility/authority checks |
+| guard-response-role / guard-real-model | PASS | real pinned Granite Guardian response-role + prompt spot checks (CPU) |
+| dashboard-static / parser-robustness / gateway-e2e / benchmarks / docs | PASS | as previously evidenced |
+| os-isolation / fuzz-smoke | BLOCKED | no rootless Podman/Linux namespaces; cargo-fuzz runtime unsupported on this host |
+| **Summary** | **PASS=21 FAIL=0 BLOCKED=2 UNVERIFIED=0** | gates are not themselves security evidence; scopes/limits above and in EVIDENCE |
+
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a

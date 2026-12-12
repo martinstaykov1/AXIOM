@@ -14,6 +14,10 @@ outside the model between generated intentions and real-world effects.
   effects, and treats crash-uncertain outcomes as uncertain.
 - **Information-flow control.** Confidentiality/integrity labels with trusted
   provenance; remote model calls are **data releases** and default-deny.
+- **Explicit control trust.** Public API actions are untrusted-control by
+  default; an operator may explicitly mark an admin-issued token as a trusted
+  channel (audited, default false, grants/approvals unchanged) when the
+  platform certifies proposals are human-originated.
 - **Formal evidence.** TLA+ state machine checked by TLC across valid
   configurations and non-vacuous mutants, plus a trace-conformance test
   comparing model and Rust decisions over the full reachable graph.

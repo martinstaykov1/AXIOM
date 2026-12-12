@@ -641,7 +641,7 @@ async fn propose_action(
     let input = TrustedInput {
         context_labels: axiom_core::labels::DataLabel::internal_untrusted(),
         resource_label,
-        control_tainted: true,
+        control_tainted: !auth.0.trusted_control,
     };
     let result = state
         .broker

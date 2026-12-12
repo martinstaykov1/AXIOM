@@ -328,6 +328,9 @@ pub struct BootstrapSection {
     pub scopes: Vec<String>,
     /// File containing the 64-hex raw token.
     pub api_token_file: String,
+    /// Operator-declared control-trust for the bootstrap token (default false).
+    #[serde(default)]
+    pub trusted_control: bool,
 }
 
 /// A loaded configuration plus its base directory for relative paths.

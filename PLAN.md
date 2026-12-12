@@ -8,17 +8,15 @@
 > `DEFERRED`.
 >
 > Current status: **Phases 0-3 DONE; formal verification DONE for the bounded
-> design; Phases 4-8 DONE; Phase 9 CORE DONE (synthetic held-out A/B/C/D
-> evaluation + real headless browser E2E; real Qwen/llama.cpp, AgentDojo/
-> AgentDyn datasets, HarmBench-style content evaluation and cross-model
-> baselines remain UNVERIFIED).** 245 Rust tests, 154 Python tests, dashboard
-> browser E2E 31/31, full gate suite PASS=20 FAIL=0 BLOCKED=2 UNVERIFIED=0.
-> Disclosed: the committed lab policy's untrusted-control rule causes 5/5
-> benign medium-risk action denials (conservative, not a security win); the
-> empirical guard adds ~6.5 s p50 chat latency on CPU. Remaining Phase 5/6
-> items and a configurable trusted-control channel are tracked. Next: Phase 10
-> performance engineering + final scientific report; real-model/agent-dataset
-> validation when a Linux/llama.cpp environment is available.
+> design; Phases 4-8 DONE; Phase 9 CORE DONE; trusted-control channel DONE
+> (explicit operator opt-in, audited, authority unchanged; probe 19/19).**
+> 247 Rust tests, 155 Python tests, dashboard browser E2E 31/31, full gate suite
+> PASS=21 FAIL=0 BLOCKED=2 UNVERIFIED=0. The previously disclosed conservative
+> availability cost is now addressable by an explicit trust decision rather
+> than by weakening the default. The empirical guard still adds ~6.5 s p50 chat
+> latency on CPU. Next: Phase 10 performance engineering (repeated trials/CI,
+> durability floor) + final scientific report; real-model/AgentDojo/HarmBench
+> validation remains UNVERIFIED/BLOCKED absent a Linux/weights environment.
 
 ## Global targets (hypotheses, not claims)
 

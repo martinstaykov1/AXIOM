@@ -386,7 +386,7 @@ fn build_broker(loaded: &LoadedConfig) -> Result<(Broker, TokenStore), CliError>
             ));
         }
         tokens
-            .import(&raw, tenant, principal, scopes)
+            .import_with_trust(&raw, tenant, principal, scopes, bootstrap.trusted_control)
             .map_err(|_| CliError::Config("bootstrap API token is invalid".into()))?;
     }
     Ok((broker, tokens))

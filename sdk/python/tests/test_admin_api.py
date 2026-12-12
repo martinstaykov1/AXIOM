@@ -149,12 +149,26 @@ def test_issue_token(server, admin_client):
         "tenant": "acme",
         "principal": "alice",
         "scopes": ["chat", "actions"],
+        "trusted_control": False,
     }
     assert isinstance(issued, IssuedToken)
     assert issued.token == payload["token"]
     assert issued.tenant == "acme"
     assert issued.principal == "alice"
     assert issued.scopes == ["chat", "actions"]
+    assert issued.trusted_control is False
+
+
+def test_issue_token_trusted_control_is_explicit(server, admin_client):
+    payload = issued_token_payload()
+    payload["trusted_control"] = True
+    server.set_routes({("POST", "/admin/tokens"): payload})
+    issued = admin_client.issue_token(
+        "acme", "alice", ["actions"], trusted_control=True
+    )
+    request = server.last()
+    assert request.json()["trusted_control"] is True
+    assert issued.trusted_control is True
 
 
 def test_issued_token_repr_redacts_the_secret(server, admin_client):

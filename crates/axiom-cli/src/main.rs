@@ -205,6 +205,12 @@ enum TokenCommand {
         /// Scope (`chat`, `actions`, `audit`); repeatable.
         #[arg(long = "scope")]
         scopes: Vec<String>,
+        /// Explicitly treat proposals from this token as a trusted-control
+        /// channel (default false = untrusted model-originated control).
+        /// Only enable when the platform guarantees the channel is not
+        /// influenced by untrusted model/tool content; the decision is audited.
+        #[arg(long)]
+        trusted_control: bool,
         /// Admin base URL.
         #[arg(long)]
         admin_url: Option<String>,
@@ -351,6 +357,7 @@ async fn run(command: Command) -> Result<Outcome, CliError> {
                 tenant,
                 principal,
                 scopes,
+                trusted_control,
                 admin_url,
                 admin_token_file,
             } => Ok(Outcome {
@@ -360,6 +367,7 @@ async fn run(command: Command) -> Result<Outcome, CliError> {
                     &tenant,
                     &principal,
                     &scopes,
+                    trusted_control,
                 )
                 .await?,
                 exit_code: 0,

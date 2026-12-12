@@ -733,16 +733,24 @@ class IssuedToken:
     tenant: str
     principal: str
     scopes: list[str]
+    trusted_control: bool = False
 
     @classmethod
     def from_json(cls, payload: Any) -> IssuedToken:
         data = _mapping(payload, "token")
         scopes = _sequence(data.get("scopes"), "scopes")
+        trusted = data.get("trusted_control", False)
+        if not isinstance(trusted, bool):
+            raise AxiomError(
+                "token.trusted_control must be a boolean",
+                code="invalid_response",
+            )
         return cls(
             token=_string(data.get("token"), "token"),
             tenant=_string(data.get("tenant"), "tenant"),
             principal=_string(data.get("principal"), "principal"),
             scopes=[_string(entry, "scopes[]") for entry in scopes],
+            trusted_control=trusted,
         )
 
 

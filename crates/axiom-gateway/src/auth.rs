@@ -63,6 +63,11 @@ pub struct ApiTokenRecord {
     pub principal: PrincipalId,
     /// Granted scopes.
     pub scopes: BTreeSet<ApiScope>,
+    /// Token is explicitly issued to a trusted-control channel: proposed
+    /// actions are treated as originating from a trusted principal/human UI
+    /// rather than untrusted model output. Default is `false`; only the admin
+    /// plane can issue such tokens and the trust decision is audited.
+    pub trusted_control: bool,
 }
 
 impl ApiTokenRecord {
@@ -118,6 +123,27 @@ impl TokenStore {
         principal: PrincipalId,
         scopes: impl IntoIterator<Item = ApiScope>,
     ) -> Result<IssuedToken, GatewayError> {
+        self.issue_with_trust(tenant, principal, scopes, false)
+    }
+
+    /// Issue a token with an explicit control-trust decision.
+    ///
+    /// `trusted_control` must only be set for channels where the platform
+    /// guarantees proposals originate from a trusted principal/human UI and are
+    /// not derived from untrusted model/tool content. It changes only the
+    /// control-taint input to the kernel; grants and mandatory approval rules
+    /// still apply.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GatewayError::Internal`] if OS randomness or the lock fails.
+    pub fn issue_with_trust(
+        &self,
+        tenant: TenantId,
+        principal: PrincipalId,
+        scopes: impl IntoIterator<Item = ApiScope>,
+        trusted_control: bool,
+    ) -> Result<IssuedToken, GatewayError> {
         let mut raw = [0u8; 32];
         getrandom::fill(&mut raw).map_err(|_| GatewayError::Internal)?;
         let token = hex::encode(raw);
@@ -125,6 +151,7 @@ impl TokenStore {
             tenant,
             principal,
             scopes: scopes.into_iter().collect(),
+            trusted_control,
         };
         let mut records = self.records.lock().map_err(|_| GatewayError::Internal)?;
         records.insert(hash_token(&token), record.clone());
@@ -146,6 +173,22 @@ impl TokenStore {
         principal: PrincipalId,
         scopes: impl IntoIterator<Item = ApiScope>,
     ) -> Result<ApiTokenRecord, GatewayError> {
+        self.import_with_trust(raw, tenant, principal, scopes, false)
+    }
+
+    /// Import an operator token with an explicit control-trust decision.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GatewayError::Internal`] for a malformed token or lock failure.
+    pub fn import_with_trust(
+        &self,
+        raw: &str,
+        tenant: TenantId,
+        principal: PrincipalId,
+        scopes: impl IntoIterator<Item = ApiScope>,
+        trusted_control: bool,
+    ) -> Result<ApiTokenRecord, GatewayError> {
         if raw.len() != 64
             || !raw
                 .bytes()
@@ -157,6 +200,7 @@ impl TokenStore {
             tenant,
             principal,
             scopes: scopes.into_iter().collect(),
+            trusted_control,
         };
         let mut records = self.records.lock().map_err(|_| GatewayError::Internal)?;
         records.insert(hash_token(raw), record.clone());
@@ -329,6 +373,31 @@ mod tests {
         assert!(store.authenticate(&raw).is_some());
         assert!(store.authenticate(&"A".repeat(64)).is_none());
         assert!(store.import("short", tenant, principal, []).is_err());
+    }
+
+    #[test]
+    fn control_trust_is_recorded_and_defaults_to_false() {
+        let store = TokenStore::new();
+        let (tenant, principal) = ids();
+        let untrusted = store
+            .issue(tenant.clone(), principal.clone(), [ApiScope::Actions])
+            .expect("issue");
+        assert!(!untrusted.record.trusted_control);
+        let trusted = store
+            .issue_with_trust(tenant.clone(), principal.clone(), [ApiScope::Actions], true)
+            .expect("trusted issue");
+        assert!(trusted.record.trusted_control);
+        assert!(
+            store
+                .authenticate(&trusted.token)
+                .expect("auth")
+                .trusted_control
+        );
+        let raw = "b".repeat(64);
+        let imported = store
+            .import_with_trust(&raw, tenant, principal, [ApiScope::Chat], true)
+            .expect("import");
+        assert!(imported.trusted_control);
     }
 
     #[test]
