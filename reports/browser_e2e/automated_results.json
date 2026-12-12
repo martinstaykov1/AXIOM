@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "generated_at": "2026-12-12T00:59:35.882629+00:00",
-  "duration_seconds": 2.61,
+  "generated_at": "2026-12-12T01:05:22.813021+00:00",
+  "duration_seconds": 2.7,
   "gateway": {
     "kind": "real axiom serve (release binary)",
-    "public_url": "http://127.0.0.1:51000",
-    "admin_url": "http://127.0.0.1:51001",
+    "public_url": "http://127.0.0.1:64034",
+    "admin_url": "http://127.0.0.1:64035",
     "policy_version": "1",
     "binary": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
     "binary_sha256": "652dcf9a63388a71ad254ce5954f28beb664808f7117d843592af3c80429771e"
@@ -20,12 +20,12 @@
     {
       "name": "gateway_initialized",
       "ok": true,
-      "detail": "public_bind=127.0.0.1:51000 admin_bind=127.0.0.1:51001"
+      "detail": "public_bind=127.0.0.1:64034 admin_bind=127.0.0.1:64035"
     },
     {
       "name": "gateway_ready",
       "ok": true,
-      "detail": "http://127.0.0.1:51000 http://127.0.0.1:51001 policy_version=1"
+      "detail": "http://127.0.0.1:64034 http://127.0.0.1:64035 policy_version=1"
     },
     {
       "name": "scoped_token_issued",
@@ -60,7 +60,7 @@
     {
       "name": "connection_applied",
       "ok": true,
-      "detail": "Public plane: http://127.0.0.1:51000 (API token set) | Admin plane: http://127.0.0.1:51001 (admin token set)"
+      "detail": "Public plane: http://127.0.0.1:64034 (API token set) | Admin plane: http://127.0.0.1:64035 (admin token set)"
     },
     {
       "name": "tokens_only_in_session_storage",
@@ -95,7 +95,7 @@
     {
       "name": "session_created",
       "ok": true,
-      "detail": "session=2dc72eaf5146fda6c214415a1ceb330a"
+      "detail": "session=c53b9990687297673bfd43031e6986da"
     },
     {
       "name": "session_policy_version_shown",
@@ -105,7 +105,7 @@
     {
       "name": "executed_outcome_rendered",
       "ok": true,
-      "detail": "outcome tone=ok; text starts: 'Executed: receipt succeededReceipt statussucceededOperation idcdc4df0254bfd6ba45e8c648ee6550d1AdapterdocumentsAction dig'"
+      "detail": "outcome tone=ok; text starts: 'Executed: receipt succeededReceipt statussucceededOperation id3dd975b70c9b0fbf6122e2f5fede9370AdapterdocumentsAction dig'"
     },
     {
       "name": "executed_receipt_status_succeeded",
@@ -115,7 +115,7 @@
     {
       "name": "executed_operation_id_shown",
       "ok": true,
-      "detail": "operation_id=cdc4df0254bfd6ba45e8c648ee6550d1"
+      "detail": "operation_id=3dd975b70c9b0fbf6122e2f5fede9370"
     },
     {
       "name": "executed_no_authority_ids_in_ui",
@@ -140,7 +140,7 @@
     {
       "name": "denied_action_wrote_no_artifact",
       "ok": true,
-      "detail": "C:\\Users\\marti\\Downloads\\dfg\\.tmp\\browser-e2e-py-7fmkztho\\.axiom\\workspace\\summary.md exists=False"
+      "detail": "C:\\Users\\marti\\Downloads\\dfg\\.tmp\\browser-e2e-py-cqonpazx\\.axiom\\workspace\\summary.md exists=False"
     },
     {
       "name": "receipt_lookup_ok",
@@ -170,7 +170,7 @@
     {
       "name": "temp_directory_removed",
       "ok": true,
-      "detail": "C:\\Users\\marti\\Downloads\\dfg\\.tmp\\browser-e2e-py-7fmkztho"
+      "detail": "C:\\Users\\marti\\Downloads\\dfg\\.tmp\\browser-e2e-py-cqonpazx"
     }
   ],
   "summary": {
@@ -181,22 +181,22 @@
   "console_errors": [],
   "page_errors": [],
   "initial_requests": [
-    "http://127.0.0.1:51000/dashboard/",
-    "http://127.0.0.1:51000/dashboard/style.css",
-    "http://127.0.0.1:51000/dashboard/app.js"
+    "http://127.0.0.1:64034/dashboard/",
+    "http://127.0.0.1:64034/dashboard/style.css",
+    "http://127.0.0.1:64034/dashboard/app.js"
   ],
   "wire_responses": {
     "executed": {
       "outcome": "executed",
       "receipt": {
-        "operation_id": "cdc4df0254bfd6ba45e8c648ee6550d1",
+        "operation_id": "3dd975b70c9b0fbf6122e2f5fede9370",
         "status": "succeeded",
         "adapter": "documents",
         "action_digest": "5f5a57e49e7e7e6be9be04c58038c760e41167603889ad922d22e932805b3b40",
         "outcome_digest": "ef659410bf12ed2a91d36259ff5e364e4e2e19c9d36f4757e9caf90e09a3b447",
-        "decided_at": "2026-12-12T00:59:35Z",
-        "committed_at": "2026-12-12T00:59:35Z",
-        "completed_at": "2026-12-12T00:59:35Z"
+        "decided_at": "2026-12-12T01:05:22Z",
+        "committed_at": "2026-12-12T01:05:22Z",
+        "completed_at": "2026-12-12T01:05:22Z"
       }
     },
     "denied": {
