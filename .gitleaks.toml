@@ -1,0 +1,18 @@
+# Gitleaks configuration for AXIOM.
+#
+# The allowlist covers exactly two documented false positives found by a
+# full-history scan at publication time (2026-12-12):
+#  1. crates/axiom-gateway/src/guard.rs test vectors for the deterministic
+#     credential detector — dummy strings such as a sequential-alphabet
+#     AWS-shaped token that the guard exists to block.
+#  2. reports/agentdojo_axiom.md evidence prose where the generic rule
+#     matches the literal text "finish_reason=length".
+# Regexes are the exact dummy strings; real credentials will not match.
+title = "AXIOM gitleaks configuration"
+
+[allowlist]
+description = "Dummy guard-detector test vectors and one evidence-prose false positive (see header)"
+regexes = [
+    '''AKIAABCDEFGHIJKLMNOP''',
+    '''finish_reason=length''',
+]

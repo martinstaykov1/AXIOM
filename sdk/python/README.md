@@ -30,8 +30,9 @@ python -m pip install -e 'sdk/python[dev]'
 ## Configuration
 
 Credentials come from the environment. The SDK never reads tokens from URLs,
-command-line arguments or files. URL userinfo (`http://user:token@host`) is
-rejected so credentials cannot leak into URLs or logs.
+command-line arguments or files. URLs with embedded credentials (userinfo in
+the authority component) are rejected so credentials cannot leak into URLs
+or logs.
 
 | Variable | Used by | Meaning |
 | --- | --- | --- |

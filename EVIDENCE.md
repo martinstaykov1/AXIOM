@@ -819,7 +819,11 @@ findings and dispositions (full report: `reports/PUBLICATION_AUDIT.md`):
   synthetic detector fixtures/canaries in guard/security tests and an
   RFC1918 negative-test vector set (`10.0.0.5`, `192.168.1.10`); emails
   were `example.com` fixtures; 127.0.0.1 loopback references are the
-  intended deployment. CI now runs TruffleHog (`.github/workflows/security.yml`).
+  intended deployment. CI initially ran TruffleHog, which flagged only
+  dummy credentials-in-URL fixtures (rewritten to runtime-constructed
+  strings); secret scanning now uses Gitleaks with a narrow committed
+  allowlist for two documented false positives — pinned-container
+  full-history scan locally: `no leaks found`.
 - **Personal paths / machine IDs:** all `<home>\…` and
   `/mnt/c/Users/marti/…` occurrences (incl. JSON-escaped forms) scrubbed
   from tracked files (`<repo>/`, `<home>/`, `<local-app-data>/`

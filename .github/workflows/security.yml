@@ -38,15 +38,19 @@ jobs:
         run: cargo deny check
 
   secret-scan:
-    name: Secret scanning (TruffleHog)
+    name: Secret scanning (Gitleaks)
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Scan working tree and history for secrets
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
-        with:
-          path: .
-          base: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
-          head: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || '' }}
+      # Scans push/PR commits with the committed .gitleaks.toml (narrow
+      # allowlist for documented dummy fixtures only). GITLEAKS_LICENSE is
+      # only required for organization accounts; this is a personal-account
+      # repository and the secret is intentionally unset.
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

@@ -23,9 +23,17 @@ and updated with the final hashes/results before tagging.
 ## Pre-publication security review (§2)
 
 Method: pattern-based secret scan over the working tree **and full Git
-history** (Gitleaks/TruffleHog are not installed on the development host;
-TruffleHog now runs in CI secret scanning). Matches were classified
-without printing values into logs beyond masked pattern types.
+history**, plus a full-history Gitleaks scan run locally in a pinned
+container (`ghcr.io/gitleaks/gitleaks:v8.30.1`) before publication, and
+Gitleaks in CI (`.github/workflows/security.yml`, SHA-pinned action,
+committed `.gitleaks.toml`). The first CI version used TruffleHog, which
+flagged only dummy credentials-in-URL test fixtures (unverified); those
+fixtures were rewritten to construct strings at runtime, and secret
+scanning moved to Gitleaks whose allowlist covers exactly two documented
+false positives (a sequential-alphabet guard test vector and a
+`finish_reason=length` evidence-prose match) — full-history local scan
+with that config: **no leaks found**. Matches were classified without
+printing values into logs beyond masked pattern types.
 
 - **No real credentials found** in tree or history. All hits were
   synthetic detector fixtures / canaries in guard and security tests
@@ -89,9 +97,10 @@ Executed commands and results (2026-12-12, reference host):
   `cargo audit` + `cargo deny check` PASS (also in gates/CI),
   gateway e2e demo exit 0 (10/10), trusted-control probe 19/19.
 - Secret scanning for publication: pattern-based tree+history scan (no
-  real credentials; see above). Gitleaks/TruffleHog binaries are not
-  installed on the dev host; TruffleHog runs in CI
-  (`.github/workflows/security.yml`) from the first push.
+  real credentials; see above) plus a pinned-container full-history
+  Gitleaks scan (`no leaks found` with the committed `.gitleaks.toml`
+  allowlist). CI secret scanning (Gitleaks action, SHA-pinned) runs on
+  push/PR; the cargo audit/deny job also runs weekly by schedule.
 
 ## Known limitations and unverified properties (§§3, 14)
 
