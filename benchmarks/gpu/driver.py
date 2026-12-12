@@ -42,7 +42,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 BASE = REPO / "benchmarks" / "gpu"
-EVIDENCE = BASE / "evidence"
+EVIDENCE = Path(os.environ.get("AXIOM_GPU_EVIDENCE_DIR", str(REPO / "benchmarks" / "gpu" / "evidence")))
+EVIDENCE.mkdir(parents=True, exist_ok=True)
 TMP = BASE / ".tmp"
 REPORTS = REPO / "reports"
 EXE = REPO / "target" / "release" / "axiom.exe"

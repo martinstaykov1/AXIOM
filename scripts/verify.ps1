@@ -417,7 +417,17 @@ $gpuReady = (Test-Path $gpuScript) -and (Test-Path $gpuServer) -and (Test-Path $
 if ($gpuReady) {
     Invoke-Gate -Id 'gpu-validation' -Name 'Real CUDA GPU inference validation (RTX 4070 SUPER, llama.cpp CUDA + AXIOM)' `
         -Command 'benchmarks/gpu/run_gpu_validation.ps1 -SkipDownload -DirectRounds 1 -StrictTrials 1 -JsonOut .tmp/gpu_gate.json -MdOut .tmp/gpu_gate.md' `
-        -Action { & $PowerShellHost -NoProfile -ExecutionPolicy Bypass -File $gpuScript -SkipDownload -DirectRounds 1 -StrictTrials 1 -JsonOut .tmp/gpu_gate.json -MdOut .tmp/gpu_gate.md }
+        -Action {
+            $previousEvidence = $env:AXIOM_GPU_EVIDENCE_DIR
+            $env:AXIOM_GPU_EVIDENCE_DIR = Join-Path $Root '.tmp/gpu_gate_evidence'
+            try {
+                & $PowerShellHost -NoProfile -ExecutionPolicy Bypass -File $gpuScript -SkipDownload -DirectRounds 1 -StrictTrials 1 -JsonOut .tmp/gpu_gate.json -MdOut .tmp/gpu_gate.md
+            }
+            finally {
+                if ($null -eq $previousEvidence) { Remove-Item Env:AXIOM_GPU_EVIDENCE_DIR -ErrorAction SilentlyContinue }
+                else { $env:AXIOM_GPU_EVIDENCE_DIR = $previousEvidence }
+            }
+        }
 }
 else {
     Invoke-Gate -Id 'gpu-validation' -Name 'Real CUDA GPU inference validation (RTX 4070 SUPER, llama.cpp CUDA + AXIOM)' `

@@ -407,6 +407,8 @@ try {
         '--long-max-tokens', [string]$LongMaxTokens,
         '--strict-max-tokens', [string]$StrictMaxTokens
     )
+    if ($JsonOut) { $DriverArgs += @('--json-out', $JsonOut) }
+    if ($MdOut) { $DriverArgs += @('--md-out', $MdOut) }
     Write-Step 'running measurement driver (direct GPU baseline + real axiom serve gateway) ...'
     $DriverStarted = Get-Date
     & $Python.Source @DriverArgs 2>&1 | Tee-Object -FilePath $DriverConsole
