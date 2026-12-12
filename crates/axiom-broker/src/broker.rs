@@ -743,7 +743,15 @@ impl Broker {
         let approval = self
             .inner
             .store
-            .approval_for(session_id, action_digest, now)?;
+            .approval_for(session_id, action_digest, now)?
+            .filter(|approval| {
+                // Defence in depth: the kernel trusts only MAC-verified
+                // approvals. A stored record whose MAC does not verify under
+                // the admin key (forgery or store tampering) is dropped, so
+                // the proposal falls back to RequireApproval instead of
+                // executing.
+                self.inner.admin_key.verify(approval).is_ok()
+            });
         Ok(AuthState {
             capabilities,
             used,

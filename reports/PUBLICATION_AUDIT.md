@@ -1,0 +1,109 @@
+# AXIOM v1.0 — publication audit (final local report)
+
+Mission: `df.txt` — prepare AXIOM v1.0 for a professional public
+open-source release on the maintainer's authenticated GitHub account.
+This file is the §14 final local report; it is committed with the release
+and updated with the final hashes/results before tagging.
+
+## Publication target
+
+- Repository: https://github.com/martinstaykov1/AXIOM (created for this
+  release; verified non-existent before creation, no unrelated repo touched)
+- Description: "Model-independent AI security runtime. Intelligence does
+  not imply authority."
+- Release: `v1.0.0` — "AXIOM v1.0 — Intelligence Does Not Imply Authority"
+- Release URL: https://github.com/martinstaykov1/AXIOM/releases/tag/v1.0.0
+- Published commit: the `v1.0.0` tag target (see `git log` / tag below).
+  The machine-readable gate snapshot in `reports/gates.json` records the
+  code commit it was executed at (`git_dirty=false`), following this
+  repository's established evidence pattern.
+- Authenticated account verified before any remote change:
+  `martinstaykov1` (`gh auth status`, scopes include `repo`/`workflow`).
+
+## Pre-publication security review (§2)
+
+Method: pattern-based secret scan over the working tree **and full Git
+history** (Gitleaks/TruffleHog are not installed on the development host;
+TruffleHog now runs in CI secret scanning). Matches were classified
+without printing values into logs beyond masked pattern types.
+
+- **No real credentials found** in tree or history. All hits were
+  synthetic detector fixtures / canaries in guard and security tests
+  (e.g. token-shaped strings the guard exists to detect), an
+  `example.com` fixture set, and false positives (`risk-…` URL in
+  RESEARCH.md).
+- Internal addresses: only RFC1918 *negative-test vectors* proving
+  loopback-only validation rejects them (`10.0.0.5`, `192.168.1.10`).
+  Application binds are loopback (`127.0.0.1`) by design.
+- Personal data: absolute home paths and a GPU UUID in evidence were
+  scrubbed/normalised for publication (results unchanged); the maintainer
+  identity in commit history is the intended public attribution.
+- Independent review (security architecture subagent) confirmed three
+  implementation-vs-spec gaps, each fixed with a RED→GREEN regression
+  test before publication:
+  1. Gateway context labels were a hardcoded INTERNAL constant, so
+     confidential-release enforcement never fired end-to-end → per-session
+     provenance joining implemented.
+  2. The commit transaction did not recheck stop/session fences → fence
+     rechecked inside `commit_effect`.
+  3. Stored approval MACs were never verified in production → broker now
+     drops unverifiable approvals.
+  Plus: admin listener is now forced loopback in validation (the
+  non-loopback opt-in no longer exposes the bearer-admin plane).
+- Dependency review: `cargo audit` + `cargo deny check` (advisories,
+  bans, licenses, sources) pass on the locked graph; license allowlist
+  pruned to licenses actually exercised. No unresolved criticals.
+
+## Licensing status (§4)
+
+- Apache-2.0 (`LICENSE`, Copyright 2026 Martin Staykov), `NOTICE`,
+  `THIRD_PARTY_NOTICES.md` (270 crates.io packages from the locked graph;
+  Granite Guardian Apache-2.0, Qwen3 Apache-2.0, llama.cpp MIT, TLA+ MIT,
+  Temurin GPL-2.0+CE tool-only, AgentDojo MIT, Playwright Apache-2.0,
+  Python dep licenses from distribution metadata; NVIDIA cudart under
+  NVIDIA terms, not redistributed), `CITATION.cff`. Model weights and
+  toolchains are not redistributed (git-ignored caches, hash-pinned
+  fetches). No ownership/compatibility blocker found.
+
+## Verification results (§10)
+
+To be filled with the executed clean-tree run at the release commit:
+command `powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+scripts/verify.ps1`, counts from `reports/gates.json`, plus the
+clean-checkout test. Publication proceeds only if every mandatory gate
+passes; `BLOCKED`/`UNVERIFIED` is never converted to PASS.
+
+## Known limitations and unverified properties (§§3, 14)
+
+See `docs/LIMITATIONS.md` (normative list). Headlines: semantic filtering
+is empirical/evadable; formal results are bounded model checking, not an
+implementation proof; bare-metal Linux unverified (WSL2 reference paths
+verified); full AgentDojo/AgentDyn/HarmBench datasets, published
+baselines, real providers, and utility/overhead targets unverified;
+compartments carried but not enforced; session label joins reset on
+gateway restart; chat prompt labels are client-asserted.
+
+## Unresolved noncritical issues (from independent reviews)
+
+- Guard service has no credential check (loopback trust for the empirical
+  layer only); deterministic checks and broker are unaffected.
+- API tokens are in-memory (restart requires re-issuance/bootstrap import).
+- Three read routes rely on authentication + resource-id knowledge without
+  per-route scope checks (128-bit IDs; hardening candidate).
+- Library-level admin-token minimum strength is not enforced (CLI generates
+  256-bit tokens; operator-chosen short secrets accepted by the library).
+- Secret-file creation chmods after write on Unix; no Windows ACL hardening
+  beyond documented guidance.
+- `deploy/wsl/install-rust.sh` uses the standard `curl | sh` rustup pattern
+  (HTTPS-pinned, checksum of the installer script not pinned).
+- Dashboard does not display benchmark results; typed-tool outcomes are
+  digest-only (not fed back to model context); streaming is rejected.
+- Historical evidence retains run-scoped identifiers (session/operation
+  IDs from captured runs); no personal data beyond the scrubbed items.
+
+## Verdict (§15)
+
+Filled after the clean-tree gate run and live GitHub verification:
+PUBLISHED only if the public repository and release are verified
+accessible, the tag tree matches the verified commit, and the tree is
+clean. Otherwise READY_BUT_BLOCKED / NOT_READY with the exact blocker.

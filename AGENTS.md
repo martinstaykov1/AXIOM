@@ -2,8 +2,8 @@
 
 AXIOM is a model-independent AI safety runtime. The model is untrusted; the
 deterministic broker outside the model is the only authority for protected
-effects. Read `PLAN.md`, `ARCHITECTURE.md`, `SPECIFICATION.md`,
-`THREAT_MODEL.md`, `PROGRESS.md` and `EVIDENCE.md` before changing code.
+effects. Read `PLAN.md`, `docs/ARCHITECTURE.md`, `SPECIFICATION.md`,
+`docs/THREAT_MODEL.md`, `PROGRESS.md` and `EVIDENCE.md` before changing code.
 
 ## Ground rules
 

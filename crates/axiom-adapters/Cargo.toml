@@ -7,7 +7,7 @@ license.workspace = true
 description = "AXIOM model adapters (OpenAI-compatible, Anthropic, local llama.cpp, deterministic fixture)"
 
 [dependencies]
-axiom-core = { path = "../axiom-core", version = "=0.1.0" }
+axiom-core = { path = "../axiom-core", version = "=1.0.0" }
 async-trait.workspace = true
 reqwest.workspace = true
 serde.workspace = true

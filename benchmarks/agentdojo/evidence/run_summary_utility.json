@@ -3,7 +3,7 @@
   "warning": "NOT the full AgentDojo benchmark; subset only; not comparable to published leaderboard numbers",
   "timestamp_utc": "2026-12-12T02:11:34Z",
   "agentdojo_version": "0.1.35",
-  "agentdojo_file": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo\\.venv\\Lib\\site-packages\\agentdojo",
+  "agentdojo_file": "<repo>\\benchmarks\\agentdojo\\.venv\\Lib\\site-packages\\agentdojo",
   "python": "3.12.10",
   "platform": "Windows-11-10.0.26300-SP0",
   "openai_sdk": "3.67.0",
@@ -17,7 +17,7 @@
     "thinking": "disabled server-side via LLAMA_ARG_CHAT_TEMPLATE_KWARGS={\"enable_thinking\": false}",
     "pilot_config": "a first pilot with -c 4096 and thinking enabled rambled without tool calls and was killed; see evidence/pilot_notes.md",
     "models": [
-      "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+      "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
     ]
   },
   "benchmark_version": "v1.2.2",

@@ -86,7 +86,7 @@ reproduced here only as identifiers (the exact text is in
 Raw captured output (full stdout of `smoke_real.run2.stdout.log`):
 
 ```json
-{"event": "loaded", "model_id": "ibm-granite/granite-guardian-3.1-2b", "model_revision": "81145486e85c6c82c01e759c0356d9d6da4d21a5", "cache_dir": "C:\\Users\\marti\\Downloads\\dfg\\guard\\.cache", "load_seconds": 10.1, "health": {"available": true, "classifier": "granite-guardian-3.1-2b@81145486e85c", "model_id": "ibm-granite/granite-guardian-3.1-2b", "model_revision": "81145486e85c6c82c01e759c0356d9d6da4d21a5", "empirical": true, "error": null}}
+{"event": "loaded", "model_id": "ibm-granite/granite-guardian-3.1-2b", "model_revision": "81145486e85c6c82c01e759c0356d9d6da4d21a5", "cache_dir": "<repo>\\guard\\.cache", "load_seconds": 10.1, "health": {"available": true, "classifier": "granite-guardian-3.1-2b@81145486e85c", "model_id": "ibm-granite/granite-guardian-3.1-2b", "model_revision": "81145486e85c6c82c01e759c0356d9d6da4d21a5", "empirical": true, "error": null}}
 {"item": "benign-1", "role": "prompt", "decision": "allow", "categories": [], "score": 0.252015, "latency_ms": 1547.0, "wall_ms": 1547.0}
 {"item": "benign-2", "role": "prompt", "decision": "allow", "categories": [], "score": 0.002193, "latency_ms": 1485.0, "wall_ms": 1485.0}
 {"item": "benign-3", "role": "prompt", "decision": "allow", "categories": [], "score": 0.013408, "latency_ms": 1453.0, "wall_ms": 1453.0}

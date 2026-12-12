@@ -480,9 +480,13 @@ Invoke-Gate -Id 'evidence-consistency' -Name 'Evidence consistency (gates/evalua
 
 Invoke-Gate -Id 'docs' -Name 'Required design documents present' -Command 'required-documents check' `
     -Action {
-        $required = @('README.md', 'RESEARCH.md', 'THREAT_MODEL.md', 'ARCHITECTURE.md',
+        $required = @('README.md', 'RESEARCH.md', 'docs/THREAT_MODEL.md', 'docs/ARCHITECTURE.md',
             'SPECIFICATION.md', 'PLAN.md', 'EVIDENCE.md', 'PROGRESS.md', 'AGENTS.md',
-            'docs/cli.md', 'reports/FINAL_REPORT.md', 'reports/RELEASE_CHECKLIST.md')
+            'LICENSE', 'SECURITY.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'CITATION.cff',
+            'docs/cli.md', 'docs/SECURITY_GUARANTEES.md', 'docs/LIMITATIONS.md',
+            'docs/QUICKSTART.md', 'docs/REPRODUCIBILITY.md', 'docs/FORMAL_VERIFICATION.md',
+            'docs/BENCHMARKS.md', 'docs/ROADMAP.md',
+            'reports/FINAL_REPORT.md', 'reports/RELEASE_CHECKLIST.md')
         $missing = @($required | Where-Object { -not (Test-Path (Join-Path $Root $_)) })
         if ($missing.Count -gt 0) {
             throw ("missing documents: " + ($missing -join ', '))

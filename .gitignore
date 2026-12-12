@@ -42,6 +42,10 @@ fuzz/corpus/*/timeout-*
 
 # Local AXIOM runtime state (may contain secrets / personal data)
 /.axiom/
+/axiom.toml
+/ready.json
+.env
+.env.local
 *.key
 *.pem
 admin.key
@@ -52,6 +56,14 @@ api-tokens.json
 
 # Runtime logs and transient outputs
 *.log
+*.pid
+*.out
+.coverage
+htmlcov/
+dist/
+build/
+*.whl
+*.zip
 formal/smoke/last_run.txt
 formal/smoke/states/
 formal/tlc/*.out

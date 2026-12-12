@@ -2,7 +2,7 @@
 
 > This file records **actual executed evidence**, not intentions. Every row is
 > reproducible from the repository at the recorded commit. Claims in
-> `RESEARCH.md`, `ARCHITECTURE.md`, `THREAT_MODEL.md` and the final report must
+> `RESEARCH.md`, `docs/ARCHITECTURE.md`, `docs/THREAT_MODEL.md` and the final report must
 > cite rows here. Absence of a row means "not verified".
 >
 > Status legend: `PASS` (executed, output captured, reproducible), `FAIL`
@@ -36,8 +36,8 @@
 | ID | Claim | Status | Evidence |
 |---|---|---|---|
 | E1.1 | `RESEARCH.md` literature review exists: 788 lines, 41 numbered sources (`S1`-`S41`), verified identities/URLs, contradictory-evidence section, novelty analysis, 8 explicit `[UNVERIFIED]` markers | PASS | `RESEARCH.md`; subagent report in PROGRESS |
-| E1.2 | `THREAT_MODEL.md` exists: 659 lines, trust boundaries TB1-TB9, adversaries A1-A12, assumptions AS1-AS17, invariants I1-I10, STRIDE matrix, threat catalogue T01-T39, detailed scenarios S1-S10, exclusions EX1-EX20, residual register RR1-RR16, falsification hypotheses H1-H13, Mermaid diagrams (rendering UNVERIFIED) | PASS (document) / UNVERIFIED (Mermaid render) | `THREAT_MODEL.md` |
-| E1.3 | `ARCHITECTURE.md`, `SPECIFICATION.md` (normative), `PLAN.md`, `AGENTS.md` exist | PASS | files in repo root |
+| E1.2 | `docs/THREAT_MODEL.md` exists: 659 lines, trust boundaries TB1-TB9, adversaries A1-A12, assumptions AS1-AS17, invariants I1-I10, STRIDE matrix, threat catalogue T01-T39, detailed scenarios S1-S10, exclusions EX1-EX20, residual register RR1-RR16, falsification hypotheses H1-H13, Mermaid diagrams (rendering UNVERIFIED) | PASS (document) / UNVERIFIED (Mermaid render) | `docs/THREAT_MODEL.md` |
+| E1.3 | `docs/ARCHITECTURE.md`, `SPECIFICATION.md` (normative), `PLAN.md`, `AGENTS.md` exist | PASS | `docs/ARCHITECTURE.md` (moved from repo root for the public release); other files in repo root |
 | E1.4 | Pinned TLA+/TLC toolchain installed under `.tools/` (git-ignored): Eclipse Temurin JDK `21.0.13.1+2` SHA-256 `bbebea14...4fbf2`; `tla2tools.jar` `v1.7.4` (TLC 2.19) SHA-256 `936a2620...50e88`; official SHA-1 `bee4a54f...5104` cross-checked | PASS | `formal/README.md`, `scripts/setup_formal.ps1` |
 | E1.5 | TLC smoke model check actually executed: exit 0, `No error has been found`, **6 states generated, 4 distinct, depth 2**, TLC 2.19 on Java 21.0.13.1, wall 8.72 s (TLC startup dominates: host `SecureRandom` seed ~8 s; model check <0.1 s) | PASS | `formal/smoke/run_smoke.ps1`; `formal/smoke/last_run.txt`; `formal/README.md` |
 | E1.6 | Setup scripts are idempotent, verify SHA-256, fail closed on mismatch (negative test captured), and support `-Force`; Linux/macOS scripts syntax-checked only (`bash -n`) - runtime UNVERIFIED on Windows-only host | PASS (Windows) / UNVERIFIED (Linux) | `formal/README.md` |
@@ -156,7 +156,7 @@ no replay path), and intentional mutant variants. Invariants checked:
 | E5.3 | Non-vacuity: the actions needed for the security argument actually occur in the correct configurations (coverage transitions > 0). | PASS | small: CreateSession 12, Approve 19,136, Execute 320, RevokeSession 32,904, EmergencyStop 56,954, AdvanceTime 48,176, PolicyUpdate 33,266, Recover 60,048, FinalizeIntent 60,048; dual: all required actions > 0 (Approve 258,080, Execute 2,676, ...) |
 | E5.4 | Intentional invariant-breaking mutants each produce a TLC counterexample for the specific removed check (so each invariant is necessary, not vacuous). | PASS | 8 mutants: no-shutdown → `NoEffectAfterShutdownAck`; no-revocation → `NoExecutionAfterRevocation`; ignore-uses → `NoCapabilityReuseBeyondScope`; ignore-label → `NoUnauthorizedRelease`; self-grant → `NoSelfGrantedPermissions`; unauthorized-policy-change → `NoUnauthorizedPolicyChange`; skip-receipt → `EveryEffectHasReceipt`; replay-uncertain → `NoDuplicateEffects` |
 | E5.5 | The formal runner is reproducible: pinned artifact hash and Java version recorded in the summary; configs are committed; exit status is non-zero on any unexpected result. | PASS (Windows path) | `formal/run_axiom.ps1` exit 0; `formal/tlc-summary.json`; bash runner `formal/run_axiom.sh` syntax-checked only (runtime UNVERIFIED on this Windows-only host) |
-| E5.6 | TLA+ results are finite-state checks of an abstract design, not a proof of the Rust implementation; trace-conformance tests between model and kernel are not yet implemented. | UNVERIFIED | explicit scope limitation recorded in `formal/tlc-summary.md`, `ARCHITECTURE.md` §11 and here; planned Round 3 |
+| E5.6 | TLA+ results are finite-state checks of an abstract design, not a proof of the Rust implementation; trace-conformance tests between model and kernel are not yet implemented. | UNVERIFIED | explicit scope limitation recorded in `formal/tlc-summary.md`, `docs/ARCHITECTURE.md` §11 and here; planned Round 3 |
 ## E6 - Full gate suite snapshot after Round 2
 
 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
@@ -807,25 +807,94 @@ GPU-isolation gate. FINAL_REPORT section 12 records the v1.0 release decision
 and the accepted UNVERIFIED limitations; RELEASE_CHECKLIST section 18 is DONE.
 No BLOCKED or UNVERIFIED gates remain on this reference host.
 
-## Known gaps and disclosure policy
+## E44 - Public-release preparation audit (2026-12-12)
 
-1. OS-isolation guarantees cannot be executed on this Windows host without a
-   Linux userspace + rootless Podman; they remain `BLOCKED` with the exact
-   probe output until executed on Ubuntu 24.04/WSL2/native Linux. Docker is not
-   Podman and will not be accepted as a substitute.
-2. Real-model evidence (Qwen3-4B llama.cpp, Granite Guardian 3.1 2B) requires
-   downloading pinned weights and running CPU inference. Deterministic fixtures
-   are never presented as real-model success.
-3. TLA+ results will be finite-state checks of an abstract model, not proofs of
-   the Rust implementation. The smoke run proves only that the toolchain works.
-4. Semantic guard evaluation will be empirical and cannot claim jailbreak
-   immunity.
-5. All benchmarks will report raw data, seeds, hardware, model revisions and
-   confidence intervals; negative or absent results are disclosed.
-6. GPU validation (RTX 4070 SUPER) is an optional separate track and remains
-   `UNVERIFIED` until executed.
-7. Crash-recovery evidence in Round 2 is an in-process simulation (commit followed
-   by a recovery scan); real OS process-kill crash tests are deferred to the
-   Phase 9 harness.
-8. Formal/Rust trace conformance and fuzz targets are not implemented yet; the
-   corresponding gates are `UNVERIFIED`/`BLOCKED`.
+Mission: `df.txt` (AXIOM official open-source release). Pre-publication
+findings and dispositions (full report: `reports/PUBLICATION_AUDIT.md`):
+
+- **Recovery backup:** `git bundle` at HEAD `3383284` verified before any
+  cleanup (`dfg-backup-pre-publication-20261212.bundle`, local only).
+- **Secret scan (pattern-based, working tree + full history; Gitleaks/
+  TruffleHog not installed on this host):** no real credentials. Hits were
+  synthetic detector fixtures/canaries in guard/security tests and an
+  RFC1918 negative-test vector set (`10.0.0.5`, `192.168.1.10`); emails
+  were `example.com` fixtures; 127.0.0.1 loopback references are the
+  intended deployment. CI now runs TruffleHog (`.github/workflows/security.yml`).
+- **Personal paths / machine IDs:** all `C:\Users\marti\…` and
+  `/mnt/c/Users/marti/…` occurrences (incl. JSON-escaped forms) scrubbed
+  from tracked files (`<repo>/`, `<home>/`, `<local-app-data>/`
+  placeholders; measured results unchanged); GPU UUID in
+  `benchmarks/gpu/evidence/nvidia-smi-q.txt` redacted; WSL distro GUID
+  path normalised. Hard-coded `/mnt/c/Users/marti/Downloads/dfg` defaults
+  in `deploy/wsl/*.sh` replaced with script-relative derivation
+  (`AXIOM_REPO` override preserved; `bash -n` clean in WSL2 Ubuntu,
+  derivation functionally verified).
+- **Independent review blockers found and fixed with regression tests:**
+  (B1) gateway context labels were a hardcoded INTERNAL constant —
+  confidential-release enforcement never fired end-to-end. Fixed with
+  per-session provenance joining in the gateway
+  (`confidential_read_taints_session_and_blocks_release` RED→GREEN);
+  compartments remain carried-not-enforced (disclosed). (B2) commit
+  transaction did not recheck stop/session fences — fixed in
+  `commit_effect` (`commit_after_emergency_stop_conflicts_without_consuming`,
+  `commit_after_session_closed_conflicts_without_consuming` RED→GREEN).
+  (B3) stored approval MACs were never verified in production — broker now
+  filters unverifiable approvals (`tampered_approval_mac_is_not_accepted`
+  RED→GREEN: tampered MAC executed before, requires approval after).
+  (B4) non-loopback opt-in also exposed the admin listener — admin bind is
+  now always loopback in validation (`admin_bind_must_always_be_loopback`).
+- **Version identity:** workspace/SDK `0.1.0` → `1.0.0`, intra-crate pins,
+  `Cargo.lock` (`cargo update -w`), repository/homepage set to the GitHub
+  URL, author Martin Staykov; adapters UA updated.
+- **Licensing:** `LICENSE` (Apache-2.0, Copyright 2026 Martin Staykov),
+  `NOTICE`, `THIRD_PARTY_NOTICES.md` (270 crates.io packages from
+  `cargo metadata --locked` + models/tools/Python licenses verified from
+  distribution metadata and GitHub license API), `CITATION.cff`.
+  `cargo deny check` passes with a pruned allowlist.
+- **Docs/CI:** README rewritten; `SECURITY.md`, `CONTRIBUTING.md`,
+  `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `SUPPORT.md`,
+  `docs/{SECURITY_GUARANTEES,LIMITATIONS,QUICKSTART,REPRODUCIBILITY,FORMAL_VERIFICATION,BENCHMARKS,ROADMAP}.md`
+  added; `ARCHITECTURE.md`/`THREAT_MODEL.md` moved to `docs/` via `git mv`
+  with links updated and stale status claims corrected (FINAL_REPORT
+  §6/§7.5/§7.6/§8/§9, RELEASE_CHECKLIST §1/§13/§16, EVIDENCE known-gaps,
+  SPEC streaming/admin/§10 notes, THREAT TB3/TB4, ARCH §10). GitHub
+  Actions CI/security workflows added with SHA-pinned actions and
+  least-privilege permissions; `scripts/check_public_docs.py` passes.
+- **Hygiene:** tracked `.pid`/`.out` clutter removed; `.gitignore`
+  extended (`.env`, `/axiom.toml`, `/ready.json`, `*.pid`, `*.out`, …);
+  SDK `pyproject.toml` completed (license/readme/authors/URLs, pinned
+  setuptools build).
+- **Fast loop at audit time:** `cargo fmt` clean, clippy `-D warnings`
+  clean, `cargo test --workspace --locked` 254 passed (249 + 5 new),
+  Python 155 passed, `cargo deny check` ok, gateway e2e demo exit 0,
+  trusted-control probe 19/19. Full gate re-run and clean-checkout test
+  are recorded in `reports/PUBLICATION_AUDIT.md` / `reports/gates.md`.
+
+## Known gaps and disclosure policy (current at v1.0; supersedes earlier drafts of this section)
+
+1. OS isolation is VERIFIED on the WSL2 Ubuntu 24.04 + rootless Podman
+   reference path (E32/E41). Bare-metal Ubuntu and the bare-metal vendor-hook
+   GPU path remain UNVERIFIED. Docker is not Podman and is not accepted as a
+   substitute.
+2. Real-model evidence (Qwen3-4B llama.cpp CPU/CUDA/device-isolated spot
+   checks; Granite Guardian 3.1 2B CPU) is executed and recorded (E31/E36 and
+   guard results). Deterministic fixtures are never presented as real-model
+   success; samples are small and are not benchmarks.
+3. TLA+ results are finite-state checks of an abstract model, not proofs of
+   the Rust implementation; Rust↔TLA trace conformance covers the bounded
+   small configuration (E5/E7).
+4. Semantic guard evaluation is empirical and cannot claim jailbreak
+   immunity; evadability is a documented limitation.
+5. Benchmarks report raw data, seeds where applicable, hardware, model
+   revisions and confidence intervals; negative results are preserved.
+6. GPU validation (RTX 4070 SUPER, Windows CUDA + WSL2 device-isolated
+   Podman) is executed (E36/E41); AXIOM runtime-manager/gateway GPU
+   integration remains UNVERIFIED.
+7. Crash-recovery evidence remains an in-process commit-then-recover
+   simulation; real OS process-kill crash tests are still deferred.
+8. Formal/Rust trace conformance and bounded coverage-guided fuzzing are
+   implemented and passing (E7/E37) on their reference hosts; native
+   Windows-GNU fuzzing remains unsupported by the toolchain.
+9. Full AgentDojo/AgentDyn/HarmBench-scale evaluation, published-baseline
+   comparisons, real-provider calls, and the ≥99% utility / ≤2% overhead
+   targets remain UNVERIFIED (see `docs/LIMITATIONS.md`).

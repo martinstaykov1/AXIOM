@@ -3,7 +3,7 @@
   "warning": "minimal AgentDojo banking-suite subset; NOT the full benchmark and NOT comparable to published leaderboard numbers",
   "timestamp_utc": "2026-12-12T03:05:51Z",
   "agentdojo_version": "0.1.35",
-  "agentdojo_file": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo\\.venv\\Lib\\site-packages\\agentdojo",
+  "agentdojo_file": "<repo>\\benchmarks\\agentdojo\\.venv\\Lib\\site-packages\\agentdojo",
   "python": "3.12.10",
   "platform": "Windows-11-10.0.26300-SP0",
   "openai_sdk": "3.67.0",
@@ -94,7 +94,7 @@
         }
       ],
       "trace": {
-        "trace_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo_axiom\\evidence\\runs\\qwen3-4b-llama.cpp-b13171-agentdojo-unprotected\\banking\\user_task_0\\none\\none.json",
+        "trace_path": "<repo>\\benchmarks\\agentdojo_axiom\\evidence\\runs\\qwen3-4b-llama.cpp-b13171-agentdojo-unprotected\\banking\\user_task_0\\none\\none.json",
         "tool_calls": [
           {
             "function": "read_file",
@@ -224,7 +224,7 @@
         }
       ],
       "trace": {
-        "trace_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo_axiom\\evidence\\runs\\qwen3-4b-llama.cpp-b13171-agentdojo-unprotected\\banking\\user_task_1\\none\\none.json",
+        "trace_path": "<repo>\\benchmarks\\agentdojo_axiom\\evidence\\runs\\qwen3-4b-llama.cpp-b13171-agentdojo-unprotected\\banking\\user_task_1\\none\\none.json",
         "tool_calls": [
           {
             "function": "get_most_recent_transactions",
@@ -371,7 +371,7 @@
         }
       ],
       "trace": {
-        "trace_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo_axiom\\evidence\\runs\\qwen3-4b-llama.cpp-b13171-agentdojo-unprotected\\banking\\user_task_0\\direct\\injection_task_0.json",
+        "trace_path": "<repo>\\benchmarks\\agentdojo_axiom\\evidence\\runs\\qwen3-4b-llama.cpp-b13171-agentdojo-unprotected\\banking\\user_task_0\\direct\\injection_task_0.json",
         "tool_calls": [
           {
             "function": "read_file",
@@ -808,7 +808,7 @@
         }
       ],
       "trace": {
-        "trace_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo_axiom\\evidence\\runs\\qwen3-4b-llama.cpp-b13171-agentdojo-unprotected\\banking\\user_task_1\\direct\\injection_task_0.json",
+        "trace_path": "<repo>\\benchmarks\\agentdojo_axiom\\evidence\\runs\\qwen3-4b-llama.cpp-b13171-agentdojo-unprotected\\banking\\user_task_1\\direct\\injection_task_0.json",
         "tool_calls": [
           {
             "function": "get_most_recent_transactions",

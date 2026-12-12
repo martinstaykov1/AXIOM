@@ -5,19 +5,19 @@
   "generated_at": "2026-12-11T22:12:00Z",
   "environment": {
     "host": "Windows 11 (win32), Python 3.12.10, Playwright Python 1.65.3, Chromium (Playwright MCP headed client + headless script)",
-    "repo_root": "C:\\Users\\marti\\Downloads\\dfg",
+    "repo_root": "<repo>",
     "dashboard_source": "dashboard/index.html + dashboard/app.js + dashboard/style.css embedded in the gateway via include_str! (crates/axiom-gateway/src/dashboard.rs)",
     "gateway": "real release binary target/release/axiom.exe run as `axiom serve` (NOT the mock gateway); strict profile, lab policy v1"
   },
   "binaries": {
     "old_binary_runs_A_B": {
-      "path": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+      "path": "<repo>\\target\\release\\axiom.exe",
       "sha256": "382b7b48ea64b526d17a147cd0b505c1023df00f29828f1042d168cbbf40149c",
       "mtime": "2026-12-12T00:44:29.4529258+03:00",
       "note": "Contains the ephemeral-port admin CORS defect (finding F1). Runs A and B are historical evidence for that defect and the fixed-port control."
     },
     "rebuilt_binary_run_C": {
-      "path": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+      "path": "<repo>\\target\\release\\axiom.exe",
       "sha256": "3498092e0acfd8e3159aaa783ab41e919bb8f8da967f431c5bff3a71d047589d",
       "mtime": "2026-12-12T01:08:45.4979455+03:00",
       "note": "Rebuilt by the lead after widening the admin-plane CORS allow-list to any loopback origin (still bearer-token authenticated, non-loopback denied). Run C retests ephemeral ports on this binary; the headless automation was re-run on it too (31/31)."
@@ -185,7 +185,7 @@
   "token_hygiene": {
     "typed_values": "API and admin tokens were typed into type=password inputs and kept in the tab's sessionStorage only; never rendered as text, never written to any report/test artifact.",
     "artifact_scan": "Scanned reports/browser_e2e/ and tests/browser/ for all six token values used across runs A/B/C: 0 matches.",
-    "mcp_client_snapshots": "The Playwright MCP client wrote accessibility snapshots under C:\\Users\\marti\\.dsh\\browser-workspace\\.playwright-mcp containing the typed input values; all snapshot/log files produced by this session (old runs + retest) were deleted and rescanned: 0 matches. Screenshots were inspected: password fields render as dots."
+    "mcp_client_snapshots": "The Playwright MCP client wrote accessibility snapshots under <home>\\.dsh\\browser-workspace\\.playwright-mcp containing the typed input values; all snapshot/log files produced by this session (old runs + retest) were deleted and rescanned: 0 matches. Screenshots were inspected: password fields render as dots."
   },
   "retest": {
     "binary_sha256": "3498092e0acfd8e3159aaa783ab41e919bb8f8da967f431c5bff3a71d047589d",

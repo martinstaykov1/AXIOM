@@ -1,9 +1,11 @@
 # AXIOM — Architecture
 
-> Status: **draft v0.1 (2026-12-11), Phase 1**. This document describes the
-> intended system architecture. Claims of security are bounded by
+> Status: **v1.0 (2026-12-12)**. This document describes the implemented
+> system architecture. Claims of security are bounded by
 > `THREAT_MODEL.md` and by the evidence recorded in `EVIDENCE.md` /
-> `reports/gates.md`. Nothing here is a mathematical guarantee.
+> `reports/gates.md`. Nothing here is a mathematical guarantee, and the
+> formal results are bounded model checking, not an implementation proof
+> (see `FORMAL_VERIFICATION.md`).
 
 ## 1. One-sentence definition
 
@@ -322,16 +324,22 @@ no-new-privileges/seccomp/PID/memory/CPU/user/mounts/devices/env; any mismatch i
 an isolation violation. `doctor` reports per-check readiness and is `BLOCKED`
 on non-Linux hosts.
 
-Real OS-isolation evidence is **BLOCKED** on the current Windows host (no
-rootless Podman). `scripts/os_isolation_test.sh` is the Linux gate: it checks
-engine inspection plus in-container probes (non-root, read-only rootfs, no
-non-loopback interface, seccomp filter active, CapEff=0, no kvm/mem devices)
-and exits `2` (BLOCKED) when the environment or a digest-pinned test image /
-profile is missing. GPU isolation and the `--unix-socket` llama.cpp IPC flag
-remain **UNVERIFIED** until tested on a Linux/GPU host; the pinned container
-image digest is also an open item (`deploy/README.md`). The local administrator
-can always remove or weaken AXIOM; this is documented and outside the security
-claims.
+Real OS-isolation evidence is **VERIFIED on the WSL2 Ubuntu 24.04 + rootless
+Podman reference path** (E32 CPU gate; E41 GPU-device-isolated container,
+48/48 checks with in-container GPU inference). `scripts/os_isolation_test.sh`
+is the Linux gate: it checks engine inspection plus in-container probes
+(non-root, read-only rootfs, no non-loopback interface, seccomp filter active,
+CapEff=0, no kvm/mem devices) and exits `2` (BLOCKED) when the environment or a
+digest-pinned test image / profile is missing. Bare-metal Linux and the
+bare-metal vendor-hook GPU path remain **UNVERIFIED**.
+
+Implementation-status caveat (v1.0): `axiom serve` does **not** yet wire
+`RuntimeManager`/`SandboxSpec` into the serving path — the `llama_local` route
+is a plain loopback HTTP adapter, and the WSL2 gates validate the standalone
+isolation scripts and engine truth, not the `axiom serve` + Podman integrated
+path. The runtime-manager success path with a real inference container is
+UNVERIFIED. The local administrator can always remove or weaken AXIOM; this is
+documented and outside the security claims.
 
 ## 11. Formal core
 

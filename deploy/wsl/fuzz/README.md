@@ -51,7 +51,7 @@ required for `-Zsanitizer`, and the pinned date keeps the build reproducible
 | Distro | `Ubuntu 24.04.5 LTS` (noble), WSL2 virtualized kernel `6.18.58.1-microsoft-standard-WSL2` |
 | CPU / memory visible | 28 vCPU / 15 GiB (4 GiB swap) |
 | Operator user | `axiom` (uid 1000, non-root) |
-| Repo path in guest | `/mnt/c/Users/marti/Downloads/dfg` |
+| Repo path in guest | `<repo>` |
 | Root used? | Only for the one-time `apt-get install g++ libc6-dev`; the fuzz build/run executes as `axiom` |
 
 ## One-time setup (non-interactive, outside the repo)
@@ -70,13 +70,13 @@ command instead of fuzzing with unpinned tools.
 ## Run
 
 ```powershell
-wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/fuzz/run-fuzz.sh
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/fuzz/run-fuzz.sh
 ```
 
 Bounds/plan are env-overridable, e.g. the evidence-generating invocation:
 
 ```powershell
-wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc "AXIOM_FUZZ_PLAN='action_proposal=60 policy_toml=60 action_proposal=120' bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/fuzz/run-fuzz.sh"
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc "AXIOM_FUZZ_PLAN='action_proposal=60 policy_toml=60 action_proposal=120' bash <repo>/deploy/wsl/fuzz/run-fuzz.sh"
 ```
 
 The wrapper:

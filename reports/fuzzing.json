@@ -31,7 +31,7 @@
       "memory_gib": 15,
       "swap_gib": 4,
       "operator_user": "axiom (uid 1000, non-root)",
-      "repo_path_in_guest": "/mnt/c/Users/marti/Downloads/dfg",
+      "repo_path_in_guest": "<repo>",
       "root_used_only_for": "one-time apt-get install g++ libc6-dev (build prerequisite); all fuzzing executed as axiom"
     }
   },
@@ -196,7 +196,7 @@
       "result": "error occurred in cc-rs: failed to find tool \"c++\": No such file or directory (os error 2) - environment prerequisite, resolved by installing g++; recorded in evidence/setup-prerequisite.log"
     },
     {
-      "command": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc \"AXIOM_FUZZ_PLAN='action_proposal=60 policy_toml=60 action_proposal=120' bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/fuzz/run-fuzz.sh\"",
+      "command": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc \"AXIOM_FUZZ_PLAN='action_proposal=60 policy_toml=60 action_proposal=120' bash <repo>/deploy/wsl/fuzz/run-fuzz.sh\"",
       "exit_code": 0,
       "result": "3/3 bounded runs clean: 3,812,717 executions, 0 crashes, repo write guard unchanged, no leftover processes"
     },
@@ -230,7 +230,7 @@
   "gate_integration": {
     "current_windows_gate": "scripts/verify.ps1 fuzz-smoke = BLOCKED (hardcoded Windows-GNU reason, E8.2); this run cannot change it (scripts/ and EVIDENCE.md are outside this subagent's write scope)",
     "current_linux_gate": "scripts/verify.sh calls 'cargo +nightly fuzz run action_proposal -- -max_total_time=30' when cargo-fuzz exists; in this distro the 'nightly' alias is not installed (only the pinned nightly-2026-12-12), and cargo fuzz run writes fuzz/artifacts/ into the checkout",
-    "recommended_invocation": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/fuzz/run-fuzz.sh",
+    "recommended_invocation": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/fuzz/run-fuzz.sh",
     "recommended_gate_plan": "AXIOM_FUZZ_PLAN='action_proposal=30 policy_toml=30' for a quick gate (60 s fuzz wall time) or the default 'action_proposal=60 policy_toml=60' (120 s); extended evidence plan 60/60/120 reproduced the campaign above",
     "exit_code_mapping": {
       "0": "PASS: all bounded runs completed with no crash/timeout/leak/OOM",

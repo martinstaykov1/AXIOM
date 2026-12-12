@@ -19,7 +19,7 @@
     "completion_tokens": 512
   },
   "total_slots": 4,
-  "model_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+  "model_path": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
   "axiom_binary_sha256": "ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63",
   "policy_sha256": "4ae834e183a9747df5f2881528554e2ffcf6edfea522fb0252e127ff9cae373d",
   "config_sha256": "2bf39c7ddf8aa183e12b04ee41e5e31da513d105e67431f8205183bd00244218",

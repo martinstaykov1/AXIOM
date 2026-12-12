@@ -3,7 +3,10 @@
 # Run inside Ubuntu 24.04/WSL2 as the non-root user after prepare-artifacts.sh.
 set -euo pipefail
 
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+fi
 WORK="${AXIOM_WSL_WORKDIR:-$HOME/axiom-wsl}"
 PROBE_DIR="$HOME/axiom-runtime-probe"
 

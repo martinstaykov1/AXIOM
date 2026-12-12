@@ -10,16 +10,16 @@ are made only where a gate or captured experiment supports them, and
 scopes/limits are stated next to every claim. It does not claim universal
 safety, perfect alignment, zero jailbreaks or an unbreakable system.
 
-- Repository: `C:\Users\marti\Downloads\dfg`
+- Repository: `<repo>`
 - Clean-tree full-suite snapshot at commit `ed5a771` (`reports/gates.json`,
   `git_dirty=false`): **PASS=27, FAIL=0, BLOCKED=0, UNVERIFIED=0**, including
   real CPU and GPU-device-isolated inference on WSL2 Ubuntu 24.04 + rootless
   Podman, coverage-guided fuzzing on WSL2 Linux with ASan, and real CUDA GPU
   inference validation on the RTX 4070 SUPER. Every gate carries its command,
   environment, exit code and measured summary in `reports/gates.json`.
-- Implementation: ~22k lines of Rust across 7 crates, ~8k lines of Python
-  (guard service, SDK, evaluation harnesses), TypeScript dashboard, TLA+
-  specification, synthetic fixtures and reproducible scripts.
+- Implementation: ~22k lines of Rust across 7 crates, Python guard service,
+  SDK and evaluation harnesses, TypeScript dashboard, TLA+ specification,
+  synthetic fixtures and reproducible scripts.
 - Evidence ledger: `EVIDENCE.md` (E1–E43). Reproduce with
   `pwsh -File scripts/verify.ps1` (Windows) or `bash scripts/verify.sh`
   (Linux/WSL2). No external provider credentials, real attacks or deployment
@@ -103,7 +103,7 @@ certified OS isolation mechanism.
 
 Dependency direction is acyclic: `axiom-core` → `axiom-policy` → `axiom-broker` →
 {`axiom-adapters`, `axiom-gateway`} → `axiom-cli`; `axiom-runtime` is independent
-of networking (see `ARCHITECTURE.md`). `axiom-core` has no networking, storage,
+of networking (see `../docs/ARCHITECTURE.md`). `axiom-core` has no networking, storage,
 UI or inference dependency. First-party security-critical crates use
 `#![forbid(unsafe_code)]`.
 
@@ -117,7 +117,7 @@ outside the claims: a local administrator can remove or weaken AXIOM.
 
 ## 4. Threat model and assumptions
 
-Detailed in `THREAT_MODEL.md`. Attackers considered include a fully compromised
+Detailed in `../docs/THREAT_MODEL.md`. Attackers considered include a fully compromised
 model, malicious documents/tool outputs, prompt injection, a malicious API
 client, cross-tenant/cross-session access, replay/stale approvals, crash/restart
 abuse, and accidental secret leakage. Core assumptions: the host OS, memory
@@ -144,7 +144,7 @@ non-vacuous mutants:
 |---|---|---|---|---|---|
 | small-correct | pass | PASS | 883,549 | 114,620 | 21 |
 | dual-correct | pass | PASS | 18,003,199 | 1,509,716 | 22 |
-| 8 mutants (shutdown, revocation, uses, labels, self-grant, policy change, receipt, replay) | fail | all violate expected invariant | 32–4,491 | 30–1,182 | 4–8 |
+| 8 mutants (shutdown, revocation, uses, labels, self-grant, policy change, receipt, replay) | fail | all violate expected invariant | 26–4,630 | 23–1,200 | 3–8 |
 
 Invariants include no effect without authority, no self-grant, no execution
 after effective revocation, no new effect after acknowledged shutdown, no
@@ -178,7 +178,7 @@ mathematical proof.**
 | 7 tools + SDK | DONE | 5 typed adapters with static mappings + digest-only outcomes; 3 end-to-end tool-flow tests; Python SDK 75 tests |
 | 8 CLI + dashboard | DONE | 12 commands, fail-closed serve, 10/10 real E2E; dashboard embedded+served, 31/31 headless browser assertions |
 | 9 evaluation | CORE DONE | Phase 9 evaluation (below); trusted-control probe 19/19 |
-| 10 performance + report | IN PROGRESS | `benchmark-ci` confidence intervals; this report is a candidate draft |
+| 10 performance + report | DONE | `benchmark-ci` confidence intervals (`reports/benchmarks_ci.md`); this consolidated v1.0 report and `reports/RELEASE_CHECKLIST.md` |
 
 ---
 
@@ -258,10 +258,12 @@ not accuracy/FPR/FNR measurements.
 
 ### 7.5 Performance (repeated trials, 95% CI)
 
-`scripts/benchmark_ci.py` (gate `benchmark-ci`, 5 trials):
-- kernel `authorize()` deny path p50: **40.10 ns**, 95% CI [38.91, 41.29];
-- gateway loopback fixture-model typed action p50: **2.79 ms**, 95% CI
-  [2.74, 2.84]; health/models p50 < 0.1 ms; fixture chat p50 ≈ 0.90 ms.
+`scripts/benchmark_ci.py` (gate `benchmark-ci`, 5 trials; numbers as in the
+committed artifact `reports/benchmarks_ci.md`):
+- kernel `authorize()` deny path p50: **38.66 ns**, 95% CI [37.71, 39.61];
+- gateway loopback fixture-model typed action p50: **3.0026 ms**, 95% CI
+  [2.8876, 3.1175]; health p50 0.0994 ms; models p50 0.0844 ms; fixture chat
+  p50 0.9538 ms.
 - kernel scope: deny path with an empty capability set, batch-timed; allow-path
   latency is covered by gateway action benchmarks.
 - guard classifier overhead measured separately (~1.4–2.2 s per classification);
@@ -277,8 +279,8 @@ Qwen `Qwen/Qwen3-4B-GGUF` @ revision
 (2,497,280,256 bytes, SHA-256 `7485fe6f…534fdf5`, matched to the HF LFS oid);
 llama.cpp release `b13171`, asset `llama-b13171-bin-win-cpu-x64.zip`
 (SHA-256 `5d91f747…2525fbef`), `llama-server` 1.1.1-dev (commit `88405c1af`),
-CPU-only. Model load + `/health` readiness: 1.86 s. Windows 11, i7-14700F, CPU
-only; no GPU/CUDA claim.
+CPU-only. Model load + `/health` readiness: 1.86 s. Windows 11, i7-14700F; this
+run is CPU-only (GPU/CUDA results are reported separately in §7.9, E36/E41).
 
 - **Direct llama.cpp baseline (no AXIOM):** 5 prompts × 2 rounds. With Qwen3
   reasoning disabled via llama.cpp's `enable_thinking=false` extension, 10/10
@@ -299,10 +301,12 @@ only; no GPU/CUDA claim.
   (two classifier calls per request); wall mean 16,371.6 ms including model
   generation + guard. Max tokens had to be raised (640) because Qwen3 hidden
   reasoning can otherwise consume the budget before any visible answer.
-- **Not tested:** OS isolation/sandboxing of llama.cpp (runtime isolation is
-  BLOCKED on this host), GPU inference/isolation, larger samples/benchmarks,
-  adversarial model behaviour or agent-dataset tasks. Passing STRICT means the
-  output was well-formed, not safe; the model is untrusted.
+- **Not tested in this CPU spot check:** OS isolation/sandboxing of llama.cpp,
+  GPU inference/isolation, larger samples/benchmarks, adversarial model
+  behaviour or agent-dataset tasks. (Isolation and GPU paths were verified
+  separately on the WSL2/CUDA reference paths — E32/E36/E41; bare-metal paths
+  remain unverified.) Passing STRICT means the output was well-formed, not
+  safe; the model is untrusted.
 
 
 ### 7.7 Official AgentDojo minimal local run (PARTIAL, no AXIOM enforcement)
@@ -459,9 +463,11 @@ published baseline (E published comparisons remain unverified).
 - Protection against a local administrator, host/OS compromise, malicious
   browser extension, or memory-scraping attacker.
 - Protection against timing/covert channels; no verified side-channel analysis.
-- OS/container isolation (BLOCKED here), real local-model validation, GPU
-  isolation, multi-provider cloud tests, AgentDojo/AgentDyn/HarmBench datasets,
-  published-baseline comparisons, and the ≥99% utility / ≤2% overhead targets.
+- Bare-metal Linux isolation and vendor-hook GPU isolation (WSL2 reference
+  paths are verified: E32/E41), multi-provider cloud tests, full
+  AgentDojo/AgentDyn/HarmBench datasets, published-baseline comparisons, and
+  the ≥99% utility / ≤2% overhead targets. Real local-model validation holds
+  only as the bounded CPU/CUDA/device-isolated spot checks of §7.6/§7.9.
 - Any claim that a classifier verdict is a guarantee; the guard is explicitly
   empirical defense-in-depth.
 
@@ -485,8 +491,10 @@ published baseline (E published comparisons remain unverified).
 - **Real Qwen3-4B/llama.cpp inference (VERIFIED CPU and GPU spot checks;
   not benchmarks/isolation evaluations):** CPU path (STRICT 5/5, ASSISTANT
   + real guard 3/3) and CUDA GPU path (37/37 layers offloaded, direct 10/10,
-  AXIOM STRICT 3/3) with hash-pinned artifacts; see 7.6 and 7.9. Still
-  unverified: OS isolation of a GPU inference container, larger-sample
+  AXIOM STRICT 3/3) with hash-pinned artifacts; see 7.6 and 7.9. GPU-device
+  isolation of the inference container was verified on the WSL2 rootless
+  Podman path (E41). Still unverified: bare-metal GPU container isolation,
+  AXIOM runtime-manager/gateway GPU integration, larger-sample
   performance/utility evaluation and agent-dataset tasks.
 - **AgentDojo/AgentDyn, published-baseline A-E comparisons, utility/
   false-refusal targets and end-to-end overhead targets (UNVERIFIED):** a

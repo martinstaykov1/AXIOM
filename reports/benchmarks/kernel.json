@@ -19,7 +19,7 @@
     "samples": 5
   },
   "mode": "kernel",
-  "policy": "C:\\Users\\marti\\Downloads\\dfg\\policies\\lab.toml",
+  "policy": "<repo>\\policies\\lab.toml",
   "policy_version": "1",
   "scope": "pure authorize() deny path with an empty capability set; no I/O, model, clock or randomness"
 }

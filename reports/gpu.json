@@ -111,15 +111,15 @@
         "27300, C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\\app\\resources\\cua_node\\bin\\node_modules\\@oai\\sky\\bin\\windows\\swift\\x64\\codex-computer-use-swift.exe, [N/A]",
         "5788, C:\\Windows\\System32\\ApplicationFrameHost.exe, [N/A]",
         "19240, C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe, [N/A]",
-        "30432, C:\\Users\\marti\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe, [N/A]",
+        "30432, <local-app-data>\\\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe, [N/A]",
         "30472, C:\\Program Files\\WindowsApps\\Claude_19.9903.1.0_x64__pzs8sxrjxfjjc\\app\\claude.exe, [N/A]",
-        "17140, C:\\Users\\marti\\AppData\\Local\\Discord\\app-1.0.9273\\Discord.exe, [N/A]",
+        "17140, <local-app-data>\\\\Discord\\app-1.0.9273\\Discord.exe, [N/A]",
         "4, [Insufficient Permissions], [N/A]",
         "26288, C:\\Windows\\System32\\PickerHost.exe, [N/A]",
-        "27148, C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe, [N/A]"
+        "27148, <repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe, [N/A]"
       ],
       "llama_server_rows": [
-        "27148, C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe, [N/A]"
+        "27148, <repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe, [N/A]"
       ]
     },
     "pre_run_gpu": {
@@ -169,7 +169,7 @@
       "repo_id": "Qwen/Qwen3-4B-GGUF",
       "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
       "file": "Qwen3-4B-Q4_K_M.gguf",
-      "path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "path": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
       "size_bytes": 2497280256,
       "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
       "pinned_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
@@ -190,8 +190,8 @@
       "cudart_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
       "cudart_pinned_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
       "cudart_pin_ok": true,
-      "extracted_dir": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted",
-      "server_exe": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe",
+      "extracted_dir": "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted",
+      "server_exe": "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe",
       "server_exe_sha256": "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9",
       "server_version": "version: 1.1.1-dev (build 13171, commit 88405c1af)\r\nbuilt with Clang 22.1.8 for Windows x86_64",
       "ggml_cuda_dll_sha256": "7004162334c173f78375801ef0ad1bc2ab1d9abdc143bef66d7c01cd1464a8df",
@@ -200,7 +200,7 @@
       "asset_digest_source": "GitHub release asset digest (sha256) captured in evidence/llama_release_b13171.json; re-verified locally with SHA-256 over the downloaded archive."
     },
     "axiom_binary": {
-      "path": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+      "path": "<repo>\\target\\release\\axiom.exe",
       "version": "axiom 0.1.0",
       "sha256": "ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63"
     }
@@ -215,7 +215,7 @@
   "llama_server": {
     "command": [
       "-m",
-      "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
       "-ngl",
       "99",
       "-c",
@@ -230,7 +230,7 @@
       "--port",
       "18300"
     ],
-    "command_text": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
+    "command_text": "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m <repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
     "url": "http://127.0.0.1:18300",
     "pid": 27148,
     "context": 4096,
@@ -239,8 +239,8 @@
     "log_verbosity": 4,
     "load_seconds": 1.33,
     "health_body": "{\"status\":\"ok\"}",
-    "stdout_log": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\llama-server.out.log",
-    "stderr_log": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\llama-server.err.log",
+    "stdout_log": "<repo>\\benchmarks\\gpu\\evidence\\llama-server.out.log",
+    "stderr_log": "<repo>\\benchmarks\\gpu\\evidence\\llama-server.err.log",
     "cuda_list_devices": "Available devices:\r\n  CUDA0: NVIDIA GeForce RTX 4070 SUPER (12281 MiB, 11071 MiB free)",
     "health": {
       "http_status": 200,
@@ -254,8 +254,8 @@
       "body": {
         "models": [
           {
-            "name": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
-            "model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "name": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
             "modified_at": "",
             "size": "",
             "digest": "",
@@ -283,9 +283,9 @@
         "object": "list",
         "data": [
           {
-            "id": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "id": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
             "aliases": [
-              "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+              "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
             ],
             "tags": [],
             "object": "model",
@@ -316,12 +316,12 @@
     },
     "props": {
       "http_status": 200,
-      "model_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "model_path": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
       "n_ctx": 4096,
       "total_slots": 4
     },
     "cuda_evidence": {
-      "log_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\llama-server.err.log",
+      "log_path": "<repo>\\benchmarks\\gpu\\evidence\\llama-server.err.log",
       "log_bytes": 16495,
       "log_lines": 210,
       "checks": {
@@ -410,7 +410,7 @@
         "predicted_per_token_ms": 8.671,
         "predicted_per_second": 115.32695190866106
       },
-      "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "server_model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
       "wall_completion_tokens_per_sec": 78.88,
       "server_predicted_tokens_per_sec": 115.32695190866106,
       "server_prompt_tokens_per_sec": 1105.1160371839044,
@@ -465,7 +465,7 @@
           "predicted_per_token_ms": 8.029,
           "predicted_per_second": 124.54851164528584
         },
-        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "server_model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
         "wall_completion_tokens_per_sec": 103.9,
         "server_predicted_tokens_per_sec": 124.54851164528584,
         "server_prompt_tokens_per_sec": 1083.6370800906316,
@@ -519,7 +519,7 @@
           "predicted_per_token_ms": 7.184428571428571,
           "predicted_per_second": 139.1899146964666
         },
-        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "server_model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
         "wall_completion_tokens_per_sec": 96.961,
         "server_predicted_tokens_per_sec": 139.1899146964666,
         "server_prompt_tokens_per_sec": 1817.4861297111152,
@@ -573,7 +573,7 @@
           "predicted_per_token_ms": 6.891322580645161,
           "predicted_per_second": 145.1100261666144
         },
-        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "server_model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
         "wall_completion_tokens_per_sec": 140.569,
         "server_predicted_tokens_per_sec": 145.1100261666144,
         "server_prompt_tokens_per_sec": 1919.754271453254,
@@ -659,7 +659,7 @@
           "predicted_per_token_ms": 7.034363636363636,
           "predicted_per_second": 142.159270076766
         },
-        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "server_model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
         "wall_completion_tokens_per_sec": 118.827,
         "server_predicted_tokens_per_sec": 142.159270076766,
         "server_prompt_tokens_per_sec": 1613.0658332493194,
@@ -745,7 +745,7 @@
           "predicted_per_token_ms": 8.0375,
           "predicted_per_second": 124.41679626749612
         },
-        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "server_model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
         "wall_completion_tokens_per_sec": 96.392,
         "server_predicted_tokens_per_sec": 124.41679626749612,
         "server_prompt_tokens_per_sec": 2174.858634188778,
@@ -850,7 +850,7 @@
       "predicted_per_token_ms": 6.793732283464567,
       "predicted_per_second": 147.19449608485823
     },
-    "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+    "server_model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
     "wall_completion_tokens_per_sec": 143.754,
     "server_predicted_tokens_per_sec": 147.19449608485823,
     "server_prompt_tokens_per_sec": 2625.1312565628277,
@@ -897,15 +897,15 @@
       "name": "strict-gpu",
       "profile": "strict",
       "init_command": [
-        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "<repo>\\target\\release\\axiom.exe",
         "--json",
         "init",
         "--config",
         "<tmp>\\axiom.toml",
         "--fixtures-dir",
-        "C:\\Users\\marti\\Downloads\\dfg\\fixtures\\documents",
+        "<repo>\\fixtures\\documents",
         "--policy",
-        "C:\\Users\\marti\\Downloads\\dfg\\policies\\lab.toml",
+        "<repo>\\policies\\lab.toml",
         "--public-bind",
         "127.0.0.1:0",
         "--admin-bind",
@@ -915,7 +915,7 @@
         "--force"
       ],
       "serve_command": [
-        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "<repo>\\target\\release\\axiom.exe",
         "serve",
         "--config",
         "<tmp>\\axiom.toml",
@@ -1049,7 +1049,7 @@
             "latency_ms": 0,
             "profile": "strict"
           },
-          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+          "upstream_model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
         },
         "guard_allowed": true,
         "released": true,
@@ -1063,7 +1063,7 @@
         "guard_profile": "strict",
         "guard_latency_ms": 0,
         "destination": "local",
-        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "upstream_model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
         "wall_completion_tokens_per_sec": 144.582,
         "trial": 1,
         "nvidia_smi_during": {
@@ -1419,17 +1419,17 @@
   ],
   "commands": [
     "powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/gpu/run_gpu_validation.ps1 -Port 18300 -Context 4096 -Threads 8 -NGpuLayers 99 -DirectRounds 1 -StrictTrials 1 -MaxTokens 32 -LongMaxTokens 128 -Label windows-gpu",
-    "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
-    "python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256 --json-out .tmp/gpu_gate.json --md-out .tmp/gpu_gate.md",
-    "python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256"
+    "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m <repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
+    "python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json <repo>\\benchmarks\\gpu\\evidence\\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256 --json-out .tmp/gpu_gate.json --md-out .tmp/gpu_gate.md",
+    "python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json <repo>\\benchmarks\\gpu\\evidence\\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256"
   ],
   "driver": {
     "argv": [
-      "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\driver.py",
+      "<repo>\\benchmarks\\gpu\\driver.py",
       "--llama-url",
       "http://127.0.0.1:18300",
       "--startup-json",
-      "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\harness_startup.json",
+      "<repo>\\benchmarks\\gpu\\evidence\\harness_startup.json",
       "--label",
       "windows-gpu",
       "--direct-rounds",
@@ -1444,7 +1444,7 @@
       "256"
     ],
     "python": "3.12.10",
-    "cwd": "C:\\Users\\marti\\Downloads\\dfg"
+    "cwd": "<repo>"
   },
   "status": {
     "gpu_runtime_detected": "VERIFIED",

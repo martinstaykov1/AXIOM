@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Token/credential scan over the GPU-isolation validation artifacts.
 set -uo pipefail
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+fi
 PATTERN='sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|AXIOM_[A-Z_]*(TOKEN|KEY|SECRET)[A-Z_]*=|api[_-]?key["'"'"'[:space:]]*[:=][[:space:]]*["'"'"']?[A-Za-z0-9]'
 echo "=== scanning deploy/wsl/gpu + reports/gpu_isolation.* for token patterns ==="
 HITS=0

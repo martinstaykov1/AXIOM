@@ -5,7 +5,10 @@
 # Exit codes follow scripts/os_isolation_test.sh: 0 PASS, 1 FAIL, 2 BLOCKED.
 set -uo pipefail
 
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+fi
 WORK="${AXIOM_WSL_WORKDIR:-$HOME/axiom-wsl}"
 
 if [[ ! -f "$WORK/pins.env" ]]; then

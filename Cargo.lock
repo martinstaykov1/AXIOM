@@ -149,7 +149,7 @@ dependencies = [
 
 [[package]]
 name = "axiom-adapters"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "async-trait",
  "axiom-core",
@@ -169,7 +169,7 @@ dependencies = [
 
 [[package]]
 name = "axiom-broker"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "async-trait",
  "axiom-core",
@@ -187,7 +187,7 @@ dependencies = [
 
 [[package]]
 name = "axiom-cli"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "axiom-adapters",
  "axiom-broker",
@@ -212,7 +212,7 @@ dependencies = [
 
 [[package]]
 name = "axiom-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "getrandom 0.4.4",
  "hex",
@@ -227,7 +227,7 @@ dependencies = [
 
 [[package]]
 name = "axiom-gateway"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "async-trait",
  "axiom-adapters",
@@ -258,7 +258,7 @@ dependencies = [
 
 [[package]]
 name = "axiom-policy"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "axiom-core",
  "getrandom 0.4.4",
@@ -277,7 +277,7 @@ dependencies = [
 
 [[package]]
 name = "axiom-runtime"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "axiom-core",
  "serde",

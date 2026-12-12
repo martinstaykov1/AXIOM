@@ -1,4 +1,4 @@
-agentdojo @ file:///C:/Users/marti/Downloads/dfg/benchmarks/agentdojo/.tmp/wheel/agentdojo-0.1.35-py3-none-any.whl
+agentdojo @ file:///<repo>/benchmarks/agentdojo/.tmp/wheel/agentdojo-0.1.35-py3-none-any.whl
 annotated-types==0.8.0
 anthropic==2.20.0
 anyio==4.16.0

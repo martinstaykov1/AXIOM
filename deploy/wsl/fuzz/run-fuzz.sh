@@ -26,7 +26,7 @@
 #      failure, bad plan, repo write guard tripped)
 #
 # Usage (from Windows):
-#   wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/fuzz/run-fuzz.sh
+#   wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/fuzz/run-fuzz.sh
 #
 # Environment overrides (all optional):
 #   AXIOM_REPO                 repo root (default: derived from script location)

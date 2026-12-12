@@ -36,7 +36,7 @@
                       "command":  "cargo clippy --workspace --all-targets -- -D warnings",
                       "exit_code":  0,
                       "duration_seconds":  0.36,
-                      "summary":  "At C:\\Users\\marti\\Downloads\\dfg\\scripts\\verify.ps1:183 char:15 | +     -Action { cargo clippy --workspace --all-targets -- -D warnings } | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `d...get(s) in 0.24s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
+                      "summary":  "At <repo>\\scripts\\verify.ps1:183 char:15 | +     -Action { cargo clippy --workspace --all-targets -- -D warnings } | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `d...get(s) in 0.24s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
                       "blocked_reason":  ""
                   },
                   {
@@ -56,7 +56,7 @@
                       "command":  "cargo build --workspace --release --locked",
                       "exit_code":  0,
                       "duration_seconds":  0.23,
-                      "summary":  "At C:\\Users\\marti\\Downloads\\dfg\\scripts\\verify.ps1:191 char:15 | +     -Action { cargo build --workspace --release --locked } ` | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.19s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
+                      "summary":  "At <repo>\\scripts\\verify.ps1:191 char:15 | +     -Action { cargo build --workspace --release --locked } ` | +               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ |     + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.19s:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |  ",
                       "blocked_reason":  ""
                   },
                   {
@@ -66,7 +66,7 @@
                       "command":  "cargo audit",
                       "exit_code":  0,
                       "duration_seconds":  1.47,
-                      "summary":  "    + CategoryInfo          : NotSpecified: (    Fetching ad...dvisory-db.git`:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |   |       Loaded 1641 security advisories (from C:\\Users\\marti\\.cargo\\advisory-db) |     Updating crates.io index |     Scanning Cargo.lock for vulnerabilities (286 crate dependencies)",
+                      "summary":  "    + CategoryInfo          : NotSpecified: (    Fetching ad...dvisory-db.git`:String) [], RemoteException |     + FullyQualifiedErrorId : NativeCommandError |   |       Loaded 1641 security advisories (from <home>\\.cargo\\advisory-db) |     Updating crates.io index |     Scanning Cargo.lock for vulnerabilities (286 crate dependencies)",
                       "blocked_reason":  ""
                   },
                   {
@@ -86,7 +86,7 @@
                       "command":  "formal/run_axiom.ps1",
                       "exit_code":  0,
                       "duration_seconds":  132.79,
-                      "summary":  "[mutant-skip-receipt] PASS: states=626 distinct=235 depth=6  | [mutant-replay-uncertain] running TLC (fail) ... | [mutant-replay-uncertain] PASS: states=4630 distinct=1200 depth=8  | TLA+ MODEL CHECKING PASSED | Summary: C:\\Users\\marti\\Downloads\\dfg\\formal\\tlc-summary.json | Summary: C:\\Users\\marti\\Downloads\\dfg\\formal\\tlc-summary.md",
+                      "summary":  "[mutant-skip-receipt] PASS: states=626 distinct=235 depth=6  | [mutant-replay-uncertain] running TLC (fail) ... | [mutant-replay-uncertain] PASS: states=4630 distinct=1200 depth=8  | TLA+ MODEL CHECKING PASSED | Summary: <repo>\\formal\\tlc-summary.json | Summary: <repo>\\formal\\tlc-summary.md",
                       "blocked_reason":  ""
                   },
                   {
@@ -96,7 +96,7 @@
                       "command":  "formal/smoke/run_smoke.ps1",
                       "exit_code":  0,
                       "duration_seconds":  9.18,
-                      "summary":  "TLC output written to C:\\Users\\marti\\Downloads\\dfg\\formal\\smoke\\last_run.txt | SMOKE TEST PASSED |   TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802) |   6 states generated, 4 distinct states found, 0 states left on queue. |   Finished in 08s at (2026-12-12 14:29:30) |   wall time: 8.88 s",
+                      "summary":  "TLC output written to <repo>\\formal\\smoke\\last_run.txt | SMOKE TEST PASSED |   TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802) |   6 states generated, 4 distinct states found, 0 states left on queue. |   Finished in 08s at (2026-12-12 14:29:30) |   wall time: 8.88 s",
                       "blocked_reason":  ""
                   },
                   {
@@ -136,7 +136,7 @@
                       "command":  "python tests/browser/dashboard_e2e.py",
                       "exit_code":  0,
                       "duration_seconds":  2.82,
-                      "summary":  "[PASS] mobile_390x844_no_horizontal_overflow -- {\u0027width\u0027: 390, \u0027height\u0027: 844, \u0027scrollWidth\u0027: 390, \u0027clientWidth\u0027: 390} | [PASS] mobile_screenshot_390x844 -- C:\\Users\\marti\\Downloads\\dfg\\reports\\browser_e2e\\auto-mobile-390x844.png | [PASS] gateway_terminated -- exit=1 | [PASS] temp_directory_removed -- C:\\Users\\marti\\Downloads\\dfg\\.tmp\\browser-e2e-py-11ta_shw | 31/31 assertions passed | wrote C:\\Users\\marti\\Downloads\\dfg\\reports\\browser_e2e\\automated_results.json",
+                      "summary":  "[PASS] mobile_390x844_no_horizontal_overflow -- {\u0027width\u0027: 390, \u0027height\u0027: 844, \u0027scrollWidth\u0027: 390, \u0027clientWidth\u0027: 390} | [PASS] mobile_screenshot_390x844 -- <repo>\\reports\\browser_e2e\\auto-mobile-390x844.png | [PASS] gateway_terminated -- exit=1 | [PASS] temp_directory_removed -- <repo>\\.tmp\\browser-e2e-py-11ta_shw | 31/31 assertions passed | wrote <repo>\\reports\\browser_e2e\\automated_results.json",
                       "blocked_reason":  ""
                   },
                   {
@@ -193,7 +193,7 @@
                       "id":  "os-isolation",
                       "name":  "OS isolation (rootless Podman on WSL2 Ubuntu 24.04)",
                       "status":  "PASS",
-                      "command":  "wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/run-isolation-gate.sh",
+                      "command":  "wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/run-isolation-gate.sh",
                       "exit_code":  0,
                       "duration_seconds":  13.85,
                       "summary":  "PASS  engine inspection matches the isolation contract | PASS  in-container probes (non-root, read-only, no network/devices/caps, seccomp) | AXIOM OS-ISOLATION TESTS PASSED | --- gate output end --- | GATE_EXIT=0 | === AXIOM OS-isolation gate (WSL2) end: 2026-12-12T11:32:08Z ===",
@@ -203,7 +203,7 @@
                       "id":  "fuzz-smoke",
                       "name":  "Parser fuzzing (coverage-guided, WSL2 Ubuntu 24.04 + ASan)",
                       "status":  "PASS",
-                      "command":  "wsl.exe -d Ubuntu-24.04 -u axiom -- env \"AXIOM_FUZZ_PLAN=action_proposal=30 policy_toml=30\" \"AXIOM_FUZZ_EVIDENCE_DIR=/home/axiom/axiom-fuzz-work/gate-evidence\" bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/fuzz/run-fuzz.sh",
+                      "command":  "wsl.exe -d Ubuntu-24.04 -u axiom -- env \"AXIOM_FUZZ_PLAN=action_proposal=30 policy_toml=30\" \"AXIOM_FUZZ_EVIDENCE_DIR=/home/axiom/axiom-fuzz-work/gate-evidence\" bash <repo>/deploy/wsl/fuzz/run-fuzz.sh",
                       "exit_code":  0,
                       "duration_seconds":  62.45,
                       "summary":  "runs:      2 | crashes:   0 | status:    PASS (clean_bounded_run) | evidence:  /home/axiom/axiom-fuzz-work/gate-evidence | finished:  2026-12-12T11:33:11Z | RESULT: clean_bounded_run",
@@ -253,7 +253,7 @@
                       "id":  "gpu-isolation",
                       "name":  "GPU device isolation (rootless Podman on WSL2 Ubuntu 24.04)",
                       "status":  "PASS",
-                      "command":  "wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/run-gpu-isolation.sh",
+                      "command":  "wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/gpu/run-gpu-isolation.sh",
                       "exit_code":  0,
                       "duration_seconds":  21.46,
                       "summary":  "NOTE  expected answer text not found in the truncated -n 32 generation; see gate-llama.out | PASS  host nvidia-smi observed GPU memory delta of 2813 MiB during container inference | PASS  no CUDA error text in container inference log | PASS  no credential/token patterns in captured evidence | AXIOM GPU-ISOLATION TESTS PASSED | === AXIOM GPU-isolation gate end: 2026-12-12T11:33:57Z ===",
@@ -266,7 +266,7 @@
                       "command":  "scripts/run_benchmarks.ps1",
                       "exit_code":  0,
                       "duration_seconds":  0.76,
-                      "summary":  "benchmarks: kernel p50=39.0ns (batch 1000); gateway chat p50=0.9983ms; action p50=3.1166ms | reports: C:\\Users\\marti\\Downloads\\dfg\\reports\\benchmarks.json",
+                      "summary":  "benchmarks: kernel p50=39.0ns (batch 1000); gateway chat p50=0.9983ms; action p50=3.1166ms | reports: <repo>\\reports\\benchmarks.json",
                       "blocked_reason":  ""
                   },
                   {

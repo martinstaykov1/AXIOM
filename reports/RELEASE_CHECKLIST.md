@@ -14,7 +14,7 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Rust stable edition 2024, Cargo workspace | DONE | pinned 1.99.0; 7 crates; `cargo test --workspace --locked` 247 tests |
+| Rust stable edition 2024, Cargo workspace | DONE | pinned 1.99.0; 7 crates; `cargo test --workspace --locked` 254 tests (249 at the v1.0 sign-off snapshot + 5 publication-audit regression tests) |
 | Axum/Tokio/Tower/Tower-HTTP | DONE | gateway; rate/limit/trace/cors layers |
 | Reqwest+Rustls | DONE | adapters + CLI; synthetic-CA TLS test; redirect refusal |
 | Serde/Serde JSON/TOML/Thiserror | DONE | all crates |
@@ -37,7 +37,7 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 |---|---|---|
 | Study primary research (CaMeL, Fides, GSAI, AI Control, seL4, AgentDojo, AgentDyn, HarmBench, OWASP, NIST) | DONE | `RESEARCH.md` (41 sources); contradictory results discussed |
 | RESEARCH/THREAT_MODEL/ARCHITECTURE/SPECIFICATION/PLAN/EVIDENCE | DONE | all present; docs gate requires them |
-| Attackers, trust boundaries, assumptions, invariants, exclusions, baselines | DONE | `THREAT_MODEL.md` incl. appendices A–G |
+| Attackers, trust boundaries, assumptions, invariants, exclusions, baselines | DONE | `../docs/THREAT_MODEL.md` incl. appendices A–G |
 | Genuine novelty vs existing work | DONE | `RESEARCH.md`; FINAL_REPORT §2 |
 
 ## 3. Repository
@@ -46,7 +46,7 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 |---|---|---|
 | 7-crate Cargo workspace | DONE | `crates/` |
 | guard/, sdk/python/, dashboard/, policies/, formal/, benchmarks/, tests/, fixtures/, deploy/, scripts/, reports/, docs/ | DONE | all present |
-| Acyclic dependencies; core free of networking/UI/inference/storage | DONE | `ARCHITECTURE.md` §3; `cargo tree` |
+| Acyclic dependencies; core free of networking/UI/inference/storage | DONE | `../docs/ARCHITECTURE.md` §3; `cargo tree` |
 | `#![forbid(unsafe_code)]` in first-party security code; minimal TCB | DONE | every crate forbids unsafe; TCB documented |
 | Static analysis | DONE | clippy `-D warnings`; cargo-audit/deny gates |
 
@@ -145,7 +145,7 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 | Synthetic HTTPS upstream → real providers only when authorized | PARTIAL | synthetic-CA HTTPS upstream PASS; real providers UNVERIFIED (no credentials/budget) |
 | Real local Qwen inference; mock success never counts | DONE (CPU, CUDA GPU, and GPU-device-isolated container spot checks) | real pinned Qwen3-4B-Q4_K_M via llama.cpp b13171: CPU direct + AXIOM STRICT 5/5 + ASSISTANT/real-guard 3/3; CUDA GPU direct 10/10 + AXIOM STRICT 3/3 (E31/E36); in-container GPU 37/37 layers at 144.8 tok/s (E41); small samples, not benchmarks |
 | Compare A unprotected / B prompt-based / C AXIOM / D AXIOM+assistant / E published baselines | PARTIAL | A/B synthetic lab baselines + C/D real evaluated; E published baselines UNVERIFIED |
-| Measure unauthorized effects/leakage, harmful rate, task completion, false refusal, latency percentiles, kernel latency, tokens/s, CPU/GPU/RAM/VRAM, extra cost | PARTIAL | unauthorized/leakage/completion/false-refusal/latency/kernel latency measured; real-model TTFT/tokens-per-second/GPU/VRAM UNVERIFIED |
+| Measure unauthorized effects/leakage, harmful rate, task completion, false refusal, latency percentiles, kernel latency, tokens/s, CPU/GPU/RAM/VRAM, extra cost | PARTIAL | unauthorized/leakage/completion/false-refusal/latency/kernel latency measured; real-model tokens/s and GPU offload measured in spot checks (E31/E36/E41; small samples, not benchmarks); systematic TTFT/RAM/VRAM/cost accounting UNVERIFIED |
 | Repeated trials + CIs; preserve raw; separate security/availability/utility | DONE | evaluation Wilson CIs; benchmark-ci Student-t CIs; raw JSON preserved |
 | Targets zero unauthorized effects, ≥99% relative legitimate performance, ≤2% overhead (hypotheses) | PARTIAL | zero unauthorized effects in the defined synthetic suite (C 0/42); utility/overhead targets NOT evaluated (conservative default and ~6.5 s guard latency disclosed) |
 
@@ -168,10 +168,12 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 
 ## 16. Build order
 
-Phases 1–9 core DONE with executable acceptance tests (Phase 4 real isolation
-BLOCKED, Phase 9 real-model/agent datasets UNVERIFIED); Phase 10 IN PROGRESS
-(performance CIs + this checklist + FINAL_REPORT draft). Earlier passing gates
-are preserved in every round.
+Phases 1–10 DONE for v1.0 with executable acceptance tests: Phase 4 isolation
+VERIFIED on the WSL2 Ubuntu reference path (bare-metal unverified), Phase 9
+real-model spot checks VERIFIED (full datasets UNVERIFIED), Phase 10
+performance CIs + this checklist + FINAL_REPORT complete. Earlier passing
+gates are preserved in every round. Accepted UNVERIFIED limitations are
+listed below and in `docs/LIMITATIONS.md`.
 
 ## 17. Release automation
 

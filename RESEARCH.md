@@ -435,7 +435,7 @@ mitigations. The December 2025 Top 10 for Agentic Applications is a peer-reviewe
 industry experts; the official overview lists categories including ASI02 Tool Misuse and Exploitation, ASI04 Agentic Supply Chain Vulnerabilities, and ASI09 Human-Agent Trust Exploitation.
 **Key verified claims.** Titles, versions and dates of both documents; the agentic Top 10 release date; the three ASI category titles above. The full ten-category list was not verified and is
 not asserted.
-**Implication for AXIOM.** These provide an external taxonomy for THREAT_MODEL.md and a mapping table from controls to recognized risks (tool misuse, privilege abuse, trust exploitation).
+**Implication for AXIOM.** These provide an external taxonomy for docs/THREAT_MODEL.md and a mapping table from controls to recognized risks (tool misuse, privilege abuse, trust exploitation).
 AXIOM should cite the mapping rather than claim alignment without a crosswalk.
 
 ### 3.25 NIST AI RMF 1.0 and the Generative AI Profile (AI 600-1)

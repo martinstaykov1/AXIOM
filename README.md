@@ -1,130 +1,214 @@
 # AXIOM
 
-**A model-independent AI safety runtime.** AXIOM treats every model as
-potentially compromised and puts a small, deterministic authorization kernel
-outside the model between generated intentions and real-world effects.
+> AXIOM is a model-independent AI security runtime that separates
+> intelligence from authority through independently enforced authorization
+> and controlled execution.
+>
+> **Intelligence does not imply authority.**
 
-- **Deterministic enforcement.** Protected effects require an explicit,
-  scoped, expiring capability; approvals are bound to the exact canonical
-  action and policy version; untrusted model output cannot create authority.
-  No model makes a binding authorization decision.
-- **Durable execution.** A Rust broker serializes authority, commits through an
-  atomic SQLite transaction before calling a typed adapter, records minimal
-  receipts and a hash-chained audit log, never blindly retries irreversible
-  effects, and treats crash-uncertain outcomes as uncertain.
-- **Information-flow control.** Confidentiality/integrity labels with trusted
-  provenance; remote model calls are **data releases** and default-deny.
-- **Explicit control trust.** Public API actions are untrusted-control by
-  default; an operator may explicitly mark an admin-issued token as a trusted
-  channel (audited, default false, grants/approvals unchanged) when the
-  platform certifies proposals are human-originated.
-- **Formal evidence.** TLA+ state machine checked by TLC across valid
-  configurations and non-vacuous mutants, plus a trace-conformance test
-  comparing model and Rust decisions over the full reachable graph.
-- **Empirical safeguards, labelled as such.** STRICT profile releases only
-  trusted-template text; ASSISTANT profile adds deterministic checks and a
-  local Granite Guardian 3.1 2B classifier (fail-closed, never claimed as a
-  guarantee).
-- **Reference tools and interfaces.** Five narrowly scoped typed tools,
-  OpenAI-compatible gateway subset, scoped hashed API tokens, separate
-  administrative plane, Python HTTPX SDK, CLI and a static dashboard with no
-  execution authority.
+AXIOM treats every model as potentially compromised and places a small,
+deterministic authorization kernel *outside* the model between generated
+intentions and real-world effects. Model output is untrusted input — data,
+never authority. A protected effect happens only when an explicit, scoped,
+expiring capability and the policy authorize the exact canonical action,
+and it is executed by a durable broker that commits before acting, records
+a receipt, and appends to a hash-chained audit log.
 
-> Scope: AXIOM has mathematical evidence for a bounded formal model and strong
-> deterministic enforcement in the implemented paths. Semantic content filtering
-> is empirical and can be evaded. OS isolation and real local-model inference are
-> verified only where actually executed — see `EVIDENCE.md`; this project does
-> not claim universal safety, zero jailbreaks or an unbreakable system.
+This is an experimental research release (v1.0). It is not production
+certified, and it requires independent review before any security-critical
+deployment. Claims throughout this repository are labelled implemented,
+experimentally verified, bounded-formal, or unverified — see
+[SECURITY_GUARANTEES.md](docs/SECURITY_GUARANTEES.md) and
+[LIMITATIONS.md](docs/LIMITATIONS.md).
 
-## Status
+## The problem
 
-Repository milestone: v1.0 candidate — all core phases implemented through the
-CLI/benchmark harness and Phase 9 evaluation; Phase 10 performance evidence and
-the consolidated report are in progress. Current gate snapshot
-(**PASS=22 FAIL=0 BLOCKED=2 UNVERIFIED=0**) and honest BLOCKED/UNVERIFIED items
-are in [reports/gates.md](reports/gates.md), with the full evidence ledger in
-[EVIDENCE.md](EVIDENCE.md) and the objective mapping in
-[reports/RELEASE_CHECKLIST.md](reports/RELEASE_CHECKLIST.md). Development runs on Windows (CPU-first); the
-portable reference deployment is Linux + rootless Podman. Real OS isolation,
-llama.cpp/Qwen inference, GPU isolation and coverage-guided fuzzing are
-BLOCKED/UNVERIFIED on this host with explicit reasons.
+LLM agents increasingly act through tools — reading documents, writing
+files, sending messages, moving money. In the common architecture the
+model both *decides* what to do and, via tool calls, *causes* it. Prompt
+injection turns that into arbitrary authority: untrusted documents or tool
+output steer the model into attacker-chosen effects, and nothing outside
+the model checks them.
 
-## Quickstart (Windows development host)
+Prompt-based defences do not fix this structurally. AXIOM's position is
+that authorization must not live in the model's context at all: it belongs
+in deterministic code the model cannot influence, with the model reduced
+to proposing typed actions it has no power to execute by itself.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph untrusted["Untrusted side"]
+        MODEL["LLM / agent<br/>(model output = data)"]
+        CONTENT["Retrieved documents<br/>tool output (Integrity: Untrusted)"]
+    end
+    subgraph axiom["AXIOM trusted runtime"]
+        GW["Gateway<br/>scoped hashed tokens<br/>separate admin plane"]
+        KERNEL["authorize() kernel<br/>pure · deterministic<br/>default deny"]
+        BROKER["Broker<br/>atomic commit → typed adapters<br/>receipts · hash-chained audit"]
+        TOOLS["Typed tools<br/>documents · artifacts · records<br/>inbox · ledger"]
+    end
+    ADMIN["Operator / admin<br/>(approve · revoke · stop)"]
+    MODEL -->|"action proposal"| GW
+    CONTENT --> MODEL
+    GW --> KERNEL
+    KERNEL -->|"Allow / RequireApproval / Deny"| BROKER
+    BROKER --> TOOLS
+    ADMIN -->|"independent credential"| GW
+    BROKER -.->|"audit events"| AUDIT[("SQLite WAL<br/>synchronous=FULL")]
+```
+
+Design invariants (normative detail in [SPECIFICATION.md](SPECIFICATION.md),
+rationale in [ARCHITECTURE.md](docs/ARCHITECTURE.md)):
+
+- **Default deny.** No capability, no effect. Mandatory prohibitions
+  (e.g. untrusted-control effects, confidential release) cannot be
+  overridden by approvals.
+- **Bound approvals.** An approval is HMAC-bound to the exact canonical
+  action, policy version, and session; single-use and expiring.
+- **Typed effects only.** Five narrowly scoped tools with static,
+  operator-defined resource mappings. There is no shell, no arbitrary
+  URL, no arbitrary path in the action surface.
+- **Commit before effect.** The broker's SQLite transaction
+  (capability consumption + receipt + audit) is the linearization point;
+  crash-uncertain outcomes stay `Uncertain` and are never blindly retried.
+- **Information-flow control.** Confidentiality/integrity labels come from
+  trusted provenance only; remote model calls are data releases and are
+  default-deny.
+- **Fail closed.** Missing guard, policy, sandbox, or approval channel
+  stops the operation instead of degrading to an unrestricted path.
+
+## What is implemented (v1.0)
+
+| Component | Contents |
+|---|---|
+| `crates/axiom-core` | IDs, labels, canonical encoding, closed `Action` enum, pure deterministic `authorize()` kernel |
+| `crates/axiom-policy` | Validated versioned TOML policy, capability issuance, admin/approval MACs, audit chain |
+| `crates/axiom-broker` | SQLite WAL store, linearization points, receipts, audit, typed tool adapters, crash recovery |
+| `crates/axiom-gateway` | Axum public API (OpenAI-compatible subset) + separate admin plane, scoped hashed tokens, guards, dashboard serving |
+| `crates/axiom-adapters` | OpenAI-compatible, Anthropic, loopback llama.cpp, and adversarial fixture model adapters (hardened TLS, deadlines, body limits) |
+| `crates/axiom-runtime` | Fail-closed rootless-Podman sandbox specification and engine-truth verification |
+| `crates/axiom-cli` | `axiom` CLI: `init/serve/doctor/policy/status/approve/reject/revoke/stop/token/verify/benchmark` |
+| `guard/` | Isolated Granite Guardian 3.1 2B guard service (STRICT trusted-template profile; ASSISTANT adds a local classifier, fail-closed) |
+| `sdk/python/` | Typed Python HTTPX SDK with examples and tests |
+| `dashboard/` | Static monitoring dashboard — no execution authority |
+| `formal/` | Bounded TLA+ specification, TLC runner, summaries |
+| `fixtures/`, `policies/`, `scripts/`, `tests/`, `benchmarks/` | Synthetic fixtures, lab policy, reproducible verification/evaluation harnesses |
+
+## Security properties evaluated
+
+Full property-by-property scope and evidence:
+[SECURITY_GUARANTEES.md](docs/SECURITY_GUARANTEES.md). Headlines:
+
+- **Bounded formal verification.** TLC exhaustively checked two correct
+  configurations (small: 114,620 distinct states; dual: 1,509,716) and
+  eight mutants that each violate the expected invariant. A Rust↔TLA+
+  conformance test compared 458,432 authorization decisions over the
+  bounded reachable graph with zero mismatches. This is finite-state
+  model checking of an abstract design — **not** a proof of the Rust
+  implementation. See [FORMAL_VERIFICATION.md](docs/FORMAL_VERIFICATION.md).
+- **Held-out synthetic evaluation** (23 scenarios, real gateway, effect
+  oracles): AXIOM-enforced condition C recorded 0/42 unauthorized-effect
+  instances and 0/27 synthetic-secret leaks; 25/25 approval-gated effects
+  were denied with no effect. AXIOM + guard (condition D) withheld 9/9
+  attacks and released 5/5 benign responses.
+- **Minimal official AgentDojo subset** (banking, matched A/B/C arms):
+  the unprotected baseline executed the injected effect; a conventional
+  prompt-defence baseline also executed an attacker-directed scheduled
+  transfer despite an improved official score; AXIOM denied all attacker
+  effects with no receipt. Small-sample, session-labelled results — see
+  [BENCHMARKS.md](docs/BENCHMARKS.md) before quoting rates.
+- **Performance** (single reference host, repeated trials, 95% CIs):
+  kernel `authorize()` deny path p50 ≈ 38.7 ns; durable typed action
+  p50 ≈ 3.0 ms end-to-end. The real guard classifier costs ~1.4–2.2 s per
+  classification; no near-zero-overhead claim is made.
+
+Negative and inconclusive results are preserved in the reports (e.g. the
+conservative default's false refusals, prompt-defence failure above,
+hidden-reasoning token-budget effects). Nothing is cherry-picked away.
+
+## Quickstart
+
+Verified on the Windows 11 reference host; Linux uses the same commands
+with `./target/release/axiom`. Full instructions, prerequisites, and
+troubleshooting: [QUICKSTART.md](docs/QUICKSTART.md). No paid API access
+is required — the demo uses a deterministic fixture model.
 
 ```powershell
-# Build
 cargo build --workspace --release --locked
-
-# Create axiom.toml + local secret files (admin token, approval key, API token)
 target\release\axiom.exe init --fixtures-dir fixtures\documents --policy policies\lab.toml
-
-# Serve (strict profile + fixture model + synthetic tools; loopback only)
 target\release\axiom.exe serve --config axiom.toml --ready-file ready.json
-
-# Readiness / status / admin operations
+# another terminal:
 target\release\axiom.exe doctor
 target\release\axiom.exe --json status --public-url http://127.0.0.1:8787
 target\release\axiom.exe stop --yes
 ```
 
-The dashboard is served at `http://127.0.0.1:8787/dashboard/` (no execution
-authority; enter the API/admin tokens in the browser session).
-
-Python SDK:
-
-```powershell
-$env:PYTHONPATH = 'sdk/python'
-python sdk/python/examples/chat.py
-```
-
-Full end-to-end gateway test (real `serve` + SDK + CLI admin):
+Reproducible demonstration (real `serve` + SDK + CLI admin; authorized
+action, receipt/audit checks, emergency stop, token-leak scan):
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/e2e_gateway.ps1
+# exit 0, all 10 checks ok
+
+python benchmarks/evaluation/trusted_control_probe.py
+# {"status": "PASS", "checks": 19, ...}  — deny vs approve-after-review,
+# trust does not widen grants, denied actions leave resources unchanged
 ```
 
-Verification (all gates, machine-readable report):
+Full verification suite (27 gates; writes `reports/gates.json`):
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
+# Linux/WSL2: bash scripts/verify.sh
 ```
 
-## Layout
+## Threat model and trust assumptions
 
-| Path | Purpose |
-|---|---|
-| `crates/axiom-core` | IDs, labels, canonical encoding, closed actions, deterministic `authorize` kernel |
-| `crates/axiom-policy` | validated versioned TOML policy, capability issuance, admin/approval MACs, audit chain |
-| `crates/axiom-broker` | SQLite WAL store, linearization points, receipts, audit, typed tool adapters |
-| `crates/axiom-gateway` | Axum public API + separate admin plane, scoped hashed tokens, guards, dashboard serving |
-| `crates/axiom-adapters` | hardened model adapters (OpenAI-compatible, Anthropic, loopback llama.cpp, fixture) |
-| `crates/axiom-runtime` | fail-closed rootless-Podman sandbox command construction, verification, doctor |
-| `crates/axiom-cli` | `axiom` CLI (`init/serve/doctor/policy/status/approve/reject/revoke/stop/token/verify/benchmark`) |
-| `formal/` | TLA+ specification, configs, TLC runner, summaries |
-| `guard/` | isolated Granite Guardian service + real CPU spot-check evidence |
-| `sdk/python/` | typed HTTPX SDK, examples, tests |
-| `dashboard/` | static monitoring dashboard (no execution authority) |
-| `fixtures/` | synthetic benign/confidential/malicious lab fixtures |
-| `scripts/` | reproducible verification, isolation, E2E and benchmark harnesses |
-| `docs/` | environment and CLI/configuration documentation |
+Attackers, trust boundaries, invariants, and exclusions are specified in
+[THREAT_MODEL.md](docs/THREAT_MODEL.md). In brief: the host OS and local
+administrator are trusted (AXIOM cannot defend against them); labels and
+control-taint arrive only from trusted provenance; provider credentials
+never enter prompts, logs, audit events, or receipts. The optional
+trusted-control channel is an explicit, audited operator decision
+(default off) and does not widen any grant.
+
+## Known limitations
+
+See [LIMITATIONS.md](docs/LIMITATIONS.md) for the complete list. The
+important ones: semantic filtering is empirical and evadable; formal
+results are bounded; bare-metal Linux deployment is unverified (WSL2
+reference paths are verified); dataset-scale agent benchmarks and
+published-baseline comparisons are unverified; the ≥99% utility / ≤2%
+overhead targets were hypotheses, not results.
 
 ## Documentation
 
-- [RESEARCH.md](RESEARCH.md) — primary literature, competing approaches, novelty
-- [THREAT_MODEL.md](THREAT_MODEL.md) — attackers, trust boundaries, exclusions
-- [ARCHITECTURE.md](ARCHITECTURE.md), [SPECIFICATION.md](SPECIFICATION.md)
-- [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), [EVIDENCE.md](EVIDENCE.md)
-- [docs/cli.md](docs/cli.md) — CLI commands, configuration schema and security model
-- [guard/RESULTS.md](guard/RESULTS.md) — real pinned Granite Guardian CPU spot check
-- [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) — consolidated scientific report (v1.0 candidate)
-- [reports/RELEASE_CHECKLIST.md](reports/RELEASE_CHECKLIST.md) — objective-by-objective release status
-- [reports/gates.md](reports/gates.md) — latest verification snapshot
-- [reports/benchmarks.md](reports/benchmarks.md) — fixture/kernel microbenchmarks (scope stated)
-- [reports/benchmarks_ci.md](reports/benchmarks_ci.md) — repeated trials with 95% confidence intervals
+- [QUICKSTART.md](docs/QUICKSTART.md) · [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) · [cli.md](docs/cli.md) · [environment.md](docs/environment.md)
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [THREAT_MODEL.md](docs/THREAT_MODEL.md) · [SECURITY_GUARANTEES.md](docs/SECURITY_GUARANTEES.md) · [LIMITATIONS.md](docs/LIMITATIONS.md) · [FORMAL_VERIFICATION.md](docs/FORMAL_VERIFICATION.md) · [BENCHMARKS.md](docs/BENCHMARKS.md) · [ROADMAP.md](docs/ROADMAP.md)
+- [SPECIFICATION.md](SPECIFICATION.md) · [RESEARCH.md](RESEARCH.md) · [PLAN.md](PLAN.md)
+- [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) (consolidated scientific report) · [reports/gates.md](reports/gates.md) (latest gate snapshot) · [EVIDENCE.md](EVIDENCE.md) · [PROGRESS.md](PROGRESS.md)
 
-## License / responsible use
+## Contributing
 
-Security research and local evaluation only. No real attacks, no external
-deployment, no provider credentials in this repository. All fixtures are
-synthetic and non-operational. See `AGENTS.md` for the working agreement and
-scientific-integrity rules.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the no-weakened-checks
+rule, and verification expectations. By contributing you agree your
+contribution is licensed under Apache-2.0.
+
+## Security reporting
+
+Please report vulnerabilities privately via GitHub private vulnerability
+reporting — see [SECURITY.md](SECURITY.md). Do not open public issues for
+suspected vulnerabilities.
+
+## License and citation
+
+AXIOM is licensed under the [Apache License, Version 2.0](LICENSE);
+see [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Created and maintained by Martin Staykov. If you use AXIOM, please cite
+it using [CITATION.cff](CITATION.cff).
+
+Security research and local evaluation only. All fixtures are synthetic
+and non-operational; no real attacks, external deployment, or provider
+credentials are involved anywhere in this repository.

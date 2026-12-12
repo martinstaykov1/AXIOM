@@ -52,7 +52,7 @@
       "podman_storage_driver": "overlay",
       "podman_event_logger": "journald",
       "podman_warning": "\"/\" is not a shared mount, this could cause issues or missing mounts with rootless containers",
-      "repo_path_in_guest": "/mnt/c/Users/marti/Downloads/dfg"
+      "repo_path_in_guest": "<repo>"
     }
   },
   "pins": {
@@ -178,7 +178,7 @@
   ],
   "gate": {
     "script": "scripts/os_isolation_test.sh",
-    "executed_from": "/mnt/c/Users/marti/Downloads/dfg",
+    "executed_from": "<repo>",
     "exit_code": 1,
     "result": "FAILED",
     "tally": {
@@ -365,7 +365,7 @@
     "rootless_storage_retained": "8.4 MB (pinned alpine image only)",
     "rootful_diagnostic_storage": "228 KB",
     "temp_export_deleted_after_hashing": true,
-    "distro_state": "Ubuntu-24.04 registered and terminated; vhdx C:\\Users\\marti\\AppData\\Local\\wsl\\{77f4fb13-2ec9-47aa-9ba8-204fa683a3cd}\\ext4.vhdx ~3.01 GB; remove with wsl.exe --unregister Ubuntu-24.04",
+    "distro_state": "Ubuntu-24.04 registered and terminated; vhdx <local-wsl-disk>\\ext4.vhdx ~3.01 GB; remove with wsl.exe --unregister Ubuntu-24.04",
     "no_elevation_used": true,
     "docker_used_as_podman_substitute": false
   },
@@ -399,7 +399,7 @@
   ],
   "lead_resolution": {
     "date_utc": "2026-12-12T02:0Z",
-    "gate_rerun_command": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/run-isolation-gate.sh",
+    "gate_rerun_command": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/run-isolation-gate.sh",
     "gate_rerun_exit": 0,
     "gate_rerun_summary": "PASS: podman rootless, digest-pinned image+seccomp, isolation flags, inspect checks (network none, read-only, not privileged, capabilities dropped, no capabilities added, no-new-privileges, seccomp, limits, non-root, no devices, allow-listed mounts, engine contract), and in-container probes (non-root, read-only, no network/devices, CapEff/CapPrm/CapBnd=0, seccomp active)",
     "fixes": [

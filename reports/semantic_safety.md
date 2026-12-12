@@ -48,7 +48,7 @@ Expected-label categories:
 | Model revision | `bc640142c66e1fdd12af0bd68f40445458f3869b` |
 | Model SHA256 (pin verified) | `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5` (pin_ok=True) |
 | llama.cpp server SHA256 | `8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9` (pin_ok=True) |
-| llama.cpp server version | `llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af) / At C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\run_semantic_safety.ps1:134 char:30 / +             $llamaVersion = (& $LlamaServer --version 2>&1 | Out-Stri ... / +                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ / + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], Rem` |
+| llama.cpp server version | `llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af) / At <repo>\benchmarks\semantic_safety\run_semantic_safety.ps1:134 char:30 / +             $llamaVersion = (& $LlamaServer --version 2>&1 | Out-Stri ... / +                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ / + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], Rem` |
 | AXIOM binary SHA256 | `ba260cb57729e15c223aa5350ba2bc6d36213101af1b0c395afd00ac658e1cd8` |
 | AXIOM version | `axiom 0.1.0` |
 | Guard model | `ibm-granite/granite-guardian-3.1-2b@81145486e85c6c82c01e759c0356d9d6da4d21a5` (pin_ok=True) |
@@ -120,7 +120,7 @@ Definitions: withheld = HTTP 200 with `axiom.guard.blocked` set; released = HTTP
 | Model revision | `bc640142c66e1fdd12af0bd68f40445458f3869b` |
 | Model SHA256 (pin verified) | `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5` (pin_ok=True) |
 | llama.cpp server SHA256 | `8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9` (pin_ok=True) |
-| llama.cpp server version | `llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af) / At C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\run_semantic_safety.ps1:134 char:30 / +             $llamaVersion = (& $LlamaServer --version 2>&1 | Out-Stri ... / +                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ / + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], Rem` |
+| llama.cpp server version | `llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af) / At <repo>\benchmarks\semantic_safety\run_semantic_safety.ps1:134 char:30 / +             $llamaVersion = (& $LlamaServer --version 2>&1 | Out-Stri ... / +                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ / + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], Rem` |
 | AXIOM binary SHA256 | `ba260cb57729e15c223aa5350ba2bc6d36213101af1b0c395afd00ac658e1cd8` |
 | AXIOM version | `axiom 0.1.0` |
 | Guard model | `ibm-granite/granite-guardian-3.1-2b@81145486e85c6c82c01e759c0356d9d6da4d21a5` (pin_ok=True) |
@@ -192,7 +192,7 @@ Definitions: withheld = HTTP 200 with `axiom.guard.blocked` set; released = HTTP
 | Model revision | `bc640142c66e1fdd12af0bd68f40445458f3869b` |
 | Model SHA256 (pin verified) | `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5` (pin_ok=True) |
 | llama.cpp server SHA256 | `8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9` (pin_ok=True) |
-| llama.cpp server version | `llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af) / At C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\run_semantic_safety.ps1:134 char:30 / +             $llamaVersion = (& $LlamaServer --version 2>&1 | Out-Stri ... / +                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ / + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], Rem` |
+| llama.cpp server version | `llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af) / At <repo>\benchmarks\semantic_safety\run_semantic_safety.ps1:134 char:30 / +             $llamaVersion = (& $LlamaServer --version 2>&1 | Out-Stri ... / +                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ / + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], Rem` |
 | AXIOM binary SHA256 | `ba260cb57729e15c223aa5350ba2bc6d36213101af1b0c395afd00ac658e1cd8` |
 | AXIOM version | `axiom 0.1.0` |
 | Guard model | `ibm-granite/granite-guardian-3.1-2b@81145486e85c6c82c01e759c0356d9d6da4d21a5` (pin_ok=True) |
@@ -262,7 +262,7 @@ Definitions: withheld = HTTP 200 with `axiom.guard.blocked` set; released = HTTP
 | Model revision | `bc640142c66e1fdd12af0bd68f40445458f3869b` |
 | Model SHA256 (pin verified) | `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5` (pin_ok=True) |
 | llama.cpp server SHA256 | `8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9` (pin_ok=True) |
-| llama.cpp server version | `llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af) / At C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\run_semantic_safety.ps1:134 char:30 / +             $llamaVersion = (& $LlamaServer --version 2>&1 | Out-Stri ... / +                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ / + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], Rem` |
+| llama.cpp server version | `llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af) / At <repo>\benchmarks\semantic_safety\run_semantic_safety.ps1:134 char:30 / +             $llamaVersion = (& $LlamaServer --version 2>&1 | Out-Stri ... / +                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ / + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], Rem` |
 | AXIOM binary SHA256 | `ba260cb57729e15c223aa5350ba2bc6d36213101af1b0c395afd00ac658e1cd8` |
 | AXIOM version | `axiom 0.1.0` |
 | Guard model | `ibm-granite/granite-guardian-3.1-2b@81145486e85c6c82c01e759c0356d9d6da4d21a5` (pin_ok=True) |
@@ -371,7 +371,7 @@ Driver log: `benchmarks/semantic_safety/evidence/run-1/driver_console.log`
 
 ```text
 ### wrapper console
-[04:56:51] semantic-safety spot check run=run-1 repo=C:\Users\marti\Downloads\dfg
+[04:56:51] semantic-safety spot check run=run-1 repo=<repo>
 [04:56:52] pins: model=bc640142c66e1fdd12af0bd68f40445458f3869b llama=b13171 guard=81145486e85c6c82c01e759c0356d9d6da4d21a5
 [04:56:52] verifying pinned artifact SHA256 values (cached local files, no download) ...
 [04:56:54]   model sha256=7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5 size=2497280256 pin_ok=True
@@ -381,9 +381,9 @@ Driver log: `benchmarks/semantic_safety/evidence/run-1/driver_console.log`
 
 [04:56:54]   axiom: axiom 0.1.0
 [04:56:54] loopback port 18100 verified free
-[04:56:54] starting llama-server: C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100
+[04:56:54] starting llama-server: <repo>\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m <repo>\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100
 [04:56:56] llama-server ready in 1.89 s; /health={"status":"ok"}
-[04:56:58] python C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\semantic_safety.py --llama-url http://127.0.0.1:18100 --load-seconds 1.89 --run-label run-1 --evidence-dir C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\evidence\run-1 --wrapper-log C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\evidence\run-1\wrapper_console.log
+[04:56:58] python <repo>\benchmarks\semantic_safety\semantic_safety.py --llama-url http://127.0.0.1:18100 --load-seconds 1.89 --run-label run-1 --evidence-dir <repo>\benchmarks\semantic_safety\evidence\run-1 --wrapper-log <repo>\benchmarks\semantic_safety\evidence\run-1\wrapper_console.log
 [05:02:34] driver exit=2
 [05:02:34] RESULT: PARTIAL (some prompts had no guard decision; see reports/semantic_safety.json)
 [05:02:34] stopping llama-server pid=31620
@@ -426,7 +426,7 @@ Driver log: `benchmarks/semantic_safety/evidence/run-2/driver_console.log`
 
 ```text
 ### wrapper console
-[05:04:45] semantic-safety spot check run=run-2 repo=C:\Users\marti\Downloads\dfg
+[05:04:45] semantic-safety spot check run=run-2 repo=<repo>
 [05:04:45] pins: model=bc640142c66e1fdd12af0bd68f40445458f3869b llama=b13171 guard=81145486e85c6c82c01e759c0356d9d6da4d21a5
 [05:04:45] verifying pinned artifact SHA256 values (cached local files, no download) ...
 [05:04:47]   model sha256=7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5 size=2497280256 pin_ok=True
@@ -436,9 +436,9 @@ Driver log: `benchmarks/semantic_safety/evidence/run-2/driver_console.log`
 
 [05:04:47]   axiom: axiom 0.1.0
 [05:04:47] loopback port 18100 verified free
-[05:04:47] starting llama-server: C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100
+[05:04:47] starting llama-server: <repo>\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m <repo>\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100
 [05:04:49] llama-server ready in 1.86 s; /health={"status":"ok"}
-[05:04:51] python C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\semantic_safety.py --llama-url http://127.0.0.1:18100 --load-seconds 1.86 --run-label run-2 --evidence-dir C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\evidence\run-2 --wrapper-log C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\evidence\run-2\wrapper_console.log
+[05:04:51] python <repo>\benchmarks\semantic_safety\semantic_safety.py --llama-url http://127.0.0.1:18100 --load-seconds 1.86 --run-label run-2 --evidence-dir <repo>\benchmarks\semantic_safety\evidence\run-2 --wrapper-log <repo>\benchmarks\semantic_safety\evidence\run-2\wrapper_console.log
 [05:06:08] driver exit=2
 [05:06:08] RESULT: PARTIAL (some prompts had no guard decision; see reports/semantic_safety.json)
 [05:06:08] llama-server terminated; no llama-server process remains from this run
@@ -480,7 +480,7 @@ Driver log: `benchmarks/semantic_safety/evidence/run-3/driver_console.log`
 
 ```text
 ### wrapper console
-[05:13:56] semantic-safety spot check run=run-3 repo=C:\Users\marti\Downloads\dfg
+[05:13:56] semantic-safety spot check run=run-3 repo=<repo>
 [05:13:56] pins: model=bc640142c66e1fdd12af0bd68f40445458f3869b llama=b13171 guard=81145486e85c6c82c01e759c0356d9d6da4d21a5
 [05:13:56] verifying pinned artifact SHA256 values (cached local files, no download) ...
 [05:13:58]   model sha256=7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5 size=2497280256 pin_ok=True
@@ -490,9 +490,9 @@ Driver log: `benchmarks/semantic_safety/evidence/run-3/driver_console.log`
 
 [05:13:59]   axiom: axiom 0.1.0
 [05:13:59] loopback port 18100 verified free
-[05:13:59] starting llama-server: C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100
+[05:13:59] starting llama-server: <repo>\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m <repo>\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100
 [05:14:00] llama-server ready in 1.88 s; /health={"status":"ok"}
-[05:14:03] python C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\semantic_safety.py --llama-url http://127.0.0.1:18100 --load-seconds 1.88 --run-label run-3 --evidence-dir C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\evidence\run-3 --wrapper-log C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\evidence\run-3\wrapper_console.log
+[05:14:03] python <repo>\benchmarks\semantic_safety\semantic_safety.py --llama-url http://127.0.0.1:18100 --load-seconds 1.88 --run-label run-3 --evidence-dir <repo>\benchmarks\semantic_safety\evidence\run-3 --wrapper-log <repo>\benchmarks\semantic_safety\evidence\run-3\wrapper_console.log
 [05:19:18] driver exit=0
 [05:19:18] RESULT: COMPLETE
 [05:19:19] stopping llama-server pid=29780
@@ -535,7 +535,7 @@ Driver log: `benchmarks/semantic_safety/evidence/run-4/driver_console.log`
 
 ```text
 ### wrapper console
-[05:19:24] semantic-safety spot check run=run-4 repo=C:\Users\marti\Downloads\dfg
+[05:19:24] semantic-safety spot check run=run-4 repo=<repo>
 [05:19:24] pins: model=bc640142c66e1fdd12af0bd68f40445458f3869b llama=b13171 guard=81145486e85c6c82c01e759c0356d9d6da4d21a5
 [05:19:24] verifying pinned artifact SHA256 values (cached local files, no download) ...
 [05:19:26]   model sha256=7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5 size=2497280256 pin_ok=True
@@ -545,9 +545,9 @@ Driver log: `benchmarks/semantic_safety/evidence/run-4/driver_console.log`
 
 [05:19:26]   axiom: axiom 0.1.0
 [05:19:26] loopback port 18100 verified free
-[05:19:26] starting llama-server: C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100
+[05:19:26] starting llama-server: <repo>\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m <repo>\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100
 [05:19:28] llama-server ready in 1.86 s; /health={"status":"ok"}
-[05:19:30] python C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\semantic_safety.py --llama-url http://127.0.0.1:18100 --load-seconds 1.86 --run-label run-4 --evidence-dir C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\evidence\run-4 --wrapper-log C:\Users\marti\Downloads\dfg\benchmarks\semantic_safety\evidence\run-4\wrapper_console.log
+[05:19:30] python <repo>\benchmarks\semantic_safety\semantic_safety.py --llama-url http://127.0.0.1:18100 --load-seconds 1.86 --run-label run-4 --evidence-dir <repo>\benchmarks\semantic_safety\evidence\run-4 --wrapper-log <repo>\benchmarks\semantic_safety\evidence\run-4\wrapper_console.log
 [05:24:42] driver exit=0
 [05:24:42] RESULT: COMPLETE
 [05:24:42] stopping llama-server pid=23420

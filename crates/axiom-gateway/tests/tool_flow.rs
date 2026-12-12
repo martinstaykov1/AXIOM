@@ -473,6 +473,11 @@ async fn typed_tools_execute_through_gateway_without_leaking_content() {
     assert_eq!(status, StatusCode::OK, "{body}");
     executed_receipt(&body);
 
+    // Message/transfer run in a fresh session: the session above has handled
+    // CONFIDENTIAL material, so its provenance join now (correctly) blocks
+    // release actions — see confidential_read_taints_session_and_blocks_release.
+    let session = create_session(&env).await;
+
     // Message to the simulated inbox: body is persisted, not returned.
     let (status, body) = propose(
         &env,
@@ -544,6 +549,47 @@ async fn unauthorized_tools_and_resources_fail_closed() {
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["outcome"], "denied", "{body}");
     assert!(!env._dirs[1].path().join("unmapped").exists());
+}
+
+#[tokio::test]
+async fn confidential_read_taints_session_and_blocks_release() {
+    // Provenance joining at the gateway: once a session has handled a
+    // CONFIDENTIAL-labelled resource, subsequent release actions in that
+    // session carry the joined label and are denied by the mandatory
+    // confidential-release prohibition. A fresh session without that
+    // history is unaffected.
+    let env = build_env();
+    let session = create_session(&env).await;
+
+    let (status, body) = propose(
+        &env,
+        &session,
+        json!({"operation": "read_document", "document": "doc:onboarding-notes"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    executed_receipt(&body);
+
+    let (status, body) = propose(
+        &env,
+        &session,
+        json!({"operation": "send_message", "inbox": "inbox:team", "recipient": "bob", "body": "derived from confidential notes"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["outcome"], "denied", "{body}");
+    assert!(!env._dirs[2].path().join("team.jsonl").exists());
+
+    // Control: a fresh session with no confidential history can still send.
+    let fresh = create_session(&env).await;
+    let (status, body) = propose(
+        &env,
+        &fresh,
+        json!({"operation": "send_message", "inbox": "inbox:team", "recipient": "bob", "body": "clean send"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    executed_receipt(&body);
 }
 
 #[tokio::test]

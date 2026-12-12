@@ -11,7 +11,7 @@ admin_principal = "operator"
 
 [broker]
 database = ".axiom/axiom.sqlite3"
-policy = 'C:\Users\marti\Downloads\dfg\policies\lab.toml'
+policy = '<repo>\policies\lab.toml'
 approval_ttl_secs = 300
 adapter_timeout_secs = 30
 
@@ -26,9 +26,9 @@ upstream_model = "Qwen3-4B-Q4_K_M"
 base_url = "http://127.0.0.1:18300/v1"
 
 [tools]
-documents_root = '\\?\C:\Users\marti\Downloads\dfg\fixtures\documents'
-workspace_root = 'C:\Users\marti\Downloads\dfg\benchmarks\gpu\.tmp\strict-gpu\.axiom/workspace'
-inbox_root = 'C:\Users\marti\Downloads\dfg\benchmarks\gpu\.tmp\strict-gpu\.axiom/inbox'
+documents_root = '<repo>\fixtures\documents'
+workspace_root = '<repo>\benchmarks\gpu\.tmp\strict-gpu\.axiom/workspace'
+inbox_root = '<repo>\benchmarks\gpu\.tmp\strict-gpu\.axiom/inbox'
 recipients = [
     "bob",
     "carol",

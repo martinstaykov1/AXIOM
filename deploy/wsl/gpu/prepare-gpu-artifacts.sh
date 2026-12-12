@@ -18,7 +18,10 @@
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+fi
 WORK="${AXIOM_GPU_WORKDIR:-$HOME/axiom-gpu}"
 REPO_CACHE="$REPO/benchmarks/local_qwen/.cache"
 MODEL_SRC="$REPO_CACHE/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"

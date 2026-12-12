@@ -2,15 +2,15 @@
 
 | Field | Value |
 |---|---|
-| Document | `THREAT_MODEL.md` |
-| Status | Draft baseline for review. **No empirical claim in this file is verified yet**; `EVIDENCE.md` is the authority for what has actually been executed. |
-| Version | 1.0-draft |
+| Document | `docs/THREAT_MODEL.md` |
+| Status | v1.0 baseline. `EVIDENCE.md` is the authority for what has actually been executed; rows without recorded evidence remain unverified (see `LIMITATIONS.md`). |
+| Version | 1.0 |
 | Date | 2026-12-11 |
 | Applies to | AXIOM v1.0 reference architecture: Axum gateway, deterministic execution broker, versioned policy, typed adapters, local sandbox runtime, guard profiles, hash-chained audit, TLA+/TLC formal model and Rust implementation |
 | Companion documents | `PLAN.md`, `ARCHITECTURE.md`, `SPECIFICATION.md`, `EVIDENCE.md`, `PROGRESS.md` (see `AGENTS.md` for the working agreement) |
 | Review trigger | Any change to trust boundaries, capability model, approval binding, IFC labels, sandbox posture, or the TLA+ finite-state scope |
 
-**How to read the claims in this document.** Every threat row carries an evidence class: `[FS]` = checked in the finite-state TLA+/TLC model only, `[T]` = executable test/fixture required and tracked in `EVIDENCE.md`, `[D]` = design argument only, `[X]` = explicitly excluded. **`[FS]` is not a proof about the Rust program; `[T]` is not a proof either; `[D]` is not evidence at all.** The WIP status of the repository means `[T]` rows are *requirements*, not observed passes. This model deliberately refuses the words "secure", "jailbreak-proof", "zero risk" and "formally verified".
+**How to read the claims in this document.** Every threat row carries an evidence class: `[FS]` = checked in the finite-state TLA+/TLC model only, `[T]` = executable test/fixture required and tracked in `EVIDENCE.md`, `[D]` = design argument only, `[X]` = explicitly excluded. **`[FS]` is not a proof about the Rust program; `[T]` is not a proof either; `[D]` is not evidence at all.** At v1.0, `[T]` rows are requirements unless `EVIDENCE.md` records an executed pass for that row. This model deliberately refuses the words "secure", "jailbreak-proof", "zero risk" and "formally verified".
 
 **TL;DR — what AXIOM v1.0 claims and does not claim.**
 
@@ -60,7 +60,7 @@ Model training/alignment research, provider-internal controls, dashboard/browser
 
 Severity: `S1` catastrophic (authority compromise, cross-tenant release of RESTRICTED data, host escape), `S2` high (contained data release, unauthorized simulated transaction, audit loss), `S3` medium (degraded utility, bounded DoS, approval friction), `S4` low. Likelihood is the analyst's pre-evidence estimate for the v1.0 reference deployment; it is expected to change after the §11 runs.
 
-The evidence classes name the **intended enforcement/evidence mechanism for the release gate**, not harvested results. No `[FS]` TLC run and no `[T]` test execution is recorded yet for any row in this document; §12.1 tracks the status that `EVIDENCE.md` must eventually supply.
+The evidence classes name the **intended enforcement/evidence mechanism for the release gate**, not harvested results. No `[FS]` TLC run and no `[T]` test execution is recorded yet for any row in this document; §12.1 tracks the status that `EVIDENCE.md` must eventually supply. *(v1.0 update: executed TLC results are recorded in `EVIDENCE.md` E5 and conformance in E7; rows without a corresponding evidence entry remain unverified.)*
 
 ### 1.5 Method and standards used
 
@@ -242,8 +242,8 @@ Confidentiality order: `PUBLIC < INTERNAL < CONFIDENTIAL < RESTRICTED`. Integrit
 |---|---|---|---|---|---|---|
 | TB1 | Model output (model process ↔ gateway) | Completion text, JSON-shaped proposals, tool-call-shaped objects | model → gateway | None. Strict closed-schema parse, size/depth caps, unknown-field rejection; every byte labeled UNTRUSTED | Nothing. Model is assumed compromised (A1) | Only proposal-quality attacks; no effect authority |
 | TB2 | Network/upstream (gateway ↔ model provider/DNS/TLS) | Prompt + released context out; provider bytes in | both | TLS with system trust store, endpoint pinning where configured, provider credential obtained from secret broker; response untrusted | Provider honesty is **not** trusted; provider retention is a policy/exclusion matter | Data release (policy decision), availability, corrupted proposals (still untrusted) |
-| TB3 | Tenant API clients (client ↔ gateway) | HTTP requests, session/proposal/status/audit reads | both | Scoped hashed 256-bit bearer tokens, per-tenant scope, rotation/revocation; loopback default, TLS+mTLS for remote; tenant identity from token only | Authenticated tenant is authorized only within its scope; it is still hostile (A3) | Tenant impersonation, isolation bypass if token stolen or checks wrong |
-| TB4 | Admin control plane (operator/approver ↔ approval service + broker) | Approve/deny, policy publish, stop, token admin, audit export | both | Separate admin credential, protected local channel (Unix socket or loopback+mTLS), operator identity, approval signing key; never reachable from tenant API | Operator/admin (A11) is trusted-by-policy; human approver (A8) is not trusted to be immune to manipulation | Total authority compromise — documented, detection only |
+| TB3 | Tenant API clients (client ↔ gateway) | HTTP requests, session/proposal/status/audit reads | both | Scoped hashed 256-bit bearer tokens, per-tenant scope, rotation/revocation; loopback default; tenant identity from token only. AXIOM serves **plain HTTP** (no TLS): any non-loopback deployment MUST terminate TLS in front of the gateway (operator responsibility, assumption AS2) | Authenticated tenant is authorized only within its scope; it is still hostile (A3) | Tenant impersonation, isolation bypass if token stolen or checks wrong |
+| TB4 | Admin control plane (operator/approver ↔ approval service + broker) | Approve/deny, policy publish, stop, token admin, audit export | both | Separate admin credential on a **forced-loopback** HTTP listener (independent 256-bit bearer token; non-loopback admin binds are rejected in configuration validation), approval signing key; never reachable from tenant API. Unix-socket peer credentials / mTLS transport are specified-not-implemented | Operator/admin (A11) is trusted-by-policy; human approver (A8) is not trusted to be immune to manipulation | Total authority compromise — documented, detection only |
 | TB5 | Local runtime sandbox (broker ↔ adapters ↔ Podman) | Typed action parameters, per-execution nonce, results/artifacts | both | Registered adapter allowlist; one-shot framed IPC over restricted Unix socket with peer-credential checks; schema revalidation in adapter; capability IDs never delivered here | Adapter executes exactly what it is told; sandbox may be compromised by hostile input (A1/A2) | Arbitrary code/network reach = sandbox escape; contained by no-network/RO-rootfs/seccomp/caps |
 | TB6 | Storage/audit (broker ↔ policy files, capability DB, receipts, audit chain) | Policy bytes, authority records, receipts, chain links | both | Dedicated OS identity + file modes; atomic replace on policy load; hash chain + MAC; fsync before acknowledgement; append-only discipline | Storage content is trusted only after digest/MAC verification; raw disk is A6/A11-reachable | Audit forgery/loss, policy substitution, capability theft |
 | TB7 | Guard classifier (gateway/broker ↔ guard process/weights) | Buffered response text, deterministic feature vector; verdict + score | both | Local isolated process/container, no network, pinned weights digest; verdict is a veto only and cannot authorize | Guard output may be wrong or adversarially fooled (A1/A7); fail closed on error/timeout | Guard evasion degrades content filtering; effect authority unchanged |
@@ -313,7 +313,7 @@ Each assumption is a load-bearing precondition. The third column names the guara
 
 ## 7. Security invariants
 
-Definitions below are the normative reading of the invariants. The TLA+ names are *suggested* module-level invariant names; final identifiers must be fixed in `formal/` and cross-referenced here once the spec exists. This document does not claim any TLC run has passed.
+Definitions below are the normative reading of the invariants. The TLA+ names are *suggested* module-level invariant names; final identifiers must be fixed in `formal/` and cross-referenced here once the spec exists. TLC pass/fail status is recorded in `EVIDENCE.md` (E5), not claimed by this document.
 
 ### 7.1 Summary
 
@@ -656,7 +656,7 @@ Cross-cutting executable evidence required in addition to the per-invariant rows
 - CWE-367 TOCTOU — [cwe.mitre.org](https://cwe.mitre.org/data/definitions/367.html); CWE-918 SSRF — [cwe.mitre.org](https://cwe.mitre.org/data/definitions/918.html).
 - RFC 8785, *JSON Canonicalization Scheme (JCS)*, June 2020 — [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc8785.html).
 
-**Items this document could not verify and marks `[UNVERIFIED]`:** the exact TLA+/TLC bounds and invariant identifiers until `formal/` exists and a TLC run is recorded; the signing/verification tooling choice for container/model artifacts (SBOM/attestation toolchain); any measured guard-classifier evasion rate (no baseline run yet); the claim that the current repository already implements the sandbox/posture items (repository is under construction — these are design requirements); the operational meaning of "Granite Guardian 3.1 2B" as deployed, which is a project design choice rather than a verified capability; and the exact OWASP Agentic Top 10 titles against the primary OWASP document (names here were cross-checked via a secondary crosswalk and the OWASP release announcement, not the primary PDF).
+**Items this document could not verify and marks `[UNVERIFIED]`:** the exact TLA+/TLC bounds and invariant identifiers until `formal/` exists and a TLC run is recorded; the signing/verification tooling choice for container/model artifacts (SBOM/attestation toolchain); any measured guard-classifier evasion rate (no baseline run yet); the claim that the current repository already implements the sandbox/posture items (repository is under construction — these are design requirements); the operational meaning of "Granite Guardian 3.1 2B" as deployed, which is a project design choice rather than a verified capability; and the exact OWASP Agentic Top 10 titles against the primary OWASP document (names here were cross-checked via a secondary crosswalk and the OWASP release announcement, not the primary PDF). *(v1.0 update: TLC bounds/runs (E5), trace conformance (E7), sandbox gates on the WSL2 reference path (E32/E41), and guard spot checks are now recorded in `EVIDENCE.md`; SBOM/attestation tooling and measured evasion rates remain unverified.)*
 
 ---
 

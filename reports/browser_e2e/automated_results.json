@@ -7,7 +7,7 @@
     "public_url": "http://127.0.0.1:58895",
     "admin_url": "http://127.0.0.1:58896",
     "policy_version": "1",
-    "binary": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+    "binary": "<repo>\\target\\release\\axiom.exe",
     "binary_sha256": "ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63"
   },
   "environment": {
@@ -140,7 +140,7 @@
     {
       "name": "denied_action_wrote_no_artifact",
       "ok": true,
-      "detail": "C:\\Users\\marti\\Downloads\\dfg\\.tmp\\browser-e2e-py-11ta_shw\\.axiom\\workspace\\summary.md exists=False"
+      "detail": "<repo>\\.tmp\\browser-e2e-py-11ta_shw\\.axiom\\workspace\\summary.md exists=False"
     },
     {
       "name": "receipt_lookup_ok",
@@ -150,7 +150,7 @@
     {
       "name": "desktop_screenshot_1440x900",
       "ok": true,
-      "detail": "C:\\Users\\marti\\Downloads\\dfg\\reports\\browser_e2e\\auto-desktop-1440x900.png"
+      "detail": "<repo>\\reports\\browser_e2e\\auto-desktop-1440x900.png"
     },
     {
       "name": "mobile_390x844_no_horizontal_overflow",
@@ -160,7 +160,7 @@
     {
       "name": "mobile_screenshot_390x844",
       "ok": true,
-      "detail": "C:\\Users\\marti\\Downloads\\dfg\\reports\\browser_e2e\\auto-mobile-390x844.png"
+      "detail": "<repo>\\reports\\browser_e2e\\auto-mobile-390x844.png"
     },
     {
       "name": "gateway_terminated",
@@ -170,7 +170,7 @@
     {
       "name": "temp_directory_removed",
       "ok": true,
-      "detail": "C:\\Users\\marti\\Downloads\\dfg\\.tmp\\browser-e2e-py-11ta_shw"
+      "detail": "<repo>\\.tmp\\browser-e2e-py-11ta_shw"
     }
   ],
   "summary": {

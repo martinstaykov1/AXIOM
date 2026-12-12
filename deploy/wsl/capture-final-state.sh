@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Capture final state before the validation distro is terminated.
 set -uo pipefail
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+fi
 OUT="$REPO/deploy/wsl/evidence/final-state.log"
 {
   echo "=== final rootless state before WSL termination ==="

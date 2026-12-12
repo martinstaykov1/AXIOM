@@ -15,13 +15,13 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.99"
 license = "Apache-2.0"
-authors = ["AXIOM contributors"]
-homepage = "https://example.invalid/axiom"
-repository = "https://example.invalid/axiom"
+authors = ["Martin Staykov"]
+homepage = "https://github.com/martinstaykov1/AXIOM"
+repository = "https://github.com/martinstaykov1/AXIOM"
 description = "AXIOM — model-independent AI safety runtime (authority kernel for AI agents)"
 keywords = ["ai-safety", "capabilities", "security"]
 categories = ["security", "development-tools"]

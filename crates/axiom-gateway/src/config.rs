@@ -99,9 +99,13 @@ impl GatewayConfig {
         if self.model_call_timeout.is_zero() || self.model_call_timeout > Duration::from_secs(300) {
             return Err(GatewayError::Internal);
         }
-        if !self.allow_non_loopback_bind
-            && (!self.public_bind.ip().is_loopback() || !self.admin_bind.ip().is_loopback())
-        {
+        // The admin plane authenticates with a bearer token over plain HTTP,
+        // so it must never bind off-loopback — the public-bind opt-in below
+        // does not apply to it.
+        if !self.admin_bind.ip().is_loopback() {
+            return Err(GatewayError::Internal);
+        }
+        if !self.allow_non_loopback_bind && !self.public_bind.ip().is_loopback() {
             return Err(GatewayError::Internal);
         }
         if let Some(endpoint) = &self.guard_endpoint {
@@ -204,6 +208,20 @@ mod tests {
         assert!(config.validate().is_err());
         config.allow_non_loopback_bind = true;
         config.validate().expect("explicit opt-in");
+    }
+
+    #[test]
+    fn admin_bind_must_always_be_loopback() {
+        // The admin plane carries a bearer credential over plain HTTP; the
+        // non-loopback opt-in must never expose it off-loopback.
+        let mut config = GatewayConfig {
+            admin_bind: SocketAddr::from(([0, 0, 0, 0], 8790)),
+            allow_non_loopback_bind: true,
+            ..GatewayConfig::default()
+        };
+        assert!(config.validate().is_err());
+        config.allow_non_loopback_bind = false;
+        assert!(config.validate().is_err());
     }
 
     #[test]

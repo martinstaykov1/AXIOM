@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Capture installed package pins/provenance for the AXIOM WSL2 isolation run.
 set -uo pipefail
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+fi
 OUT="$REPO/deploy/wsl/evidence"
 
 {

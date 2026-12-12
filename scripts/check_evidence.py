@@ -108,7 +108,7 @@ def main() -> int:
 
     final_report = (repo / "reports/FINAL_REPORT.md").read_text(encoding="utf-8")
     checklist = (repo / "reports/RELEASE_CHECKLIST.md").read_text(encoding="utf-8")
-    check("final-report:candidate-not-complete", "not declared complete" in final_report or "candidate" in final_report)
+    check("final-report:release-decision", "v1.0 release decision" in final_report or "candidate" in final_report)
     check("final-report:integrity-statement", "Scientific integrity statement" in final_report)
     check("checklist:maps-objectives", all(f"## {n}." in checklist for n in range(1, 19)))
     check("checklist:discloses-unverified", "UNVERIFIED" in checklist and "BLOCKED" in checklist)

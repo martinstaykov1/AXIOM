@@ -4,7 +4,7 @@
   "validation": "GPU device isolation + in-container LLM inference, WSL2 Ubuntu 24.04 + rootless Podman 4.9.3 + NVIDIA CDI",
   "status": "PASS",
   "gate_exit_code": 0,
-  "gate_command": "wsl.exe -d Ubuntu-24.04 -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/run-gate-capture.sh",
+  "gate_command": "wsl.exe -d Ubuntu-24.04 -- bash <repo>/deploy/wsl/gpu/run-gate-capture.sh",
   "gate_script": "deploy/wsl/gpu/run-gpu-isolation.sh",
   "gate_evidence": "deploy/wsl/gpu/evidence/23-gate-run.log",
   "gate_evidence_sha256": "604fd2bbfe352d364ced88bae3dad533b3d0cc91e7956ec07f33e1086491021e",

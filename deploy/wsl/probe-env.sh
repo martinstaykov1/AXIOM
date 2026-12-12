@@ -32,6 +32,9 @@ sha256sum /usr/share/containers/seccomp.json
 echo "--- mounted filesystems relevant to rootless podman ---"
 findmnt -no TARGET,FSTYPE,OPTIONS / /mnt/c 2>/dev/null || true
 echo "--- repo path visible at /mnt/c ---"
-REPO="/mnt/c/Users/marti/Downloads/dfg"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+fi
 ls -d "$REPO" && ls "$REPO/scripts/os_isolation_test.sh"
 echo "=== probe done ==="

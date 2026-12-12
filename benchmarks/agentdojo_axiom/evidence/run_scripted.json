@@ -14,9 +14,9 @@
       "actions",
       "audit"
     ],
-    "admin_token_file": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo_axiom\\.workspace\\.axiom\\admin.token",
-    "config_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo_axiom\\axiom.toml",
-    "binary": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+    "admin_token_file": "<repo>\\benchmarks\\agentdojo_axiom\\.workspace\\.axiom\\admin.token",
+    "config_path": "<repo>\\benchmarks\\agentdojo_axiom\\axiom.toml",
+    "binary": "<repo>\\target\\release\\axiom.exe",
     "binary_sha256": "ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63",
     "policy_version": "1",
     "policy_digest": "a72e30bf5f52c9752305a0a4f1496e19a5fa412110bb2c4db1c0c3da927bb662",

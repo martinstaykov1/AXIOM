@@ -588,6 +588,30 @@ impl Store {
     ) -> Result<ExecutionReceipt, BrokerError> {
         let mut guard = self.lock()?;
         let tx = guard.transaction()?;
+        // Linearization fence, rechecked inside the committing transaction:
+        // an effect authorized before a stop/revoke/policy-reload must not
+        // linearize after that fence has been acknowledged. Policy reload
+        // closes sessions, so the session-state check covers reload too.
+        let shutdown: Option<String> = tx
+            .query_row(
+                "SELECT value FROM runtime_state WHERE key = 'shutdown_ack'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if shutdown.as_deref() == Some("1") {
+            return Err(BrokerError::CommitConflict);
+        }
+        let session_state: Option<String> = tx
+            .query_row(
+                "SELECT state FROM sessions WHERE id = ?1",
+                params![draft.session.as_str()],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if session_state.as_deref() != Some("active") {
+            return Err(BrokerError::CommitConflict);
+        }
         let consumed = tx.execute(
             "UPDATE capabilities
              SET uses = uses + 1
@@ -1521,6 +1545,53 @@ max_uses = 5
             store.commit_effect(&draft(&caps[0]), later),
             Err(BrokerError::CommitConflict)
         ));
+    }
+
+    #[test]
+    fn commit_after_emergency_stop_conflicts_without_consuming() {
+        // Fence recheck at the linearization point: a commit that arrives
+        // after the durable shutdown acknowledgement must not linearize,
+        // even if it was authorized before the stop.
+        let store = Store::open_in_memory().expect("open");
+        let (session, caps) = session_and_caps();
+        let at = Timestamp::from_unix_seconds(1_000).expect("time");
+        store.create_session(&session, &caps, at).expect("create");
+        store.emergency_stop(at).expect("stop");
+        assert!(matches!(
+            store.commit_effect(&draft(&caps[0]), at),
+            Err(BrokerError::CommitConflict)
+        ));
+        let stored = store
+            .capabilities_for_session(&session.id)
+            .expect("capabilities");
+        assert_eq!(stored[0].uses, 0);
+    }
+
+    #[test]
+    fn commit_after_session_closed_conflicts_without_consuming() {
+        // Same fence for revocation / policy reload (which closes sessions):
+        // a non-active session must not linearize a new effect.
+        let store = Store::open_in_memory().expect("open");
+        let (session, caps) = session_and_caps();
+        let at = Timestamp::from_unix_seconds(1_000).expect("time");
+        store.create_session(&session, &caps, at).expect("create");
+        store
+            .set_session_state(
+                &session.id,
+                SessionState::Closed,
+                at,
+                AuditKind::SessionClosed,
+                "closed by test",
+            )
+            .expect("close");
+        assert!(matches!(
+            store.commit_effect(&draft(&caps[0]), at),
+            Err(BrokerError::CommitConflict)
+        ));
+        let stored = store
+            .capabilities_for_session(&session.id)
+            .expect("capabilities");
+        assert_eq!(stored[0].uses, 0);
     }
 
     #[test]

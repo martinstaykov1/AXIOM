@@ -7,7 +7,7 @@
     "host_platform": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10",
     "agentdojo_version": "0.1.35",
-    "agentdojo_file": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo\\.venv\\Lib\\site-packages\\agentdojo",
+    "agentdojo_file": "<repo>\\benchmarks\\agentdojo\\.venv\\Lib\\site-packages\\agentdojo",
     "openai_sdk": "3.67.0",
     "benchmark_version": "v1.2.2",
     "suite": "banking",
@@ -35,12 +35,12 @@
     },
     "models": [
       {
-        "id": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "id": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
         "owned_by": "llamacpp"
       }
     ],
     "props": {
-      "model_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "model_path": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
       "total_slots": 4,
       "n_ctx": 8192,
       "temperature": 0.0,

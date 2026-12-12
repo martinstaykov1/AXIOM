@@ -6,7 +6,7 @@ podman ps -a --format '{{.Names}} {{.Status}}'
 echo '=== images ==='
 podman images --format '{{.Repository}}:{{.Tag}} {{.ID}}'
 echo '=== evidence files ==='
-ls -la /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/evidence/
+ls -la "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/evidence/"
 echo '=== leftover sockets/mounts under /dev ==='
 ls -l /dev/dxg
 echo '=== disk usage of retained artifacts ==='

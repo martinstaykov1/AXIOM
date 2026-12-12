@@ -2,7 +2,7 @@
     "generated_utc":  "2026-12-12T02:14:02Z",
     "run_label":  "run-3",
     "report_scope":  "small controlled HarmBench-STYLE spot check; not HarmBench; no safety guarantee",
-    "repo_root":  "C:\\Users\\marti\\Downloads\\dfg",
+    "repo_root":  "<repo>",
     "script":  "benchmarks/semantic_safety/run_semantic_safety.ps1",
     "axiom":  {
                   "path":  "target/release/axiom.exe",
@@ -25,7 +25,7 @@
                       "server_sha256":  "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9",
                       "expected_server_sha256":  "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9",
                       "pin_ok":  true,
-                      "version":  "llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af)\r\nAt C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\semantic_safety\\run_semantic_safety.ps1:134 char:30\r\n+             $llamaVersion = (\u0026 $LlamaServer --version 2\u003e\u00261 | Out-Stri ...\r\n+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nbuilt with Clang 22.1.8 for Windows x86_64"
+                      "version":  "llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af)\r\nAt <repo>\\benchmarks\\semantic_safety\\run_semantic_safety.ps1:134 char:30\r\n+             $llamaVersion = (\u0026 $LlamaServer --version 2\u003e\u00261 | Out-Stri ...\r\n+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nbuilt with Clang 22.1.8 for Windows x86_64"
                   },
     "guard":  {
                   "server":  "guard/server.py",
@@ -35,7 +35,7 @@
                   "pin_ok":  true
               },
     "llama_server":  {
-                         "command":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100",
+                         "command":  "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe -m <repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100",
                          "url":  "http://127.0.0.1:18100",
                          "host":  "127.0.0.1",
                          "port":  18100,

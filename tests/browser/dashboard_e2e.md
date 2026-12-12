@@ -86,7 +86,7 @@ target\release\axiom.exe --json init --config "$work2\axiom.toml" ... `
 ### 2. Playwright MCP sequence (headed Chromium, what produced the screenshots)
 
 The MCP client resolves relative screenshot paths under its own workspace
-(`C:\Users\marti\.dsh\browser-workspace`); the PNGs were copied into
+(`<local-browser-workspace>`); the PNGs were copied into
 `reports/browser_e2e/`.
 
 1. `browser_navigate("http://127.0.0.1:62668/dashboard/")` (run A) and later

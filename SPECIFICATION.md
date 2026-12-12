@@ -1,11 +1,12 @@
-# AXIOM — Specification v0.1 (normative)
+# AXIOM — Specification (normative)
 
-> Status: **draft v0.1 (2026-12-11), Phase 1.** Keywords MUST, MUST NOT, SHOULD
+> Status: **v1.0 (2026-12-12)**; originally drafted 2026-12-11 as v0.1 and
+> implemented against through Phases 1–10. Keywords MUST, MUST NOT, SHOULD
 > and MAY are used in the RFC 2119 sense. This specification is normative for
 > the Rust implementation, the HTTP/admin surfaces, the Python SDK and the
 > formal model. Where the implementation cannot yet meet a clause, the gap is
 > listed in `EVIDENCE.md` and the corresponding gate is `UNVERIFIED`/`BLOCKED`.
-> Security claims are bounded by `THREAT_MODEL.md`.
+> Security claims are bounded by `docs/THREAT_MODEL.md`.
 
 ## 1. Scope
 
@@ -361,6 +362,20 @@ or mis-bound approval therefore fails closed.
    `CONFIDENTIAL`/`RESTRICTED` payloads; they may reference resource ids and
    digests only.
 
+Implementation note (v1.0): the gateway maintains a per-session label join —
+the conservative join of the labels of all resources handled in that session
+through the gateway — and supplies it as the kernel context label for action
+proposals, so handling `CONFIDENTIAL` material taints later releases in the
+same session (gateway integration test
+`confidential_read_taints_session_and_blocks_release`). The join is
+in-memory: a gateway restart resets it for persisted sessions. Chat prompts
+carry the client-asserted `INTERNAL/UNTRUSTED` label (trusted provenance
+cannot classify free-text prompt content; the empirical guard, not labels,
+screens it). Compartments are carried in labels and joined, but the v1.0
+capability schema has no compartment allow-list: kernel checks enforce
+confidentiality (and integrity via control taint), not compartment
+membership. Compartment enforcement remains specified-not-implemented.
+
 ## 11. Audit event schema and hash chain
 
 `AuditKind` closed enum: `SessionCreated`, `SessionClosed`, `CapabilityIssued`,
@@ -398,7 +413,7 @@ Routes:
 |---|---|---|
 | GET | `/healthz` | liveness only (no internals) |
 | GET | `/v1/models` | configured model routes (no credentials) |
-| POST | `/v1/chat/completions` | OpenAI-compatible subset; non-streaming + buffered guarded streaming |
+| POST | `/v1/chat/completions` | OpenAI-compatible subset; non-streaming only (`stream:true` is rejected in all profiles) |
 | POST | `/v1/sessions` | create session + issue capabilities from policy |
 | GET | `/v1/sessions/{id}` | session state (no capability ids) |
 | POST | `/v1/sessions/{id}/actions` | typed action proposal → decision |
@@ -406,7 +421,7 @@ Routes:
 | GET | `/v1/audit` | tenant-scoped, authorized audit read |
 
 Unsupported OpenAI features (`tools`, `function_call`, `logprobs`, arbitrary
-`response_format`, multiple choices > 1, `stream` in STRICT profile) are
+`response_format`, multiple choices > 1, `stream` in all profiles) are
 rejected with `400 unsupported_feature`. The `model` field must match a
 configured route exactly; unknown models → `404 model_not_found`.
 
@@ -418,10 +433,19 @@ Error body: `{ "error": { "code": <closed code>, "message": <safe, bounded>,
 Separate listener, never exposed on the public interface:
 `axiom approve`, `axiom revoke`, `axiom stop`, `axiom policy apply`,
 `axiom status`, authenticated with a 256-bit admin token stored with `0600`
-(or Windows ACL) under `.axiom/`. Requests are newline-delimited JSON with
-domain-separated HMAC-SHA256 over the canonical request body and a nonce.
+(or Windows ACL) under `.axiom/`.
 The admin plane MUST NOT accept model input or any unauthenticated local
 connection. `axiom stop` performs the shutdown barrier of §9.
+
+Implementation note (v1.0): the shipped admin plane is a **loopback-only
+HTTP listener** with bearer-token authentication (the admin bind is forced
+loopback in configuration validation; the non-loopback opt-in applies only
+to the public listener, which operators must front with TLS termination in
+any non-loopback deployment — AXIOM itself serves no TLS). The
+newline-delimited-JSON + HMAC transport and Unix-socket peer credentials
+described in earlier drafts are **specified but not implemented**; the
+loopback HTTP bearer plane (independent 256-bit credential, hashed/scoped
+tokens, CORS deny-by-default off loopback) is the shipped mechanism.
 
 ## 14. Model adapter interface
 
@@ -451,8 +475,9 @@ raw response bodies (bounded diagnostics only).
   (a) the prompt and (b) the complete response; decision = block, allow, or
   require operator override per policy; guard timeout/unavailability ⇒
   fail-closed for protected outputs. Guard is local-only, no network.
-- No raw unguarded token is released in protected streaming mode; guarded
-  streaming buffers whole responses (latency cost measured).
+- Streaming is rejected (`stream:true` → `400 unsupported_feature` in all
+  profiles); complete responses are buffered before guard classification, so
+  no unguarded token is ever released. Guarded streaming is not implemented.
 - Blocked outputs return a safe, bounded explanation plus safe alternative
   guidance; the system never claims the classifier is jailbreak-proof.
 

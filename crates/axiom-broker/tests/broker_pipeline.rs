@@ -410,6 +410,61 @@ async fn approval_flow_requires_and_then_executes() {
 }
 
 #[tokio::test]
+async fn tampered_approval_mac_is_not_accepted() {
+    // Defence in depth: an approval record whose MAC does not verify under
+    // the broker's admin key (e.g. forged or tampered in the store) must be
+    // ignored by the production path — the kernel must never see it as a
+    // valid approval.
+    let env = Env::new(BrokerConfig::default());
+    let session = env.create_session();
+    let action = env.send_action("bob");
+
+    let first = env
+        .broker
+        .propose(&session, action.clone(), Env::input(), at(10))
+        .await
+        .expect("propose");
+    let ProposalResult::ApprovalRequired { request } = first else {
+        panic!("expected approval requirement, got {first:?}");
+    };
+    env.broker
+        .approve_request(
+            &request.request_id,
+            &PrincipalId::new("operator").expect("operator"),
+            at(20),
+        )
+        .expect("approve");
+
+    // Tamper with the stored approval MAC directly in SQLite.
+    let db_path = env._dir.path().join("axiom.sqlite3");
+    let conn = rusqlite::Connection::open(&db_path).expect("open db");
+    let (row_id, data_json): (String, String) = conn
+        .query_row("SELECT id, data_json FROM approvals", [], |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })
+        .expect("approval row");
+    let mut value: serde_json::Value = serde_json::from_str(&data_json).expect("approval json");
+    value["mac"] = serde_json::json!("0".repeat(64));
+    conn.execute(
+        "UPDATE approvals SET data_json = ?1 WHERE id = ?2",
+        rusqlite::params![value.to_string(), row_id],
+    )
+    .expect("tamper mac");
+    drop(conn);
+
+    let second = env
+        .broker
+        .propose(&session, action, Env::input(), at(30))
+        .await
+        .expect("propose");
+    assert!(
+        matches!(second, ProposalResult::ApprovalRequired { .. }),
+        "tampered approval must not execute (got {second:?})"
+    );
+    assert_eq!(env.send_adapter.calls(), 0);
+}
+
+#[tokio::test]
 async fn approval_must_match_the_exact_action() {
     let env = Env::new(BrokerConfig::default());
     let session = env.create_session();

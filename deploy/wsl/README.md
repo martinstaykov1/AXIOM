@@ -24,8 +24,8 @@ gate `scripts/os_isolation_test.sh` unchanged.
 | Ubuntu | `Ubuntu 24.04.5 LTS` (noble), systemd running, cgroup v2, user namespaces enabled |
 | Podman | `4.9.3+ds1-1ubuntu0.2` (Ubuntu noble package), rootless=true, cgroup manager systemd, storage driver `overlay` (fuse-overlayfs), event logger journald |
 | Operator user | `axiom` (uid 1000, non-root), `/etc/subuid` + `/etc/subgid` `100000:65536`, `loginctl` linger enabled |
-| Distro disk | `C:\Users\marti\AppData\Local\wsl\{77f4fb13-2ec9-47aa-9ba8-204fa683a3cd}\ext4.vhdx`, 3.01 GB (kept for reuse, measured after cleanup) |
-| Repo visibility | `/mnt/c/Users/marti/Downloads/dfg` (the committed gate is run from this path) |
+| Distro disk | `<local-wsl-disk>\ext4.vhdx`, 3.01 GB (kept for reuse, measured after cleanup) |
+| Repo visibility | `<repo>` (the committed gate is run from this path) |
 
 ## Pins used by the gate run
 

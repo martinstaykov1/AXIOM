@@ -26,7 +26,7 @@ GPU 00000000:01:00.0
         Current                                        : WDDM
         Pending                                        : WDDM
     Serial Number                                      : N/A
-    GPU UUID                                           : GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463
+    GPU UUID                                           : GPU-<redacted>
     GPU PDI                                            : 0x9d702c71482433b2
     Minor Number                                       : N/A
     VBIOS Version                                      : 95.04.69.40.0a
@@ -294,7 +294,7 @@ GPU 00000000:01:00.0
         Compute instance ID               : N/A
         Process ID                        : 7224
             Type                          : C
-            Name                          : C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe
+            Name                          : <repo>\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe
             Used GPU Memory               : Not available in WDDM driver model
         GPU instance ID                   : N/A
         Compute instance ID               : N/A
@@ -360,7 +360,7 @@ GPU 00000000:01:00.0
         Compute instance ID               : N/A
         Process ID                        : 17140
             Type                          : C+G
-            Name                          : C:\Users\marti\AppData\Local\Discord\app-1.0.9273\Discord.exe
+            Name                          : <local-app-data>\Discord\app-1.0.9273\Discord.exe
             Used GPU Memory               : Not available in WDDM driver model
         GPU instance ID                   : N/A
         Compute instance ID               : N/A
@@ -408,7 +408,7 @@ GPU 00000000:01:00.0
         Compute instance ID               : N/A
         Process ID                        : 30432
             Type                          : C+G
-            Name                          : C:\Users\marti\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe
+            Name                          : <local-programs>\DeepSeek Harness\DeepSeek Harness.exe
             Used GPU Memory               : Not available in WDDM driver model
         GPU instance ID                   : N/A
         Compute instance ID               : N/A

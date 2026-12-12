@@ -5,8 +5,8 @@
 //! serialization/linearization points, typed-effect dispatch, receipts and the
 //! hash-chained audit log.
 //!
-//! Architecture: `ARCHITECTURE.md` §5, §9; specification: `SPECIFICATION.md`
-//! §6, §7, §8, §9, §11. Security claims are bounded by `THREAT_MODEL.md` and
+//! Architecture: `../../../docs/ARCHITECTURE.md` §5, §9; specification: `SPECIFICATION.md`
+//! §6, §7, §8, §9, §11. Security claims are bounded by `../../../docs/THREAT_MODEL.md` and
 //! by the evidence in `EVIDENCE.md`.
 
 #![forbid(unsafe_code)]

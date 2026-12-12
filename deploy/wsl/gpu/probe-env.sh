@@ -76,7 +76,10 @@ cat ~/.config/containers/containers.conf 2>&1 || echo "no user containers.conf"
 cat /etc/containers/registries.conf 2>&1 | head -30
 
 sec "repo-visibility"
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+fi
 ls -ld "$REPO" 2>&1
 ls -l "$REPO/benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf" 2>&1
 sha256sum "$REPO/benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf" 2>&1

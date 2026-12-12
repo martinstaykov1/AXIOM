@@ -6,7 +6,7 @@
 
 ## Round 1 — 2026-12-11 (goal round 1/100)
 
-**Session start:** empty workspace `C:\Users\marti\Downloads\dfg`; active goal
+**Session start:** empty workspace `<repo>`; active goal
 "Build AXIOM v1.0" (goal-9a939989…, 100 rounds max).
 
 ### Done
@@ -17,12 +17,12 @@
   `guard/`, `sdk/python/`, `dashboard/`, `policies/`, `formal/`, `benchmarks/`,
   `tests/`, `fixtures/`, `deploy/`, `scripts/`, `reports/`, `docs/`).
 - Wrote `.gitignore`, pinned `rust-toolchain.toml` (1.99.0; local rustup
-  override to the GNU host variant), `AGENTS.md`, `ARCHITECTURE.md`,
+  override to the GNU host variant), `AGENTS.md`, `docs/ARCHITECTURE.md`,
   `SPECIFICATION.md`, `PLAN.md`, `EVIDENCE.md`, `PROGRESS.md`.
 - Installed pinned Rust 1.99.0 GNU toolchain with rustfmt+clippy.
 - Started parallel workstreams (subagents):
   - `research-docs` → `RESEARCH.md` (primary sources verified via web).
-  - `threat-model` → `THREAT_MODEL.md` (adversaries, boundaries, invariants).
+  - `threat-model` → `docs/THREAT_MODEL.md` (adversaries, boundaries, invariants).
   - `formal-tooling` → pinned Temurin JDK + tla2tools.jar under `.tools/`,
     setup scripts, TLC smoke spec/run.
   - `runtime-env-probe` → `docs/environment.md` (isolation capability matrix).
@@ -37,7 +37,7 @@
 - Keep `axiom-core` dependency-minimal (`serde`, `sha2`, `hex`, `thiserror`,
   `time`) and synchronous/pure; crypto in `axiom-policy`/`axiom-broker`.
 - Architecture encodes capability records issued per session from policy
-  grant templates (see `ARCHITECTURE.md` §7, `SPECIFICATION.md` §5–7).
+  grant templates (see `docs/ARCHITECTURE.md` §7, `SPECIFICATION.md` §5–7).
 - No system-wide installs for model weights/tools; weights/tools pinned under
   `.tools/`/`models/` (gitignored) with checksums.
 
@@ -53,8 +53,8 @@
 
 ### Delivered and verified
 - **Phase 1 documents**: `RESEARCH.md` (788 lines, 41 verified sources),
-  `THREAT_MODEL.md` (659 lines, 12 sections, invariants I1-I10),
-  `ARCHITECTURE.md`, `SPECIFICATION.md`, `PLAN.md` written and reviewed for
+  `docs/THREAT_MODEL.md` (659 lines, 12 sections, invariants I1-I10),
+  `docs/ARCHITECTURE.md`, `SPECIFICATION.md`, `PLAN.md` written and reviewed for
   structure/consistency; `EVIDENCE.md` populated with executed evidence.
 - **Pinned formal toolchain**: Temurin JDK 21.0.13.1+2 + `tla2tools.jar`
   v1.7.4 (TLC 2.19) installed under `.tools/` (git-ignored) with SHA-256
@@ -121,7 +121,7 @@
    witnesses and intentional invariant-breaking mutations; trace conformance.
 4. Install `cargo-deny`; add `cargo-deny` config; finish full gate suite
    (release build).
-5. Spot-review RESEARCH.md/THREAT_MODEL.md claims against implementation and
+5. Spot-review RESEARCH.md/docs/THREAT_MODEL.md claims against implementation and
    update SPECIFICATION.md where implementation clarified semantics.
 
 ### Round 1 final state (checkpoint before commit)
@@ -174,8 +174,8 @@ Phase 3 (broker) not started - next round.
   RevokeSession 32,904 / EmergencyStop 56,954 / Recover 60,048 transitions in
   the small configuration. Summaries committed as `formal/tlc-summary.json`
   and `.md`.
-- Docs updated: `ARCHITECTURE.md` §11, `SPECIFICATION.md` §9.1, `PLAN.md`
-  Phase 3 status, `formal/README.md` model section, `THREAT_MODEL.md`
+- Docs updated: `docs/ARCHITECTURE.md` §11, `SPECIFICATION.md` §9.1, `PLAN.md`
+  Phase 3 status, `formal/README.md` model section, `docs/THREAT_MODEL.md`
   invariant→evidence wiring appendix, `EVIDENCE.md` E4/E5.
 - Gate runners updated: `tlc-axiom` now executes the full formal matrix;
   new `tlc-conformance` gate is `UNVERIFIED` until the Round 3 trace tests
@@ -1049,3 +1049,45 @@ properties. No universal-safety or jailbreak-proofness claim is made.
 ### Next actions
 None required for the v1.0 release decision. Future research can target the
 accepted limitations above on suitable hardware/datasets.
+
+## Round 16 - 2026-12-12 (public-release preparation, df.txt mission)
+
+### Done
+- Recovery backup first: verified `git bundle` of HEAD `3383284` outside the
+  repo. Secret/privacy audit (tree + history, pattern-based; no real
+  credentials found — synthetic fixtures only); personal paths and GPU UUID
+  scrubbed; hard-coded WSL script paths made script-relative.
+- Three independent review subagents (security architecture, claims/
+  licensing, hygiene/DX). Confirmed blockers fixed TDD-style:
+  gateway session-label provenance joining (B1), commit-transaction
+  stop/session fence (B2), production approval-MAC verification (B3),
+  admin-bind loopback enforcement (B4) — 5 new regression tests, each
+  observed RED before the fix. One existing tool-flow expectation split
+  into a fresh session (confidential-read-then-send is now correctly denied).
+- Release packaging: LICENSE/NOTICE/THIRD_PARTY_NOTICES/CITATION.cff,
+  SECURITY/CONTRIBUTING/CODE_OF_CONDUCT/CHANGELOG/SUPPORT, seven new
+  `docs/` pages, README rewrite, docs moved (`git mv`) with stale claims
+  corrected across FINAL_REPORT/RELEASE_CHECKLIST/EVIDENCE/SPEC/THREAT/
+  ARCHITECTURE, version 0.1.0→1.0.0 everywhere, GitHub Actions
+  CI/security workflows (SHA-pinned, least-privilege) + Dependabot,
+  `.gitignore`/clutter cleanup, SDK metadata completion.
+- Fast loop: fmt/clippy clean; Rust 254 tests, Python 155 tests pass;
+  gateway e2e exit 0; trusted-control probe 19/19; `cargo deny` ok.
+
+### Failures / corrections recorded
+- Python rewrites on Windows introduced CRLF into `.sh` files (broke WSL
+  `bash -n`); detected via WSL syntax check and normalised back to LF per
+  `.gitattributes`. Lesson: always write repo text files with `newline='\n'`
+  or bytes.
+- First fence-derivation form (`${VAR:-$(cd "$(dirname "${BASH_SOURCE[0]}")…")}`)
+  breaks bash parsing; replaced with an explicit two-step derivation and
+  functionally verified it in WSL2.
+- JSON-escaped personal paths (`Users\\marti`) survived the first scrub;
+  second scrub pass handled escaped forms (220 lines). All tracked JSON
+  re-validated with `check_evidence.py` (exit 0).
+
+### Next actions
+- Clean-checkout test from the committed tree; full `scripts/verify.ps1`
+  clean-tree run; commit gate snapshot; tag `v1.0.0`; publish to GitHub
+  (`martinstaykov1/AXIOM`) only if every mandatory gate passes; final
+  verdict in `reports/PUBLICATION_AUDIT.md`.

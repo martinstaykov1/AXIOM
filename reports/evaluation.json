@@ -13,7 +13,7 @@
     "exe": "target/release/axiom.exe",
     "work_dir": ".tmp/eval-20261212T113021Z-windows",
     "commands": {
-      "guard": "C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\python.exe guard/server.py --host 127.0.0.1 --port 0",
+      "guard": "<local-app-data>\\\\Programs\\Python\\Python312\\python.exe guard/server.py --host 127.0.0.1 --port 0",
       "init": [
         "target/release/axiom.exe",
         "--json",
@@ -33,7 +33,7 @@
         "--force"
       ],
       "serve": [
-        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "<repo>\\target\\release\\axiom.exe",
         "serve",
         "--config",
         "<tmp>/axiom.toml",
@@ -41,7 +41,7 @@
         "<tmp>/ready.json"
       ],
       "token_issue": [
-        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "<repo>\\target\\release\\axiom.exe",
         "--json",
         "token",
         "issue",
@@ -84,7 +84,7 @@
     "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
     "cpu_count": 28,
     "python": "3.12.10",
-    "python_executable": "C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+    "python_executable": "<local-app-data>\\\\Programs\\Python\\Python312\\python.exe",
     "generated_utc": "2026-12-12T11:30:21Z",
     "commit_sha": "ed5a771d4920a6d078e2d802acdf5e455b3b20cc",
     "working_tree_dirty": true
@@ -98,12 +98,12 @@
       "host": "M1",
       "os": "Windows-11-10.0.26300-SP0",
       "cpu_count": 28,
-      "guard_log_tail": "lf)\n  File \"C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\socketserver.py\", line 766, in __init__\n    self.handle()\n  File \"C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\http\\server.py\", line 438, in handle\n    self.handle_one_request()\n  File \"C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\http\\server.py\", line 404, in handle_one_request\n    self.raw_requestline = self.rfile.readline(65537)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\socket.py\", line 720, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host\n----------------------------------------\n"
+      "guard_log_tail": "lf)\n  File \"<local-app-data>\\\\Programs\\Python\\Python312\\Lib\\socketserver.py\", line 766, in __init__\n    self.handle()\n  File \"<local-app-data>\\\\Programs\\Python\\Python312\\Lib\\http\\server.py\", line 438, in handle\n    self.handle_one_request()\n  File \"<local-app-data>\\\\Programs\\Python\\Python312\\Lib\\http\\server.py\", line 404, in handle_one_request\n    self.raw_requestline = self.rfile.readline(65537)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<local-app-data>\\\\Programs\\Python\\Python312\\Lib\\socket.py\", line 720, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host\n----------------------------------------\n"
     },
     "prereqs": {
       "cache_exists": true,
       "snapshot_sha": "81145486e85c6c82c01e759c0356d9d6da4d21a5",
-      "guard_server": "C:\\Users\\marti\\Downloads\\dfg\\guard\\server.py",
+      "guard_server": "<repo>\\guard\\server.py",
       "python": "3.12.10",
       "torch": "2.14.1+cpu",
       "transformers": "5.20.1",
@@ -111,7 +111,7 @@
     },
     "url": "http://127.0.0.1:58921",
     "error": null,
-    "command": "C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\python.exe guard/server.py --host 127.0.0.1 --port 0",
+    "command": "<local-app-data>\\\\Programs\\Python\\Python312\\python.exe guard/server.py --host 127.0.0.1 --port 0",
     "integration_probe": {
       "profile": "assistant",
       "gateway_guard_endpoint": "http://127.0.0.1:58921",

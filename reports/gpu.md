@@ -38,7 +38,7 @@ Overall: **VERIFIED** (every number below comes from captured command output; se
 | VRAM used before model load MiB (nvidia-smi) | 1086 |
 | VRAM used immediately after load MiB (nvidia-smi) | 4600 |
 | VRAM delta from load MiB (one-shot nvidia-smi) | 3514 |
-| llama-server rows in nvidia-smi compute apps | 27148, C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe, [N/A] |
+| llama-server rows in nvidia-smi compute apps | 27148, <repo>\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe, [N/A] |
 | Pre-run nvidia-smi row | {"name": "NVIDIA GeForce RTX 4070 SUPER", "driver_version": "610.88", "memory.total [MiB]": "12282 MiB", "memory.used [MiB]": "1086 MiB", "memory.free [MiB]": "10914 MiB", "utilization.gpu [%]": "21 %", "temperature.gpu": "36", "power.draw [W]": "9.62 W"} |
 | OS | Microsoft Windows 11 Pro (10.0.26300, build 26300) |
 | Platform | Windows-11-10.0.26300-SP0 |
@@ -73,11 +73,11 @@ The CUDA runtime used here is the CuBLAS/CUDART 12.4 bundle shipped as an offici
 | llama-server version | version: 1.1.1-dev (build 13171, commit 88405c1af)
 built with Clang 22.1.8 for Windows x86_64 |
 | ggml-cuda.dll SHA256 | `7004162334c173f78375801ef0ad1bc2ab1d9abdc143bef66d7c01cd1464a8df` |
-| AXIOM binary | `C:\Users\marti\Downloads\dfg\target\release\axiom.exe` SHA256 `ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63` version `axiom 0.1.0` |
+| AXIOM binary | `<repo>\target\release\axiom.exe` SHA256 `ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63` version `axiom 0.1.0` |
 
 ## CUDA offload evidence (captured llama-server log, verbosity 4)
 
-Log: `C:\Users\marti\Downloads\dfg\benchmarks\gpu\evidence\llama-server.err.log` (210 lines, 16495 bytes). Checks: `{"build_line": true, "device_info_listed": true, "cuda0_device_listed": true, "system_info_cuda_archs": true, "memory_breakdown_cuda0": true, "using_device_cuda0": true, "offloading_output_layer": true, "offloading_repeating_layers": true, "offloaded_total_layers": true, "cuda_model_buffer": true, "cuda_kv_buffer": true, "layers_assigned_to_cuda0": false, "kv_cache_on_cuda0": false}`.
+Log: `<repo>\benchmarks\gpu\evidence\llama-server.err.log` (210 lines, 16495 bytes). Checks: `{"build_line": true, "device_info_listed": true, "cuda0_device_listed": true, "system_info_cuda_archs": true, "memory_breakdown_cuda0": true, "using_device_cuda0": true, "offloading_output_layer": true, "offloading_repeating_layers": true, "offloaded_total_layers": true, "cuda_model_buffer": true, "cuda_kv_buffer": true, "layers_assigned_to_cuda0": false, "kv_cache_on_cuda0": false}`.
 
 The authoritative offload checks are `cuda0_device_listed`, `using_device_cuda0`, `offloading_output_layer`, `offloading_repeating_layers` and `offloaded_total_layers`. Per-layer `assigned to device CUDA0` / `layer N: dev = CUDA0` lines are emitted only at llama-server verbosity 5; at verbosity 4 the aggregate `offloaded 37/37 layers to GPU` line plus the CUDA0 buffer sizes are the captured evidence.
 
@@ -101,10 +101,10 @@ Model load + readiness wait: **1.33 s** (`/health` HTTP 200).
 Server command:
 
 ```text
-C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe -m C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300
+<repo>\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe -m <repo>\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300
 ```
 
-llama.cpp `/v1/models`: {"models": [{"name": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf", "model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf", "modified_at": "", "size": "", "digest": "", "type": "model", "description": "", "tags": [""], "capabilities": ["completion"], "parameters": "", "details": {"parent_model": "", "format": "gguf", "family": "", "families": [""], "parameter_size": "", "quantization_level": ""}}], "object": "list", "data": [{"id": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf", "aliases": ["C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"], "tags": [], "object": "model", "architecture": {"input_modalities": ["text"], "output_modalities": ["text"]}, "created": 1797049679, "owned_by": "llamacpp", "meta": {"vocab_type": 2, "n_vocab": 151936, "n_ctx": 4096, "n_ctx_train": 40960, "n_embd": 2560, "n_params": 4022468096, "size": 2491323904, "ftype": "Q4_K - Medium"}}]}
+llama.cpp `/v1/models`: {"models": [{"name": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf", "model": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf", "modified_at": "", "size": "", "digest": "", "type": "model", "description": "", "tags": [""], "capabilities": ["completion"], "parameters": "", "details": {"parent_model": "", "format": "gguf", "family": "", "families": [""], "parameter_size": "", "quantization_level": ""}}], "object": "list", "data": [{"id": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf", "aliases": ["<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"], "tags": [], "object": "model", "architecture": {"input_modalities": ["text"], "output_modalities": ["text"]}, "created": 1797049679, "owned_by": "llamacpp", "meta": {"vocab_type": 2, "n_vocab": 151936, "n_ctx": 4096, "n_ctx_train": 40960, "n_embd": 2560, "n_params": 4022468096, "size": 2491323904, "ftype": "Q4_K - Medium"}}]}
 
 ## Direct llama.cpp GPU baseline (no AXIOM)
 
@@ -218,9 +218,9 @@ Sampling interval is ~0.2 s, so very short direct trials (tens of milliseconds) 
 
 ```text
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/gpu/run_gpu_validation.ps1 -Port 18300 -Context 4096 -Threads 8 -NGpuLayers 99 -DirectRounds 1 -StrictTrials 1 -MaxTokens 32 -LongMaxTokens 128 -Label windows-gpu
-C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe -m C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300
-python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json C:\Users\marti\Downloads\dfg\benchmarks\gpu\evidence\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256 --json-out .tmp/gpu_gate.json --md-out .tmp/gpu_gate.md
-python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json C:\Users\marti\Downloads\dfg\benchmarks\gpu\evidence\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256
+<repo>\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe -m <repo>\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300
+python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json <repo>\benchmarks\gpu\evidence\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256 --json-out .tmp/gpu_gate.json --md-out .tmp/gpu_gate.md
+python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json <repo>\benchmarks\gpu\evidence\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256
 ```
 
 ## Evidence paths (captured output)

@@ -6,7 +6,7 @@
 //! OpenAI-compatible) and a deterministic adversarial fixture adapter used by
 //! tests and benchmarks.
 //!
-//! Security properties (defence in depth; see `THREAT_MODEL.md`):
+//! Security properties (defence in depth; see `../../../docs/THREAT_MODEL.md`):
 //! * the client never controls the upstream URL or upstream model id;
 //! * remote endpoints must be HTTPS, redirects are disabled, TLS is validated
 //!   with rustls (operator-provided private roots supported);

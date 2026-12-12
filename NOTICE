@@ -1,0 +1,14 @@
+AXIOM
+Copyright 2026 Martin Staykov
+
+This product includes software developed by Martin Staykov and
+contributors, licensed under the Apache License, Version 2.0 (see the
+LICENSE file in this repository).
+
+This product also includes third-party software. See
+THIRD_PARTY_NOTICES.md for the dependency inventory and the licenses
+under which those components are available. Model weights and external
+tools referenced by the verification and benchmark harnesses are not
+redistributed in this repository; they remain under their respective
+upstream licenses and are obtained by the operator from the pinned
+sources documented in the relevant READMEs.

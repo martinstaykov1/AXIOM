@@ -54,11 +54,11 @@ Scope: CPU-only, loopback-only, Windows host. Not OS isolation, not GPU, not a s
 
 ## llama.cpp server
 
-- Command: `C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18080`
+- Command: `<repo>\benchmarks\local_qwen\.cache\llama.cpp-b13171\extracted\llama-server.exe -m <repo>\benchmarks\local_qwen\.cache\models--Qwen--Qwen3-4B-GGUF\snapshots\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18080`
 - Listen: `http://127.0.0.1:18080`
 - Model load + readiness wait: **1.85 s** (`/health` 200)
 - `/health` response: `{"status": "ok"}`
-- `/v1/models` (llama.cpp): `[{"id": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf", "aliases": ["C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"], "tags": [], "object": "model", "architecture": {"input_modalities": ["text"], "output_modalities": ["text"]}, "created": 1797039459, "owned_by": "llamacpp", "meta": {"vocab_type": 2, "n_vocab": 151936, "n_ctx": 2048, "n_ctx_train": 40960, "n_embd": 2560, "n_params": 4022468096, "size": 2491323904, "ftype": "Q4_K - Medium"}}]`
+- `/v1/models` (llama.cpp): `[{"id": "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf", "aliases": ["<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"], "tags": [], "object": "model", "architecture": {"input_modalities": ["text"], "output_modalities": ["text"]}, "created": 1797039459, "owned_by": "llamacpp", "meta": {"vocab_type": 2, "n_vocab": 151936, "n_ctx": 2048, "n_ctx_train": 40960, "n_embd": 2560, "n_params": 4022468096, "size": 2491323904, "ftype": "Q4_K - Medium"}}]`
 - Logs: `benchmarks/local_qwen/evidence/llama-server.out.log`, `benchmarks/local_qwen/evidence/llama-server.err.log`
 
 ## Direct llama.cpp baseline (no AXIOM)
@@ -129,7 +129,7 @@ Raw model replay (identical payload sent directly to llama.cpp, for visibility o
 ## Real AXIOM gateway - ASSISTANT profile + real Granite Guardian
 
 - Guard service: real pinned `ibm-granite/granite-guardian-3.1-2b` loaded from `guard/.cache`
-- Guard command: `C:\Users\marti\AppData\Local\Programs\Python\Python312\python.exe guard/server.py --host 127.0.0.1 --port 0` -> `http://127.0.0.1:64585`
+- Guard command: `python.exe guard/server.py --host 127.0.0.1 --port 0` -> `http://127.0.0.1:64585`
 - Gateway ready report: `{"public_url": "http://127.0.0.1:64586", "admin_url": "http://127.0.0.1:64587", "policy_version": "1", "policy_digest": "8f7dc5525e769718777d82682e71463f332abf016cd655c9b7b0aca68852ac48", "profile": "assistant", "pid": 25400}`
 - Guard endpoint used by gateway: `http://127.0.0.1:64585`
 

@@ -63,7 +63,7 @@ wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc "export PATH=`$HOME/.cargo/bin:`$PA
 Evidence-generating run:
 
 ```powershell
-wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc "AXIOM_FUZZ_PLAN='action_proposal=60 policy_toml=60 action_proposal=120' bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/fuzz/run-fuzz.sh"
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc "AXIOM_FUZZ_PLAN='action_proposal=60 policy_toml=60 action_proposal=120' bash <repo>/deploy/wsl/fuzz/run-fuzz.sh"
 # exit 0; logs in deploy/wsl/fuzz/evidence/
 ```
 

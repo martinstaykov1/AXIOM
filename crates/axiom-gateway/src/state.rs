@@ -1,10 +1,12 @@
 //! Shared gateway state: broker handle, model router, token store and config.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use axiom_adapters::ModelAdapter;
 use axiom_broker::Broker;
+use axiom_core::ids::SessionId;
+use axiom_core::labels::DataLabel;
 use axiom_core::time::Timestamp;
 use serde::Serialize;
 
@@ -102,6 +104,13 @@ pub struct AppState {
     pub started_at: Timestamp,
     /// Isolated empirical classifier used by the ASSISTANT profile.
     pub guard: Option<Arc<dyn ContentGuard>>,
+    /// Per-session provenance label join: the conservative join of the
+    /// labels of every resource this session has handled through the
+    /// gateway. Starts at INTERNAL/UNTRUSTED and only ever rises, so a
+    /// session that read CONFIDENTIAL material carries that label into
+    /// later release decisions. In-memory by design for v1.0: a gateway
+    /// restart resets joins for persisted sessions (documented limitation).
+    pub session_labels: Mutex<BTreeMap<SessionId, DataLabel>>,
 }
 
 impl std::fmt::Debug for AppState {
@@ -139,6 +148,7 @@ impl AppState {
             config,
             started_at: Timestamp::now_utc(),
             guard,
+            session_labels: Mutex::new(BTreeMap::new()),
         }))
     }
 }

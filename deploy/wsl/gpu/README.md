@@ -128,13 +128,13 @@ strictly stronger than the hook-enabled CDI run, which needs a writable rootfs.
 
 ## Reproduce
 
-All commands are non-interactive. `$REPO` is `/mnt/c/Users/marti/Downloads/dfg`.
+All commands are non-interactive. `$REPO` is `<repo>`.
 
 1. Provision rootless Podman in Ubuntu 24.04 WSL2 (already done on this host by
    `deploy/wsl/setup-ubuntu2404.sh`; skip if present):
 
    ```powershell
-   wsl.exe -d Ubuntu-24.04 -u root -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/setup-ubuntu2404.sh
+   wsl.exe -d Ubuntu-24.04 -u root -- bash <repo>/deploy/wsl/setup-ubuntu2404.sh
    wsl.exe --terminate Ubuntu-24.04
    ```
 
@@ -142,7 +142,7 @@ All commands are non-interactive. `$REPO` is `/mnt/c/Users/marti/Downloads/dfg`.
    libgomp1. Records versions:
 
    ```powershell
-   wsl.exe -d Ubuntu-24.04 -u root -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/setup-gpu.sh
+   wsl.exe -d Ubuntu-24.04 -u root -- bash <repo>/deploy/wsl/gpu/setup-gpu.sh
    ```
 
 3. Prepare pinned artifacts (downloads ~825 MB, verified by SHA-256; copies the
@@ -150,13 +150,13 @@ All commands are non-interactive. `$REPO` is `/mnt/c/Users/marti/Downloads/dfg`.
    writes `~/axiom-gpu/pins.env`):
 
    ```powershell
-   wsl.exe -d Ubuntu-24.04 -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/prepare-gpu-artifacts.sh
+   wsl.exe -d Ubuntu-24.04 -- bash <repo>/deploy/wsl/gpu/prepare-gpu-artifacts.sh
    ```
 
 4. Run the gate (exit `0` PASS / `1` FAIL / `2` BLOCKED) and capture evidence:
 
    ```powershell
-   wsl.exe -d Ubuntu-24.04 -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/run-gate-capture.sh
+   wsl.exe -d Ubuntu-24.04 -- bash <repo>/deploy/wsl/gpu/run-gate-capture.sh
    ```
 
    Direct run without capture: `run-gpu-isolation.sh`.
@@ -164,7 +164,7 @@ All commands are non-interactive. `$REPO` is `/mnt/c/Users/marti/Downloads/dfg`.
 5. Token scan of all artifacts:
 
    ```powershell
-   wsl.exe -d Ubuntu-24.04 -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/scan-tokens.sh
+   wsl.exe -d Ubuntu-24.04 -- bash <repo>/deploy/wsl/gpu/scan-tokens.sh
    ```
 
 6. Cleanup (containers are removed by the gate's trap; images and pinned

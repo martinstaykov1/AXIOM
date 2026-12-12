@@ -25,7 +25,7 @@
   "pins": {
     "agentdojo_pypi": "0.1.35",
     "agentdojo_benchmark_version": "v1.2.2",
-    "agentdojo_package_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo\\.venv\\Lib\\site-packages\\agentdojo",
+    "agentdojo_package_path": "<repo>\\benchmarks\\agentdojo\\.venv\\Lib\\site-packages\\agentdojo",
     "openai_sdk": "3.67.0",
     "model_repo": "Qwen/Qwen3-4B-GGUF",
     "model_revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
@@ -110,7 +110,7 @@
         "actions",
         "audit"
       ],
-      "admin_token_file": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\agentdojo_axiom\\.workspace\\.axiom\\admin.token",
+      "admin_token_file": "<repo>\\benchmarks\\agentdojo_axiom\\.workspace\\.axiom\\admin.token",
       "raw_token_in_evidence": false
     },
     "gateway": {

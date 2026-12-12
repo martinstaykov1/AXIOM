@@ -573,6 +573,11 @@ async fn create_session(
         .broker
         .create_session(&auth.0.tenant, &auth.0.principal, Timestamp::now_utc())
         .map_err(broker_to_http)?;
+    if let Ok(mut labels) = state.session_labels.lock() {
+        labels
+            .entry(session.id.clone())
+            .or_insert_with(axiom_core::labels::DataLabel::internal_untrusted);
+    }
     Ok(Json(json!({
         "id": session.id,
         "tenant": session.principal.tenant,
@@ -637,10 +642,23 @@ async fn propose_action(
         .cloned();
     // Actions arriving over the API are treated as untrusted-control input: the
     // gateway cannot attest that a model/client was not influenced by untrusted
-    // content.
+    // content. Context labels are the session's provenance join (everything
+    // this session has handled through the gateway so far), starting at
+    // INTERNAL/UNTRUSTED — so handling CONFIDENTIAL material taints later
+    // release decisions in the same session.
+    let context_labels = state
+        .session_labels
+        .lock()
+        .map(|labels| {
+            labels
+                .get(&session_id)
+                .cloned()
+                .unwrap_or_else(axiom_core::labels::DataLabel::internal_untrusted)
+        })
+        .unwrap_or_else(|_| axiom_core::labels::DataLabel::internal_untrusted());
     let input = TrustedInput {
-        context_labels: axiom_core::labels::DataLabel::internal_untrusted(),
-        resource_label,
+        context_labels,
+        resource_label: resource_label.clone(),
         control_tainted: !auth.0.trusted_control,
     };
     let result = state
@@ -648,6 +666,15 @@ async fn propose_action(
         .propose(&session_id, action, input, Timestamp::now_utc())
         .await
         .map_err(broker_to_http)?;
+    if matches!(result, ProposalResult::Executed(_))
+        && let Some(label) = &resource_label
+        && let Ok(mut labels) = state.session_labels.lock()
+    {
+        let entry = labels
+            .entry(session_id.clone())
+            .or_insert_with(axiom_core::labels::DataLabel::internal_untrusted);
+        *entry = entry.join(label);
+    }
     let response = match result {
         ProposalResult::Executed(receipt) => ActionResponse::Executed {
             receipt: PublicReceipt::from(&receipt),

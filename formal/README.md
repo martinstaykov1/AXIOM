@@ -258,7 +258,7 @@ The smoke test was re-run after this re-extraction and passed (exit 0).
 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File formal\smoke\run_smoke.ps1`):
 
 ```
-  java:      C:\Users\marti\Downloads\dfg\.tools\jdk-21.0.13.1+2\bin\java.exe
+  java:      <repo>\.tools\jdk-21.0.13.1+2\bin\java.exe
              openjdk version "21.0.13.1" 2026-11-17 LTS
              source: bundled .tools JDK (installed by scripts/setup_formal.ps1)
   tla2tools: ...\.tools\tla2tools.jar

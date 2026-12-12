@@ -30,7 +30,7 @@ llama.cpp image / runtime-manager success path remain unverified.
   `scripts/os_isolation_test.sh` applies the same representation-aware predicate
   and additionally requires in-container `CapEff = CapPrm = CapBnd = 0`.
 - Re-run on the same environment:
-  `wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/run-isolation-gate.sh`
+  `wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/run-isolation-gate.sh`
   exits 0 with `AXIOM OS-ISOLATION TESTS PASSED` (all inspect and in-container
   checks PASS; no FAIL). Captured in `deploy/wsl/evidence/` and the gate report.
 - `scripts/verify.ps1` now runs this committed gate through WSL2 Ubuntu 24.04
@@ -315,7 +315,7 @@ Required follow-up (owners: lead / `scripts/` and `crates/axiom-runtime` scopes)
   containers before termination.
 - The 2.7 GB WSL export used for the rootfs hash was deleted after hashing.
 - Distro `Ubuntu-24.04` is left registered for reuse
-  (`C:\Users\marti\AppData\Local\wsl\{77f4fb13-...}\ext4.vhdx`, ~3.01 GB) and
+  (`<local-wsl-disk>\ext4.vhdx`, ~3.01 GB) and
   was terminated; `wsl.exe -l --running` shows no running distros. Remove with
   `wsl.exe --unregister Ubuntu-24.04` to reclaim space.
 - No admin/elevation was used at any point; Docker was not used as a Podman

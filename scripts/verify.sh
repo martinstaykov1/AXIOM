@@ -121,7 +121,7 @@ TLA_JAR="$ROOT/.tools/tla2tools.jar"
 if [[ -f "$ROOT/formal/Axiom.tla" && -f "$TLA_JAR" ]]; then
   run_gate tlc-axiom "TLA+ Axiom model check" "bash formal/run_axiom.sh" "" bash formal/run_axiom.sh
 elif [[ ! -f "$ROOT/formal/Axiom.tla" ]]; then
-  record_gate tlc-axiom "TLA+ Axiom model check" "UNVERIFIED" "bash formal/run_axiom.sh" "null" "null" "" "formal/Axiom.tla not implemented yet"
+  record_gate tlc-axiom "TLA+ Axiom model check" "UNVERIFIED" "bash formal/run_axiom.sh" "null" "null" "" "formal/Axiom.tla missing from checkout"
 else
   record_gate tlc-axiom "TLA+ Axiom model check" "BLOCKED" "bash formal/run_axiom.sh" "null" "null" "" "pinned TLC toolchain missing; run scripts/setup_formal.sh"
 fi
@@ -136,7 +136,7 @@ if [[ -f "$ROOT/crates/axiom-broker/tests/formal_conformance.rs" ]]; then
   run_gate tlc-conformance "Formal/Rust trace conformance" "cargo test -p axiom-broker --test formal_conformance --locked" "" \
     cargo test -p axiom-broker --test formal_conformance --locked
 else
-  record_gate tlc-conformance "Formal/Rust trace conformance" "UNVERIFIED" "cargo test -p axiom-broker --test formal_conformance --locked" "null" "null" "" "trace-conformance tests not implemented yet (Round 3 task)"
+  record_gate tlc-conformance "Formal/Rust trace conformance" "UNVERIFIED" "cargo test -p axiom-broker --test formal_conformance --locked" "null" "null" "" "trace-conformance test file missing from checkout"
 fi
 
 run_gate lab-policy "Repository lab policy validates" "cargo test -p axiom-policy --test lab_policy --locked" "" \
@@ -220,7 +220,7 @@ if [[ -f "$ROOT/scripts/os_isolation_test.sh" ]]; then
       "requires Linux with rootless Podman; unavailable on this host"
   fi
 else
-  record_gate os-isolation "OS isolation tests (rootless Podman)" "UNVERIFIED" "bash scripts/os_isolation_test.sh" "null" "null" "" "isolation test harness not implemented yet"
+  record_gate os-isolation "OS isolation tests (rootless Podman)" "UNVERIFIED" "bash scripts/os_isolation_test.sh" "null" "null" "" "isolation test harness missing from checkout"
 fi
 
 if [[ -f "$ROOT/fuzz/Cargo.toml" ]]; then
@@ -279,7 +279,7 @@ else
     "requires python and scripts/check_evidence.py"
 fi
 
-for f in README.md RESEARCH.md THREAT_MODEL.md ARCHITECTURE.md SPECIFICATION.md PLAN.md EVIDENCE.md PROGRESS.md AGENTS.md docs/cli.md reports/FINAL_REPORT.md reports/RELEASE_CHECKLIST.md; do
+for f in README.md RESEARCH.md docs/THREAT_MODEL.md docs/ARCHITECTURE.md SPECIFICATION.md PLAN.md EVIDENCE.md PROGRESS.md AGENTS.md LICENSE SECURITY.md CONTRIBUTING.md CHANGELOG.md CITATION.cff docs/cli.md docs/SECURITY_GUARANTEES.md docs/LIMITATIONS.md docs/QUICKSTART.md docs/REPRODUCIBILITY.md docs/FORMAL_VERIFICATION.md docs/BENCHMARKS.md docs/ROADMAP.md reports/FINAL_REPORT.md reports/RELEASE_CHECKLIST.md; do
   [[ -f "$ROOT/$f" ]] || missing=1
 done
 if [[ $missing -eq 0 ]]; then

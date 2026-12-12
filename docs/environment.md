@@ -5,7 +5,7 @@
 > verified, it is labelled `UNVERIFIED` or `BLOCKED` — never assumed.
 >
 > **Probe:** delegated subagent `runtime-env-probe`; workspace
-> `C:\Users\marti\Downloads\dfg`; host `M1`; user `marti`; workgroup
+> `<repo>`; host `M1`; user `marti`; workgroup
 > `WORKGROUP`.
 >
 > **Probe window:** 2026-12-11 22:20–22:25 +03:00 (19:20–19:25 UTC).
@@ -105,7 +105,7 @@ These matter because a naive reading of `Get-CimInstance` output would produce
 |---|---|
 | rustc / cargo | **1.99.0** (2026-09-28); GNU host `x86_64-pc-windows-gnu`, LLVM 23.1.1 (verified with `rustc --version -v`) |
 | Rust toolchains installed | `stable-x86_64-pc-windows-gnu` (default), `stable-x86_64-pc-windows-msvc`, **`1.99.0-x86_64-pc-windows-gnu`**, `1.99.0-x86_64-pc-windows-msvc` |
-| Active toolchain *in the repo* | **`1.99.0-x86_64-pc-windows-gnu`**, via rustup **directory override** for `C:\Users\marti\Downloads\dfg` (set by the lead during this probe; at probe start the repo resolved to `1.99.0-x86_64-pc-windows-msvc` via `rust-toolchain.toml`) |
+| Active toolchain *in the repo* | **`1.99.0-x86_64-pc-windows-gnu`**, via rustup **directory override** for `<repo>` (set by the lead during this probe; at probe start the repo resolved to `1.99.0-x86_64-pc-windows-msvc` via `rust-toolchain.toml`) |
 | Components (GNU 1.99.0) | cargo, clippy, rustc, rustfmt, rust-std gnu, **rust-mingw** (self-contained linker libs), rust-docs, rust-std-unknown-none |
 | MSVC build tools | **ABSENT** — no Visual Studio, no Windows SDK, no `vswhere.exe`, no `link.exe`/`lib.exe`/`cl.exe`/`rc.exe`/`clang-cl.exe` anywhere in PATH or `Program Files`; `C:\Program Files (x86)\Microsoft Visual Studio` and `C:\Program Files (x86)\Windows Kits\10` do not exist |
 | Other compilers | `gcc`/`g++` **16.2.0** (MinGW-W64 UCRT POSIX SEH, WinLibs), `ld.exe`, `cmake` **4.4.2**, `ninja` **1.13.2** |
@@ -122,7 +122,7 @@ These matter because a naive reading of `Get-CimInstance` output would produce
 
 | Item | Observed |
 |---|---|
-| Interpreter | **Python 3.12.10** (CPython, MSC v.1943 64-bit) at `C:\Users\marti\AppData\Local\Programs\Python\Python312\python.exe` |
+| Interpreter | **Python 3.12.10** (CPython, MSC v.1943 64-bit) at `python.exe` |
 | Other interpreters | `py -0p`: 3.12 (default), 3.10, 3.8; uv-managed CPython 3.12.14 and 3.11.16 |
 | pip | **25.0.1**; no pip config overrides (default PyPI index) |
 | venv | `python -m venv --help` exit 0 (creatable; no venv was created by this probe) |
@@ -145,7 +145,7 @@ These matter because a naive reading of `Get-CimInstance` output would produce
 | Item | Observed |
 |---|---|
 | System Java | **ABSENT** — no `java` on PATH; no `C:\Program Files\Java`, Eclipse Adoptium, Zulu, Corretto, `~/.jdks`, JetBrains dirs; no `java.exe` under `Program Files`/`LocalPrograms` (depth 4) |
-| Project-local JDK | **Present**: `C:\Users\marti\Downloads\dfg\.tools\jdk-21.0.13.1+2\` — Eclipse Temurin **OpenJDK 21.0.13.1+2 LTS**; `java.exe -version` exit 0 |
+| Project-local JDK | **Present**: `<repo>\.tools\jdk-21.0.13.1+2\` — Eclipse Temurin **OpenJDK 21.0.13.1+2 LTS**; `java.exe -version` exit 0 |
 | TLA+ tools | **Present**: `.tools\tla2tools.jar` (downloaded as `tla2tools-v1.7.4.jar`, 2.17 MB); `java -cp .tools\tla2tools.jar tlc2.TLC -help` printed **"TLC … Version 2.19 of 08 August 2024"** (exit 1 is TLC's normal usage exit, not a failure) |
 | Setup mechanism | `scripts/setup_formal.ps1` (11,253 B) provisions the pinned JDK + tla2tools into git-ignored `.tools/` with SHA-256 pins (tla2tools additionally checked against published SHA-1); no system-wide changes |
 | Formal specs | `formal/smoke/Smoke.tla`, `formal/smoke/Smoke.cfg` exist |
@@ -186,7 +186,7 @@ This is the critical area for AXIOM Phase 4: the reference deployment is
 | VirtualMachinePlatform | **Installed** (Win32_OptionalFeature state 1) |
 | `Microsoft-Windows-Subsystem-Linux` optional feature | Absent — expected: WSL comes from the Store package here |
 | `.wslconfig` | absent (WSL defaults apply; resource limits not configured here) |
-| VHDXs | `C:\Users\marti\AppData\Local\Docker\wsl\disk\docker_data.vhdx` 77.67 GB; `...\wsl\main\ext4.vhdx` 0.09 GB (Docker Desktop's distro storage) |
+| VHDXs | `<local-app-data>\Docker\wsl\disk\docker_data.vhdx` 77.67 GB; `...\wsl\main\ext4.vhdx` 0.09 GB (Docker Desktop's distro storage) |
 
 **Not tested by this probe:** booting the `docker-desktop` distro (`wsl -d
 docker-desktop -- uname -a`). It is a special minimal distro managed by Docker
@@ -199,7 +199,7 @@ host — no namespace/isolation claim can be made.
 
 | Item | Observed |
 |---|---|
-| Docker CLI | **installed** — `C:\Users\marti\AppData\Local\Programs\DockerDesktop\resources\bin\docker.exe`, **Docker version 29.9.2** (build a82e528), client API 1.56, Go 1.26.10, windows/amd64 |
+| Docker CLI | **installed** — `<local-programs>\DockerDesktop\resources\bin\docker.exe`, **Docker version 29.9.2** (build a82e528), client API 1.56, Go 1.26.10, windows/amd64 |
 | Engine daemon | **NOT running** — `docker version` fails: `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine … The system cannot find the file specified.` (exit 1); `docker info --format json` returns stub JSON with empty fields (`ServerVersion: ""`, `OperatingSystem: ""`, `NCPU: 0`, etc.) and exit 1 |
 | Contexts | `default` (npipe docker_engine) and `desktop-linux *` (npipe dockerDesktopLinuxEngine); current context in `~/.docker/config.json` = `desktop-linux` |
 | Docker Desktop app | installed per-user (`Docker Desktop.exe`, `DockerCli.exe`, `com.docker.service` file bundled); an **autostart Run entry exists**, but no Docker Windows service is registered and no Docker processes were running at probe — the engine appears never initialised / not started |
@@ -216,7 +216,7 @@ requirement.
 | Check | Result |
 |---|---|
 | `Get-Command podman` / `podman --version` | **ABSENT** (not on PATH) |
-| Common paths | absent: `C:\Program Files\RedHat\Podman\podman.exe`, `C:\Program Files (x86)\RedHat\Podman\podman.exe`, `C:\Users\marti\AppData\Local\Programs\Podman\podman.exe`, `C:\Program Files\Podman\podman.exe` |
+| Common paths | absent: `C:\Program Files\RedHat\Podman\podman.exe`, `C:\Program Files (x86)\RedHat\Podman\podman.exe`, `<local-programs>\Podman\podman.exe`, `C:\Program Files\Podman\podman.exe` |
 | `winget list --name Podman` (read-only) | "No installed package found matching input criteria." (exit `-1978335212`) |
 | Podman Desktop | not detected |
 
@@ -271,7 +271,7 @@ was evidenced indirectly, see §5.2.
 | Standalone `llama-server.exe` / `llama-cli.exe` | **ABSENT** — none on PATH, none in common dirs (`C:\llama.cpp`, `~\llama.cpp`, `~\Downloads\llama.cpp`, `C:\Program Files\llama.cpp`, `C:\tools\llama.cpp`, `~\src\llama.cpp`); recursive search found no standalone build |
 | GGUF model weights | **ABSENT** — no `.gguf` under scanned model dirs; no blobs in Ollama store |
 | Ollama | **0.40.21 installed and running**: processes `ollama` (PID 25572) + `ollama app`; API listens on **127.0.0.1:11434**; `GET /api/version` → `{"version":"0.40.21"}`; `GET /api/tags` → `{"models":[]}`; `ollama ps` empty |
-| Bundled llama.cpp | `C:\Users\marti\AppData\Local\Programs\Ollama\lib\ollama\llama-server.exe` — **version 1.1.0-dev (build 1, commit 59b716523)**, built with Clang 18.1.8 for Windows AMD64. This is an internal Ollama component, not a pinned/standalone llama.cpp release |
+| Bundled llama.cpp | `<local-programs>\Ollama\lib\ollama\llama-server.exe` — **version 1.1.0-dev (build 1, commit 59b716523)**, built with Clang 18.1.8 for Windows AMD64. This is an internal Ollama component, not a pinned/standalone llama.cpp release |
 | Bundled GPU backends | `cuda_v12\ggml-cuda.dll` (451 MB, cuBLAS-12), `cuda_v13\ggml-cuda.dll` (172 MB, cuBLAS-13 + nvrtc 13), `vulkan\ggml-vulkan.dll` (39.6 MB), `rocm_v7_1\ggml-hip.dll` (648 MB). CPU backends include `ggml-cpu-alderlake.dll` etc. |
 | Evidence CUDA works on this GPU | Ollama `server.log` contains a past run on this host (2026-12-11T21:42:23+03:00): `load_tensors: offloading 16 repeating layers to GPU`, `CUDA0 model buffer size = 2803.99 MiB`, `CUDA0 KV buffer size = 4096.00 MiB`, `mtmd_backends: using CUDA0 backend`, `model=…/mimo-v2.6`. So a **prebuilt CUDA llama.cpp backend has executed on this RTX 4070 SUPER** — but not via AXIOM, and the model is no longer in the local store |
 | Model weights present | **ABSENT** (no GGUF, Ollama list empty) |
@@ -336,7 +336,7 @@ Get-Command nvidia-smi, nvcc
 # WSL
 wsl --status; wsl -l -v; wsl --version; wsl --list --online
 Get-AppxPackage -Name '*WindowsSubsystemForLinux*'
-Test-Path C:\Users\marti\.wslconfig
+Test-Path <home>\.wslconfig
 Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss
 
 # Containers
@@ -361,17 +361,17 @@ cargo audit --version; cargo deny --version; cargo fuzz --version
 
 # Java / TLA+
 Get-Command java; Get-Command tlc
-& 'C:\Users\marti\Downloads\dfg\.tools\jdk-21.0.13.1+2\bin\java.exe' -version
-& '…\jdk-21.0.13.1+2\bin\java.exe' -cp 'C:\Users\marti\Downloads\dfg\.tools\tla2tools.jar' tlc2.TLC -help
+& '<repo>\.tools\jdk-21.0.13.1+2\bin\java.exe' -version
+& '…\jdk-21.0.13.1+2\bin\java.exe' -cp '<repo>\.tools\tla2tools.jar' tlc2.TLC -help
 
 # llama.cpp / Ollama
 Get-Command llama-server, llama-cli
-Get-ChildItem C:\Users\marti\AppData\Local\Programs\Ollama\lib\ollama
+Get-ChildItem <local-programs>\Ollama\lib\ollama
 & '…\Ollama\lib\ollama\llama-server.exe' --version
 ollama --version; ollama ps
 curl.exe -sS --max-time 10 http://127.0.0.1:11434/api/version
 curl.exe -sS --max-time 10 http://127.0.0.1:11434/api/tags
-Get-Content C:\Users\marti\AppData\Local\Ollama\server.log -Tail 400   # filtered for GPU lines
+Get-Content <local-app-data>\Ollama\server.log -Tail 400   # filtered for GPU lines
 
 # Network egress
 curl.exe -sS -o NUL -w 'http=%{http_code} time=%{time_total}s' --max-time 25 -L https://github.com
@@ -600,7 +600,7 @@ Confirmations from actual build/run activity on this host:
 1. **C-build temp write failures are real and are worked around.**
    cargo build failed compiling libsqlite3-sys 0.41.0 (bundled SQLite) and
    ws-lc-sys 0.47.0 with GCC exit code  xC0000409 plus
-   "Cannot create temporary file in C:\Users\marti\AppData\Local\Temp\:
+   "Cannot create temporary file in <local-app-data>\Temp\:
    Permission denied" from build scripts. Redirecting TMP/TEMP/TMPDIR to
    <repo>/.tmp makes the full workspace build succeed (17.5 s incremental).
    scripts/verify.ps1 / scripts/verify.sh set this automatically.

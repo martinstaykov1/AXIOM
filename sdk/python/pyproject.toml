@@ -1,13 +1,21 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools==78.1.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "axiom-sdk"
-version = "0.1.0"
+version = "1.0.0"
 description = "Official Python client for the AXIOM safety runtime HTTP API"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Martin Staykov" }]
 requires-python = ">=3.12"
 dependencies = ["httpx==0.28.1"]
+
+[project.urls]
+Homepage = "https://github.com/martinstaykov1/AXIOM"
+Repository = "https://github.com/martinstaykov1/AXIOM"
+Issues = "https://github.com/martinstaykov1/AXIOM/issues"
 
 [project.optional-dependencies]
 dev = ["pytest==9.1.1"]

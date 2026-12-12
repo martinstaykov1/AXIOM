@@ -1,9 +1,9 @@
 {
     "generated_utc":  "2026-12-12T01:39:35Z",
     "label":  "windows",
-    "repo_root":  "C:\\Users\\marti\\Downloads\\dfg",
+    "repo_root":  "<repo>",
     "axiom":  {
-                  "path":  "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+                  "path":  "<repo>\\target\\release\\axiom.exe",
                   "sha256":  "ba260cb57729e15c223aa5350ba2bc6d36213101af1b0c395afd00ac658e1cd8",
                   "version":  "axiom 0.1.0"
               },
@@ -13,15 +13,15 @@
                   "revision":  "bc640142c66e1fdd12af0bd68f40445458f3869b",
                   "pinned_hf_lfs_sha256":  "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
                   "repo_id":  "Qwen/Qwen3-4B-GGUF",
-                  "path":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+                  "path":  "<repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
                   "size_bytes":  2497280256,
                   "sha256":  "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
               },
     "llama_cpp":  {
                       "asset_sha256":  "5d91f747a77f5418ba825ec7f6b7a51c31fdbada720a51ad6ba3c3982525fbef",
                       "server_exe_sha256":  "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9",
-                      "server_version":  "llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af)\r\nAt C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\run_local_qwen.ps1:146 char:18\r\n+ $LlamaVersion = (\u0026 $LlamaServer --version 2\u003e\u00261 | Out-String).Trim()\r\n+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nbuilt with Clang 22.1.8 for Windows x86_64",
-                      "server_exe":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe",
+                      "server_version":  "llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af)\r\nAt <repo>\\benchmarks\\local_qwen\\run_local_qwen.ps1:146 char:18\r\n+ $LlamaVersion = (\u0026 $LlamaServer --version 2\u003e\u00261 | Out-String).Trim()\r\n+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nbuilt with Clang 22.1.8 for Windows x86_64",
+                      "server_exe":  "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe",
                       "asset_url":  "https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cpu-x64.zip",
                       "release_tag":  "b13171",
                       "asset":  "llama-b13171-bin-win-cpu-x64.zip",
@@ -32,14 +32,14 @@
                          "threads":  8,
                          "load_seconds":  1.85,
                          "pid":  31640,
-                         "command":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18080",
+                         "command":  "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe -m <repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18080",
                          "health":  "{\"status\":\"ok\"}",
                          "context":  2048,
                          "url":  "http://127.0.0.1:18080"
                      },
     "driver":  {
                    "elapsed_seconds":  116.79,
-                   "console_log":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\evidence\\driver_console.log",
+                   "console_log":  "<repo>\\benchmarks\\local_qwen\\evidence\\driver_console.log",
                    "exit_code":  0
                },
     "environment":  {
@@ -50,7 +50,7 @@
                     },
     "commands":  [
                      "powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/local_qwen/run_local_qwen.ps1 -Port 18080 -StrictTrials 5 -AssistantTrials 3",
-                     "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18080",
+                     "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe -m <repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18080",
                      "python benchmarks/local_qwen/driver.py --llama-url http://127.0.0.1:18080 --load-seconds 1.85 --strict-trials 5 --assistant-trials 3 --label windows"
                  ]
 }

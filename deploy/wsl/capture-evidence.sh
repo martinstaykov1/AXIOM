@@ -3,7 +3,10 @@
 # Writes plain-text logs under deploy/wsl/evidence/ (committed evidence source).
 set -uo pipefail
 
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+fi
 WORK="${AXIOM_WSL_WORKDIR:-$HOME/axiom-wsl}"
 OUT="$REPO/deploy/wsl/evidence"
 mkdir -p "$OUT"

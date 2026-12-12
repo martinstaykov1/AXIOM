@@ -47,7 +47,7 @@ workspace layout, `AGENTS.md`, docs skeleton.
 
 ## Phase 1 — Research, threat model, specification, plan, formal smoke
 
-**Deliverables:** `RESEARCH.md`, `THREAT_MODEL.md`, `ARCHITECTURE.md`,
+**Deliverables:** `RESEARCH.md`, `docs/THREAT_MODEL.md`, `docs/ARCHITECTURE.md`,
 `SPECIFICATION.md`, `PLAN.md`, `EVIDENCE.md`; pinned TLA+/TLC toolchain under
 `.tools/` with reproducible setup scripts and a passing smoke spec.
 **Acceptance:** documents exist and are internally consistent; TLC runs on

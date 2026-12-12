@@ -3,7 +3,10 @@
 # deploy/wsl/gpu/evidence/. Keeps the gate itself deterministic (no timestamps
 # in file names). Exit code is preserved for scripts/verify.ps1-style callers.
 set -uo pipefail
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+fi
 EVID="$REPO/deploy/wsl/gpu/evidence"
 mkdir -p "$EVID"
 LOG="$EVID/23-gate-run.log"

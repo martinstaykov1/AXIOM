@@ -321,7 +321,7 @@ pub(crate) fn build_client(config: &AdapterConfig) -> Result<reqwest::Client, Ad
         .pool_idle_timeout(Duration::from_secs(30))
         .pool_max_idle_per_host(4)
         .tcp_nodelay(true)
-        .user_agent("axiom/0.1");
+        .user_agent("axiom/1.0.0");
     if !config.allow_insecure_loopback {
         builder = builder.https_only(true);
     }

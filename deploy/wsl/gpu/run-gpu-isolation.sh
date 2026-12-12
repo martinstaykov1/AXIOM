@@ -24,7 +24,10 @@
 # ---------------------------------------------------------------------------
 set -uo pipefail
 
-REPO="${AXIOM_REPO:-/mnt/c/Users/marti/Downloads/dfg}"
+REPO="${AXIOM_REPO:-}"
+if [[ -z "${REPO}" ]]; then
+  REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+fi
 WORK="${AXIOM_GPU_WORKDIR:-$HOME/axiom-gpu}"
 EVID="${AXIOM_GPU_EVIDENCE:-$REPO/deploy/wsl/gpu/evidence}"
 CONTAINER_NAME="axiom-gpu-isolation-$$"

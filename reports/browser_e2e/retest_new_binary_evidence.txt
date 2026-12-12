@@ -1,6 +1,6 @@
 AXIOM retest after the admin CORS fix: HTTP-level evidence (Rust-served dashboard)
 captured: 2026-12-12T01:09:18.6303868+03:00
-binary: C:\Users\marti\Downloads\dfg\target\release\axiom.exe
+binary: <repo>\target\release\axiom.exe
 binary sha256: 3498092E0ACFD8E3159AAA783AB41E919BB8F8DA967F431C5BFF3A71D047589D
 binary mtime: 2026-12-12T01:08:45.4979455+03:00
 gateway: axiom serve --config <ephemeral ports>; public_url=http://127.0.0.1:64206 admin_url=http://127.0.0.1:64207 policy_version=1 profile=strict

@@ -32,7 +32,7 @@ records exactly what remains unproven.
 
 ## Provenance
 
-- Gate: `wsl.exe -d Ubuntu-24.04 -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/run-gate-capture.sh`
+- Gate: `wsl.exe -d Ubuntu-24.04 -- bash <repo>/deploy/wsl/gpu/run-gate-capture.sh`
 - Gate output: `deploy/wsl/gpu/evidence/23-gate-run.log` (SHA-256 `604fd2bbfe352d364ced88bae3dad533b3d0cc91e7956ec07f33e1086491021e`), exit code captured in `evidence/23-gate-exit-code.txt` (`0`)
 - Config: `deploy/wsl/gpu/run-gpu-isolation.sh` (exit 0 PASS / 1 FAIL / 2 BLOCKED)
 - One-time setup: `deploy/wsl/gpu/setup-gpu.sh`; artifacts: `deploy/wsl/gpu/prepare-gpu-artifacts.sh`
@@ -303,11 +303,11 @@ Not proven / not claimed:
 
 ```text
 wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc 'nvidia-smi -L; ...'                      # probes (evidence/00)
-wsl.exe -d Ubuntu-24.04 -u root  -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/setup-gpu.sh        # evidence/20
-wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/prepare-gpu-artifacts.sh  # evidence/21
-wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/run-gate-capture.sh       # evidence/23 (exit 0)
-wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/scan-tokens.sh            # evidence/26
-wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/gpu/inventory.sh              # evidence/24
+wsl.exe -d Ubuntu-24.04 -u root  -- bash <repo>/deploy/wsl/gpu/setup-gpu.sh        # evidence/20
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/gpu/prepare-gpu-artifacts.sh  # evidence/21
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/gpu/run-gate-capture.sh       # evidence/23 (exit 0)
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/gpu/scan-tokens.sh            # evidence/26
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash <repo>/deploy/wsl/gpu/inventory.sh              # evidence/24
 ```
 
 Container command (inside the gate):

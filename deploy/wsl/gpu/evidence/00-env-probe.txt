@@ -155,9 +155,9 @@ no user containers.conf
 # #
 
 === repo-visibility ===
-drwxrwxrwx 1 axiom axiom 4096 Dec 12 00:50 /mnt/c/Users/marti/Downloads/dfg
--rwxrwxrwx 1 axiom axiom 2497280256 Dec 12 04:26 /mnt/c/Users/marti/Downloads/dfg/benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
-7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5  /mnt/c/Users/marti/Downloads/dfg/benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
+drwxrwxrwx 1 axiom axiom 4096 Dec 12 00:50 <repo>
+-rwxrwxrwx 1 axiom axiom 2497280256 Dec 12 04:26 <repo>/benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
+7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5  <repo>/benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
 
 === existing-evidence ===
 -rw-r--r-- 1 axiom axiom 256 Dec 12 04:53 /home/axiom/axiom-wsl/pins.env
