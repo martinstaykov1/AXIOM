@@ -13,7 +13,7 @@
 # directly are pinned here.
 
 torch==2.14.1+cpu
-transformers==5.20.1
+transformers==5.27.0
 numpy==2.5.4
 
 # Used by the documented pinned-weight fetch (huggingface_hub.snapshot_download);
