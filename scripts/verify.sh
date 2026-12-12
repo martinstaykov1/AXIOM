@@ -160,6 +160,36 @@ else
     "python interpreter or dashboard static checker unavailable"
 fi
 
+if have python && python -c 'import playwright' >/dev/null 2>&1 && [[ -x "$ROOT/target/release/axiom" && -f "$ROOT/tests/browser/dashboard_e2e.py" ]]; then
+  run_gate dashboard-browser "Browser E2E (headless Playwright, Rust-served dashboard)" \
+    "python tests/browser/dashboard_e2e.py" "" \
+    python "$ROOT/tests/browser/dashboard_e2e.py"
+else
+  record_gate dashboard-browser "Browser E2E (headless Playwright, Rust-served dashboard)" "BLOCKED" \
+    "python tests/browser/dashboard_e2e.py" "null" "null" "" \
+    "requires a completed release build, python playwright and tests/browser/dashboard_e2e.py"
+fi
+
+if have python && [[ -x "$ROOT/target/release/axiom" && -f "$ROOT/benchmarks/evaluation/run_evaluation.sh" ]]; then
+  run_gate phase9-evaluation "Phase 9 held-out synthetic evaluation (A/B/C/D)" \
+    "bash benchmarks/evaluation/run_evaluation.sh" "" \
+    bash "$ROOT/benchmarks/evaluation/run_evaluation.sh"
+else
+  record_gate phase9-evaluation "Phase 9 held-out synthetic evaluation (A/B/C/D)" "BLOCKED" \
+    "bash benchmarks/evaluation/run_evaluation.sh" "null" "null" "" \
+    "requires a completed release build, python and benchmarks/evaluation/run_evaluation.sh"
+fi
+
+if have python && [[ -d "$GUARD_WEIGHTS" ]]; then
+  run_gate guard-response-role "Real Granite Guardian response-role spot check (CPU)" \
+    "python guard/smoke_response_role.py" "" \
+    env PYTHONPATH="$ROOT/guard" python "$ROOT/guard/smoke_response_role.py"
+else
+  record_gate guard-response-role "Real Granite Guardian response-role spot check (CPU)" "BLOCKED" \
+    "python guard/smoke_response_role.py" "null" "null" "" \
+    "pinned Granite Guardian weights not present in guard/.cache (not committed)"
+fi
+
 GUARD_WEIGHTS="$ROOT/guard/.cache/models--ibm-granite--granite-guardian-3.1-2b"
 if have python && [[ -d "$GUARD_WEIGHTS" ]]; then
   run_gate guard-real-model "Real Granite Guardian spot check (pinned weights, CPU)" \

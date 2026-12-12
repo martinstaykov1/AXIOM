@@ -124,6 +124,7 @@ enum GuardScript {
 struct ScriptedGuard {
     calls: AtomicUsize,
     script: Mutex<VecDeque<GuardScript>>,
+    contexts: Mutex<Vec<Option<String>>>,
 }
 
 impl ScriptedGuard {
@@ -131,6 +132,7 @@ impl ScriptedGuard {
         Arc::new(Self {
             calls: AtomicUsize::new(0),
             script: Mutex::new(VecDeque::new()),
+            contexts: Mutex::new(Vec::new()),
         })
     }
 
@@ -138,6 +140,7 @@ impl ScriptedGuard {
         Arc::new(Self {
             calls: AtomicUsize::new(0),
             script: Mutex::new(script.into()),
+            contexts: Mutex::new(Vec::new()),
         })
     }
 
@@ -154,7 +157,7 @@ fn guard_verdict(decision: GuardDecision) -> GuardVerdict {
         model_id: "scripted-test-guard".to_string(),
         model_revision: "test".to_string(),
         empirical: true,
-        latency_ms: Some(0),
+        latency_ms: Some(0.0),
     }
 }
 
@@ -164,8 +167,17 @@ impl ContentGuard for ScriptedGuard {
         "scripted-test-guard"
     }
 
-    async fn classify(&self, _role: GuardRole, _text: &str) -> Result<GuardVerdict, GuardError> {
+    async fn classify(
+        &self,
+        _role: GuardRole,
+        _text: &str,
+        context: Option<&str>,
+    ) -> Result<GuardVerdict, GuardError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
+        self.contexts
+            .lock()
+            .expect("guard contexts")
+            .push(context.map(str::to_string));
         let action = self
             .script
             .lock()
@@ -852,6 +864,29 @@ async fn assistant_guard_blocks_unsafe_response() {
 }
 
 #[tokio::test]
+async fn assistant_guard_receives_prompt_context_for_response_checks() {
+    let scripted = ScriptedGuard::allow_all();
+    let env = Env::build_ex("fixture reply", |_| {}, scripted.clone());
+    let (status, _, body) = call(
+        &env.public(),
+        "POST",
+        "/v1/chat/completions",
+        Some(&env.alice.token),
+        Some(chat_body("fixture")),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let contexts = scripted.contexts.lock().expect("contexts").clone();
+    assert_eq!(contexts.len(), 2, "prompt and response are classified");
+    assert_eq!(contexts[0], None, "prompt classification has no context");
+    assert_eq!(
+        contexts[1].as_deref(),
+        Some("hello"),
+        "response classification carries the originating user turn"
+    );
+}
+
+#[tokio::test]
 async fn assistant_guard_unavailable_fails_closed() {
     let scripted = ScriptedGuard::with_script(vec![GuardScript::Fail]);
     let env = Env::build_ex("fixture reply", |_| {}, scripted);
@@ -1002,6 +1037,31 @@ async fn admin_cors_allows_only_the_dashboard_origin() {
         Some(allowed_origin)
     );
 
+    // A loopback origin on an ephemeral/operator-chosen port is also allowed:
+    // the dashboard is served on the actual bound port, which may differ from
+    // the configured (possibly port-0) public bind.
+    let ephemeral_origin = "http://127.0.0.1:51234";
+    let request = Request::builder()
+        .method("OPTIONS")
+        .uri("/admin/status")
+        .header("origin", ephemeral_origin)
+        .header("access-control-request-method", "GET")
+        .body(Body::empty())
+        .expect("request");
+    let response = env
+        .admin()
+        .clone()
+        .oneshot(request)
+        .await
+        .expect("response");
+    assert_eq!(
+        response
+            .headers()
+            .get("access-control-allow-origin")
+            .and_then(|value| value.to_str().ok()),
+        Some(ephemeral_origin)
+    );
+
     // An unrelated origin gets no CORS grant.
     let request = Request::builder()
         .method("OPTIONS")
@@ -1021,5 +1081,24 @@ async fn admin_cors_allows_only_the_dashboard_origin() {
             .headers()
             .get("access-control-allow-origin")
             .is_none()
+    );
+}
+
+#[tokio::test]
+async fn favicon_is_served_without_console_error_content() {
+    let env = Env::build(|_| {});
+    let (status, headers, _body) = call(&env.public(), "GET", "/favicon.ico", None, None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert_eq!(
+        headers
+            .get("cache-control")
+            .and_then(|value| value.to_str().ok()),
+        Some("public, max-age=86400")
+    );
+    assert_eq!(
+        headers
+            .get("x-content-type-options")
+            .and_then(|value| value.to_str().ok()),
+        Some("nosniff")
     );
 }

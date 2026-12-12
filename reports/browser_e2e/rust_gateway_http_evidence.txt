@@ -1,0 +1,101 @@
+AXIOM Rust-served dashboard: HTTP-level evidence (captured 2026-12-12)
+repo: C:\Users\marti\Downloads\dfg
+axiom.exe sha256: 382B7B48EA64B526D17A147CD0B505C1023DF00F29828F1042D168CBBF40149C
+axiom.exe mtime: 2026-12-12T00:44:29.4529258+03:00
+
+=== Run A: axiom init with --public-bind 127.0.0.1:0 --admin-bind 127.0.0.1:0 (ephemeral ports) ===
+public_url=http://127.0.0.1:62668 admin_url=http://127.0.0.1:62669 policy_version=1 profile=strict
+
+--- GET /dashboard/ response headers ---
+HTTP/1.1 200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-store
+x-content-type-options: nosniff
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+referrer-policy: no-referrer
+x-frame-options: DENY
+content-length: 18089
+date: Fri, 11 Dec 2026 22:06:51 GMT
+
+--- GET /dashboard/app.js response headers ---
+HTTP/1.1 200 OK
+content-type: text/javascript; charset=utf-8
+cache-control: no-store
+x-content-type-options: nosniff
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+referrer-policy: no-referrer
+x-frame-options: DENY
+content-length: 61662
+date: Fri, 11 Dec 2026 22:06:51 GMT
+
+--- GET /dashboard/style.css response headers ---
+HTTP/1.1 200 OK
+content-type: text/css; charset=utf-8
+cache-control: no-store
+x-content-type-options: nosniff
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+referrer-policy: no-referrer
+x-frame-options: DENY
+content-length: 17567
+date: Fri, 11 Dec 2026 22:06:51 GMT
+
+--- GET /dashboard (no trailing slash) ---
+HTTP/1.1 308 Permanent Redirect
+location: /dashboard/
+content-length: 0
+date: Fri, 11 Dec 2026 22:06:51 GMT
+
+--- development paths must not be served ---
+GET /dashboard/index.html -> HTTP 404
+GET /dashboard/src/app.ts -> HTTP 404
+GET /dashboard/tests/static_check.py -> HTTP 404
+GET /dashboard/../Cargo.toml -> HTTP 404
+
+--- admin CORS preflight (OPTIONS /admin/status) with Origin = actual dashboard origin ---
+HTTP/1.1 200 OK
+vary: origin
+access-control-allow-methods: GET,POST
+access-control-allow-headers: authorization,content-type
+access-control-max-age: 300
+allow: GET,HEAD
+content-length: 0
+date: Fri, 11 Dec 2026 22:06:51 GMT
+
+--- admin CORS preflight with Origin http://127.0.0.1:0 (the port written in the config) ---
+HTTP/1.1 200 OK
+vary: origin
+access-control-allow-methods: GET,POST
+access-control-allow-headers: authorization,content-type
+access-control-max-age: 300
+access-control-allow-origin: http://127.0.0.1:0
+allow: GET,HEAD
+content-length: 0
+date: Fri, 11 Dec 2026 22:06:51 GMT
+
+
+=== Run B: axiom init with fixed loopback ports 127.0.0.1:18787 and 127.0.0.1:18790 ===
+public_url=http://127.0.0.1:18787 admin_url=http://127.0.0.1:18790 policy_version=1
+--- admin CORS preflight with Origin = actual dashboard origin ---
+HTTP/1.1 200 OK
+vary: origin
+access-control-allow-methods: GET,POST
+access-control-allow-headers: authorization,content-type
+access-control-max-age: 300
+access-control-allow-origin: http://127.0.0.1:18787
+allow: GET,HEAD
+content-length: 0
+date: Fri, 11 Dec 2026 22:06:51 GMT
+
+--- GET /admin/status response headers (no Authorization sent; 401 expected) ---
+HTTP/1.1 401 Unauthorized
+content-type: application/json
+vary: origin
+content-length: 90
+date: Fri, 11 Dec 2026 22:06:51 GMT
+
+
+=== Interpretation ===
+Run A: the dashboard assets are embedded and served by the Rust gateway with the strict CSP, nosniff, no-referrer, DENY and no-store headers;
+the browser-origin preflight is NOT allowed because admin_cors() builds the allow-list from config.public_bind.port(), which is 0 for an ephemeral bind,
+so the dashboard admin panel cannot call the admin listener in the ephemeral-port configuration (browser reports a CORS/network error).
+Run B: with fixed loopback ports the preflight is allowed for the exact dashboard origin and the admin panel works end-to-end.

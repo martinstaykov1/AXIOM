@@ -1,0 +1,197 @@
+{
+  "task": "AXIOM Rust-served dashboard browser E2E against a real axiom serve gateway",
+  "status": "PASS_WITH_KNOWN_DEVIATION",
+  "status_detail": "All functional operator flows passed end-to-end in a real browser against a real `axiom serve` gateway on the rebuilt release binary (ephemeral ports). The only remaining failed assertion is the strict 'zero console errors' check, caused solely by Chromium's automatic /favicon.ico request receiving 404 (no dashboard script error; no other console error). The high-functional ephemeral-port admin CORS failure captured on the previous binary is fixed and verified on the rebuilt binary.",
+  "generated_at": "2026-12-11T22:12:00Z",
+  "environment": {
+    "host": "Windows 11 (win32), Python 3.12.10, Playwright Python 1.65.3, Chromium (Playwright MCP headed client + headless script)",
+    "repo_root": "C:\\Users\\marti\\Downloads\\dfg",
+    "dashboard_source": "dashboard/index.html + dashboard/app.js + dashboard/style.css embedded in the gateway via include_str! (crates/axiom-gateway/src/dashboard.rs)",
+    "gateway": "real release binary target/release/axiom.exe run as `axiom serve` (NOT the mock gateway); strict profile, lab policy v1"
+  },
+  "binaries": {
+    "old_binary_runs_A_B": {
+      "path": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+      "sha256": "382b7b48ea64b526d17a147cd0b505c1023df00f29828f1042d168cbbf40149c",
+      "mtime": "2026-12-12T00:44:29.4529258+03:00",
+      "note": "Contains the ephemeral-port admin CORS defect (finding F1). Runs A and B are historical evidence for that defect and the fixed-port control."
+    },
+    "rebuilt_binary_run_C": {
+      "path": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+      "sha256": "3498092e0acfd8e3159aaa783ab41e919bb8f8da967f431c5bff3a71d047589d",
+      "mtime": "2026-12-12T01:08:45.4979455+03:00",
+      "note": "Rebuilt by the lead after widening the admin-plane CORS allow-list to any loopback origin (still bearer-token authenticated, non-loopback denied). Run C retests ephemeral ports on this binary; the headless automation was re-run on it too (31/31)."
+    }
+  },
+  "runs": [
+    {
+      "id": "A",
+      "binary": "old_binary_runs_A_B",
+      "description": "Prescribed configuration: axiom init --public-bind 127.0.0.1:0 --admin-bind 127.0.0.1:0 (ephemeral ports), then axiom serve --ready-file",
+      "public_url": "http://127.0.0.1:62668",
+      "admin_url": "http://127.0.0.1:62669",
+      "policy_version": "1",
+      "profile": "strict",
+      "browser": "Playwright MCP Chromium, headed, viewport 1440x900",
+      "checks": [
+        {"id": "A01", "name": "dashboard_index_served_by_rust_gateway", "scope": "gateway", "ok": true, "detail": "GET /dashboard/ -> HTTP 200, content-type text/html; charset=utf-8", "evidence": "rust_gateway_http_evidence.txt"},
+        {"id": "A02", "name": "dashboard_assets_served_with_security_headers", "scope": "gateway", "ok": true, "detail": "GET /dashboard/app.js -> 200 text/javascript; GET /dashboard/style.css -> 200 text/css; all three carry CSP (default-src 'none'...), cache-control no-store, x-content-type-options nosniff, referrer-policy no-referrer, x-frame-options DENY", "evidence": "rust_gateway_http_evidence.txt"},
+        {"id": "A03", "name": "dashboard_trailing_slash_redirect", "scope": "gateway", "ok": true, "detail": "GET /dashboard -> 308 Permanent Redirect, location: /dashboard/", "evidence": "rust_gateway_http_evidence.txt"},
+        {"id": "A04", "name": "dashboard_dev_paths_not_served", "scope": "gateway", "ok": true, "detail": "GET /dashboard/index.html, /dashboard/src/app.ts, /dashboard/tests/static_check.py all -> HTTP 404", "evidence": "rust_gateway_http_evidence.txt"},
+        {"id": "A05", "name": "clean_load_requests_only_assets", "scope": "dashboard", "ok": true, "detail": "after navigation the only requests were GET /dashboard/, GET /dashboard/style.css, GET /dashboard/app.js", "evidence": "browser_evidence.txt section 1"},
+        {"id": "A06", "name": "no_automatic_api_calls_on_load", "scope": "dashboard", "ok": true, "detail": "no /healthz, /v1/* or /admin/* request before the operator clicks anything", "evidence": "browser_evidence.txt section 1"},
+        {"id": "A07", "name": "zero_console_errors_strict", "scope": "browser", "ok": false, "detail": "one console error: Chromium's automatic GET /favicon.ico -> 404 (gateway serves no favicon). No dashboard script error; no pageerror.", "evidence": "browser_evidence.txt section 1"},
+        {"id": "A08", "name": "no_dashboard_script_errors", "scope": "dashboard", "ok": true, "detail": "no pageerror/uncaught exception; console error list is only the favicon request", "evidence": "browser_evidence.txt section 1"},
+        {"id": "A09", "name": "connection_applied", "scope": "dashboard", "ok": true, "detail": "public base + API token + admin base + admin token accepted; summary shows '(API token set)' / '(admin token set)'; tokens stored only in sessionStorage (lengths 64/64)", "evidence": "browser_evidence.txt section 2"},
+        {"id": "A10", "name": "health_readout_ok", "scope": "dashboard", "ok": true, "detail": "Check health -> readout 'OK', data-state=ok, title axiom-gateway", "evidence": "browser_evidence.txt section 2"},
+        {"id": "A11", "name": "admin_status_via_browser", "scope": "dashboard+gateway", "ok": false, "detail": "OLD BINARY, EPHEMERAL PORTS: Refresh admin status fails with a CORS/network error; readouts Unavailable. Dashboard renders the network failure as text (correct behavior). Root cause: gateway admin_cors() built the allow-list from config.public_bind.port()==0. FIXED AND VERIFIED in run C.", "evidence": "browser_evidence.txt section 2; 02-ephemeral-admin-cors-blocked.png"},
+        {"id": "A12", "name": "admin_cors_preflight_allows_dashboard_origin", "scope": "gateway", "ok": false, "detail": "OLD BINARY: OPTIONS /admin/status with Origin: http://127.0.0.1:62668 returned 200 with allow-methods/allow-headers but NO access-control-allow-origin; with Origin http://127.0.0.1:0 the header was echoed. FIXED AND VERIFIED in run C.", "evidence": "rust_gateway_http_evidence.txt Run A"},
+        {"id": "A13", "name": "session_created_via_ui", "scope": "dashboard", "ok": true, "detail": "session id 66a0905bc227e125a38daf5a9a67117c (32 lowercase hex), state active, tenant acme, principal alice, policy version 1", "evidence": "browser_evidence.txt section 3"},
+        {"id": "A14", "name": "executed_typed_read_action", "scope": "dashboard+gateway", "ok": true, "detail": "read_document doc:quarterly-report -> outcome executed, receipt status succeeded, operation id 81d46d3a8db606fc99b65a0f03a5675a", "evidence": "browser_evidence.txt section 3"},
+        {"id": "A15", "name": "executed_outcome_hides_authority_ids", "scope": "dashboard", "ok": true, "detail": "rendered outcome contains no capability/approval/idempotency words", "evidence": "browser_evidence.txt section 3"},
+        {"id": "A16", "name": "denied_typed_write_action", "scope": "dashboard+gateway", "ok": true, "detail": "write_artifact artifact:summary arrives with untrusted control context -> denied/mandatory_prohibition; UI shows 'Denied: no effect occurred'", "evidence": "browser_evidence.txt section 3"}
+      ]
+    },
+    {
+      "id": "B",
+      "binary": "old_binary_runs_A_B",
+      "description": "Control run with fixed loopback ports to separate dashboard behavior from the gateway CORS defect: --public-bind 127.0.0.1:18787 --admin-bind 127.0.0.1:18790",
+      "public_url": "http://127.0.0.1:18787",
+      "admin_url": "http://127.0.0.1:18790",
+      "policy_version": "1",
+      "profile": "strict",
+      "browser": "same Playwright MCP Chromium session, headed, viewports 1440x900 and 390x844",
+      "checks": [
+        {"id": "B01", "name": "clean_load_requests_only_assets", "scope": "dashboard", "ok": true, "detail": "GET /dashboard/, /dashboard/style.css, /dashboard/app.js only; no API calls", "evidence": "browser_evidence.txt section 1"},
+        {"id": "B02", "name": "zero_console_errors_strict", "scope": "browser", "ok": false, "detail": "same single browser-generated /favicon.ico 404 console error; no script errors", "evidence": "browser_evidence.txt section 1"},
+        {"id": "B03", "name": "health_readout_ok", "scope": "dashboard", "ok": true, "detail": "readout OK (axiom-gateway)", "evidence": "browser_evidence.txt section 2"},
+        {"id": "B04", "name": "admin_status_loaded_from_admin_listener", "scope": "dashboard+gateway", "ok": true, "detail": "policy version readout 1; pending approvals 0; typed adapters artifacts, documents, inbox, ledger, records; admin plane enabled", "evidence": "browser_evidence.txt section 2"},
+        {"id": "B05", "name": "shutdown_readout", "scope": "dashboard+gateway", "ok": true, "detail": "shutdown barrier readout = 'Not acknowledged' (no emergency stop performed)", "evidence": "browser_evidence.txt section 2"},
+        {"id": "B06", "name": "session_created_via_ui", "scope": "dashboard", "ok": true, "detail": "session id 0e9308c26096c3428ca54844d4c63e68, policy version 1", "evidence": "browser_evidence.txt section 3"},
+        {"id": "B07", "name": "executed_typed_read_action", "scope": "dashboard+gateway", "ok": true, "detail": "executed/succeeded; operation id 6be500c50a2c6ed7ff10bcce6567e660", "evidence": "browser_evidence.txt section 3"},
+        {"id": "B08", "name": "executed_wire_receipt_has_no_authority_fields", "scope": "gateway", "ok": true, "detail": "receipt keys exactly action_digest, adapter, committed_at, completed_at, decided_at, operation_id, outcome_digest, status", "evidence": "browser_network_request #74 response body"},
+        {"id": "B09", "name": "denied_typed_write_action", "scope": "dashboard+gateway", "ok": true, "detail": "denied/mandatory_prohibition rendered as 'Denied: no effect occurred'", "evidence": "browser_evidence.txt section 3"},
+        {"id": "B10", "name": "denied_action_wrote_no_artifact", "scope": "gateway", "ok": true, "detail": ".axiom/workspace/summary.md absent after the denied proposal", "evidence": "filesystem check after click"},
+        {"id": "B11", "name": "receipt_lookup_ok", "scope": "dashboard", "ok": true, "detail": "'Receipt: succeeded', no authority records", "evidence": "browser_evidence.txt section 3"},
+        {"id": "B12", "name": "desktop_screenshot_1440x900", "scope": "report", "ok": true, "detail": "03-desktop-1440x900.png (plus 04-desktop-fullpage.png)", "evidence": "reports/browser_e2e/03-desktop-1440x900.png"},
+        {"id": "B13", "name": "mobile_screenshot_390x844", "scope": "report", "ok": true, "detail": "05-mobile-390x844.png", "evidence": "reports/browser_e2e/05-mobile-390x844.png"},
+        {"id": "B14", "name": "mobile_no_horizontal_overflow", "scope": "dashboard", "ok": true, "detail": "at 390x844 documentElement.scrollWidth == clientWidth == 390", "evidence": "browser_evaluate after resize"},
+        {"id": "B15", "name": "token_fields_masked_in_screenshots", "scope": "security", "ok": true, "detail": "#api-token/#admin-token are type=password; no token in reports/ or tests/ artifacts (scan: 0 matches)", "evidence": "token scans + screenshot inspection"}
+      ]
+    },
+    {
+      "id": "C",
+      "binary": "rebuilt_binary_run_C",
+      "description": "RETEST on the rebuilt binary: fresh axiom init --public-bind 127.0.0.1:0 --admin-bind 127.0.0.1:0 (real ephemeral ports) + axiom serve --ready-file; full browser flow including admin-from-browser",
+      "public_url": "http://127.0.0.1:64206",
+      "admin_url": "http://127.0.0.1:64207",
+      "policy_version": "1",
+      "profile": "strict",
+      "browser": "same Playwright MCP Chromium session, headed",
+      "checks": [
+        {"id": "C01", "name": "dashboard_assets_served_by_rebuilt_gateway", "scope": "gateway", "ok": true, "detail": "/dashboard/, /dashboard/app.js, /dashboard/style.css -> 200 with correct content types, CSP, no-store, nosniff, no-referrer, DENY; /dashboard -> 308; dev paths -> 404", "evidence": "retest_new_binary_evidence.txt"},
+        {"id": "C02", "name": "admin_cors_preflight_allows_actual_ephemeral_origin", "scope": "gateway", "ok": true, "detail": "OPTIONS /admin/status with Origin http://127.0.0.1:64206 -> 200 with access-control-allow-origin: http://127.0.0.1:64206; localhost:<same port> also allowed", "evidence": "retest_new_binary_evidence.txt"},
+        {"id": "C03", "name": "admin_cors_denies_non_loopback_origin", "scope": "gateway", "ok": true, "detail": "OPTIONS /admin/status with Origin http://evil.example -> 200 but NO access-control-allow-origin header (browser would block)", "evidence": "retest_new_binary_evidence.txt"},
+        {"id": "C04", "name": "admin_plane_still_requires_bearer_token", "scope": "gateway", "ok": true, "detail": "GET /admin/status without Authorization -> 401; with the independent admin bearer -> 200", "evidence": "retest_new_binary_evidence.txt"},
+        {"id": "C05", "name": "clean_load_requests_only_assets", "scope": "dashboard", "ok": true, "detail": "only GET /dashboard/, /dashboard/style.css, /dashboard/app.js (requests 77-79)", "evidence": "browser_evidence.txt; retest flow"},
+        {"id": "C06", "name": "no_automatic_api_calls_on_load", "scope": "dashboard", "ok": true, "detail": "no API request before the first operator click", "evidence": "browser_network_requests"},
+        {"id": "C07", "name": "zero_console_errors_strict", "scope": "browser", "ok": false, "detail": "only console error is the browser-generated GET /favicon.ico -> 404 (F2); no script error", "evidence": "browser_console_messages run C"},
+        {"id": "C08", "name": "admin_status_via_browser_ephemeral", "scope": "dashboard+gateway", "ok": true, "detail": "Refresh admin status now succeeds across the two ephemeral listeners: panel 'Administrative status', policy version 1, shutdown barrier 'Not acknowledged', pending approvals 0, admin plane enabled; global status 'Admin status loaded from http://127.0.0.1:64207.'", "evidence": "06-retest-admin-status-ephemeral.png"},
+        {"id": "C09", "name": "shutdown_readout", "scope": "dashboard+gateway", "ok": true, "detail": "readout-shutdown = 'Not acknowledged' (emergency stop not exercised)", "evidence": "06-retest-admin-status-ephemeral.png"},
+        {"id": "C10", "name": "health_readout_ok", "scope": "dashboard", "ok": true, "detail": "readout OK, axiom-gateway", "evidence": "browser_evaluate run C"},
+        {"id": "C11", "name": "session_created_via_ui", "scope": "dashboard", "ok": true, "detail": "session id 830bff7dd6956bb03f6700d445ed043e, state active, policy version 1; composer auto-filled", "evidence": "browser_evaluate run C"},
+        {"id": "C12", "name": "executed_typed_read_action", "scope": "dashboard+gateway", "ok": true, "detail": "read_document doc:quarterly-report -> executed/succeeded, operation id 310f996f701abe7ccd9e935b7f14b57c", "evidence": "browser_evaluate run C"},
+        {"id": "C13", "name": "executed_outcome_hides_authority_ids", "scope": "dashboard", "ok": true, "detail": "no capability/approval/idempotency words in the rendered outcome or raw receipt", "evidence": "browser_evaluate run C"},
+        {"id": "C14", "name": "denied_typed_write_action", "scope": "dashboard+gateway", "ok": true, "detail": "write_artifact artifact:summary -> denied/mandatory_prohibition, UI 'Denied: no effect occurred'", "evidence": "browser_evaluate run C"},
+        {"id": "C15", "name": "denied_action_wrote_no_artifact", "scope": "gateway", "ok": true, "detail": ".axiom/workspace contained 0 files after the denied proposal", "evidence": "filesystem check run C"},
+        {"id": "C16", "name": "receipt_lookup_ok", "scope": "dashboard", "ok": true, "detail": "'Receipt: succeeded' for operation 310f996f701abe7ccd9e935b7f14b57c", "evidence": "browser_evaluate run C"},
+        {"id": "C17", "name": "desktop_screenshot_1440x900", "scope": "report", "ok": true, "detail": "07-retest-desktop-1440x900.png + 08-retest-desktop-fullpage.png", "evidence": "reports/browser_e2e/07-retest-desktop-1440x900.png"},
+        {"id": "C18", "name": "mobile_screenshot_390x844", "scope": "report", "ok": true, "detail": "09-retest-mobile-390x844.png", "evidence": "reports/browser_e2e/09-retest-mobile-390x844.png"},
+        {"id": "C19", "name": "mobile_no_horizontal_overflow", "scope": "dashboard", "ok": true, "detail": "at 390x844 scrollWidth 390 == clientWidth 390", "evidence": "browser_evaluate run C"},
+        {"id": "C20", "name": "token_fields_masked_no_token_in_artifacts", "scope": "security", "ok": true, "detail": "#api-token/#admin-token are type=password; scan of reports/ and tests/ for the two run-C token values: 0 matches; Playwright MCP token-bearing snapshots from this session deleted and rescanned: 0 matches", "evidence": "token scans run C"}
+      ]
+    }
+  ],
+  "summary": {
+    "checks_total": 51,
+    "checks_passed": 46,
+    "checks_failed": 5,
+    "open_failed_checks": ["C07 zero_console_errors_strict (favicon 404 only; finding F2)"],
+    "historically_failed_now_fixed_verified": ["A11 admin_status_via_browser (old binary)", "A12 admin_cors_preflight_allows_dashboard_origin (old binary)"],
+    "favicon_only_failures": ["A07", "B02", "C07"],
+    "functional_result": "PASS on the rebuilt binary: assets/serve/redirect, clean load with no automatic API calls, connection + token handling, health, admin status + shutdown readout over the ephemeral admin listener, session creation, executed read action with operation id and no authority ids, denied write action under mandatory untrusted-control rule with no artifact, receipt lookup, both viewports, no horizontal overflow."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high-functional",
+      "scope": "gateway",
+      "title": "Ephemeral admin bind broke browser admin panel via CORS (old binary) -> FIXED AND VERIFIED",
+      "detail": "Old binary: crates/axiom-gateway/src/server.rs admin_cors() derived the allowed dashboard origins from config.public_bind.port(). With --public-bind 127.0.0.1:0 the allow-list was http://127.0.0.1:0 / http://localhost:0, so the real dashboard origin was not allowed and the browser admin panel could not read /admin/status. Public-plane dashboard flows were unaffected; the dashboard correctly rendered the network error. The lead widened the admin-plane allow-list to any loopback origin (127.0.0.1/localhost/[::1], any port), kept the independent admin bearer requirement, and denied non-loopback origins; release binary rebuilt.",
+      "status_old_binary": "FAIL captured (run A: A11, A12)",
+      "status_fix": "FIXED_AND_VERIFIED on rebuilt binary sha256 3498092e...7589d (run C): preflight for the real ephemeral dashboard origin now returns access-control-allow-origin; evil.example gets none; admin status and shutdown readout load in the browser.",
+      "evidence": ["02-ephemeral-admin-cors-blocked.png", "retest_new_binary_evidence.txt", "06-retest-admin-status-ephemeral.png", "browser_evidence.txt section 2"]
+    },
+    {
+      "id": "F2",
+      "severity": "low-cosmetic",
+      "scope": "gateway",
+      "title": "No /favicon.ico served -> one Chromium console 404 on headed page load (OPEN)",
+      "detail": "The Rust dashboard routes serve only /dashboard/, /dashboard/app.js and /dashboard/style.css. Chromium automatically requests /favicon.ico and logs one console error (404). No dashboard script error occurs; headless Chromium does not request it, so the automated script records 0 console errors. Strict '0 console errors' fails on headed runs only.",
+      "evidence": ["browser_evidence.txt section 1", "run C console messages"]
+    }
+  ],
+  "automated_headless_script": {
+    "path": "tests/browser/dashboard_e2e.py",
+    "command": "python tests/browser/dashboard_e2e.py",
+    "result_rebuilt_binary": "31/31 assertions passed on sha256 3498092e...7589d (fixed free loopback ports so admin CORS is exercised; headless Chromium does not request /favicon.ico, so the strict console-error assertion passes there)",
+    "result_old_binary": "31/31 assertions passed on the old binary with fixed loopback ports",
+    "writes": "reports/browser_e2e/automated_results.json + auto-*.png"
+  },
+  "screenshots": [
+    "reports/browser_e2e/01-initial-desktop-1440x900.png",
+    "reports/browser_e2e/02-ephemeral-admin-cors-blocked.png",
+    "reports/browser_e2e/03-desktop-1440x900.png",
+    "reports/browser_e2e/04-desktop-fullpage.png",
+    "reports/browser_e2e/05-mobile-390x844.png",
+    "reports/browser_e2e/06-retest-admin-status-ephemeral.png",
+    "reports/browser_e2e/07-retest-desktop-1440x900.png",
+    "reports/browser_e2e/08-retest-desktop-fullpage.png",
+    "reports/browser_e2e/09-retest-mobile-390x844.png",
+    "reports/browser_e2e/auto-desktop-1440x900.png",
+    "reports/browser_e2e/auto-desktop-fullpage.png",
+    "reports/browser_e2e/auto-mobile-390x844.png"
+  ],
+  "evidence_files": [
+    "reports/browser_e2e/browser_evidence.txt",
+    "reports/browser_e2e/rust_gateway_http_evidence.txt",
+    "reports/browser_e2e/retest_new_binary_evidence.txt",
+    "reports/browser_e2e/automated_results.json",
+    "tests/browser/dashboard_e2e.py",
+    "tests/browser/dashboard_e2e.md"
+  ],
+  "not_exercised": [
+    "Emergency stop from the browser (would durably stop the test gateway; gateway-side stop is covered by scripts/e2e_gateway.ps1). The button was observed disabled with an empty STOP field.",
+    "Approval approve/reject and session revoke from the browser (no pending approval could be produced: the mandatory untrusted-control rule denies write_artifact/send_message/transfer_funds before an approval challenge).",
+    "Audit paging and model routes from the UI (previously covered against the mock gateway; out of scope here).",
+    "Firefox/Safari rendering (Chromium only)."
+  ],
+  "limitations": [
+    "Headed Chromium's automatic /favicon.ico request is the only console error (F2); headless Chromium records none.",
+    "All public-plane flows used a token issued over the admin plane (tenant acme, principal alice) with scopes chat/actions/audit.",
+    "The dashboard's cross-origin admin behavior depends on browser CORS rules; a same-origin reverse proxy would remove that dependency.",
+    "Emergency-stop, approve/reject and revoke round-trips were not exercised in the browser (documented above), so those browser UI paths remain UNVERIFIED in this session."
+  ],
+  "token_hygiene": {
+    "typed_values": "API and admin tokens were typed into type=password inputs and kept in the tab's sessionStorage only; never rendered as text, never written to any report/test artifact.",
+    "artifact_scan": "Scanned reports/browser_e2e/ and tests/browser/ for all six token values used across runs A/B/C: 0 matches.",
+    "mcp_client_snapshots": "The Playwright MCP client wrote accessibility snapshots under C:\\Users\\marti\\.dsh\\browser-workspace\\.playwright-mcp containing the typed input values; all snapshot/log files produced by this session (old runs + retest) were deleted and rescanned: 0 matches. Screenshots were inspected: password fields render as dots."
+  },
+  "retest": {
+    "binary_sha256": "3498092e0acfd8e3159aaa783ab41e919bb8f8da967f431c5bff3a71d047589d",
+    "binary_mtime": "2026-12-12T01:08:45.4979455+03:00",
+    "gateway": "fresh axiom init --public-bind 127.0.0.1:0 --admin-bind 127.0.0.1:0 -> actual public http://127.0.0.1:64206, admin http://127.0.0.1:64207, strict, policy v1",
+    "result": "admin-from-browser flow now PASSES on ephemeral ports (admin status + shutdown readout); all other public flows re-verified; headless automation 31/31; only F2 (favicon console 404) remains",
+    "cleaned_up": "retest gateway terminated; .tmp/browser-e2e-retest-* deleted; no axiom.exe process started by this task remains"
+  }
+}

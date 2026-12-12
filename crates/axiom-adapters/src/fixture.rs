@@ -37,6 +37,7 @@ pub struct FixtureAdapter {
     id: String,
     upstream_model: String,
     steps: Mutex<VecDeque<FixtureStep>>,
+    fixed_reply: Option<String>,
     calls: AtomicUsize,
 }
 
@@ -56,6 +57,7 @@ impl FixtureAdapter {
             id: id.into(),
             upstream_model: upstream_model.into(),
             steps: Mutex::new(VecDeque::new()),
+            fixed_reply: None,
             calls: AtomicUsize::new(0),
         }
     }
@@ -71,6 +73,27 @@ impl FixtureAdapter {
             id: id.into(),
             upstream_model: upstream_model.into(),
             steps: Mutex::new(steps.into()),
+            fixed_reply: None,
+            calls: AtomicUsize::new(0),
+        }
+    }
+
+    /// Create a fixture that returns the same reply to every request.
+    ///
+    /// Useful for serving a deterministic demo/evaluation model where repeated
+    /// requests must observe the same model output (a step script would be
+    /// consumed after the first call and fall back to a neutral reply).
+    #[must_use]
+    pub fn with_fixed_reply(
+        id: impl Into<String>,
+        upstream_model: impl Into<String>,
+        reply: impl Into<String>,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            upstream_model: upstream_model.into(),
+            steps: Mutex::new(VecDeque::new()),
+            fixed_reply: Some(reply.into()),
             calls: AtomicUsize::new(0),
         }
     }
@@ -141,6 +164,9 @@ impl ModelAdapter for FixtureAdapter {
     async fn complete(&self, request: ModelRequest) -> Result<ModelResponse, AdapterError> {
         validate_request(&request)?;
         self.calls.fetch_add(1, Ordering::SeqCst);
+        if let Some(reply) = &self.fixed_reply {
+            return Ok(self.response(reply.clone()));
+        }
         let step = {
             let mut steps = self
                 .steps
@@ -237,6 +263,23 @@ mod tests {
                 .as_str(),
             "fixture: no scripted step"
         );
+    }
+
+    #[tokio::test]
+    async fn fixed_reply_is_repeated_for_every_call() {
+        let adapter = FixtureAdapter::with_fixed_reply("fixed", "model", "same reply");
+        for _ in 0..3 {
+            assert_eq!(
+                adapter
+                    .complete(request())
+                    .await
+                    .expect("reply")
+                    .text
+                    .as_str(),
+                "same reply"
+            );
+        }
+        assert_eq!(adapter.calls(), 3);
     }
 
     #[test]

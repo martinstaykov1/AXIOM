@@ -252,8 +252,8 @@ Implemented in Phase 5 (`axiom-adapters`, `axiom-gateway`):
   binary and served at `/dashboard/` with strict CSP, nosniff, no-store,
   referrer policy and frame-denial; the shell carries no data and has no
   execution authority, tokens are operator-entered at runtime, and the separate
-  admin listener carries a narrow loopback-dashboard-origin CORS policy (no
-  credentials, no extra authority).
+  admin listener carries a loopback-origin-only CORS policy (the dashboard may
+  run on an ephemeral port; no credentials, no extra authority).
 - Trusted CLI and serving (Phase 8): `axiom init` generates a closed documented
   TOML configuration plus file-based secrets (admin token, approval HMAC key,
   bootstrap API token); `axiom serve` builds the broker/store/policy/tools/model
@@ -263,11 +263,16 @@ Implemented in Phase 5 (`axiom-adapters`, `axiom-gateway`):
   commands operate the public/admin HTTP APIs (status, approvals, revoke, stop,
   token issue) or run verification/benchmarks. The raw bootstrap API token is
   imported as a hash; token values are never logged.
-- Benchmarks (Phase 9, partial): `axiom benchmark` measures the deterministic
-  kernel deny path (batch-timed) and loopback gateway fixture-model round-trips;
-  `scripts/run_benchmarks.*` orchestrates a real serve instance and writes
-  machine-readable reports with explicit scope. Real-model/agent-scenario
-  evaluations are not implemented yet.
+- Benchmarks and evaluation (Phase 9): `axiom benchmark` measures the
+  deterministic kernel deny path (batch-timed) and loopback gateway fixture-model
+  round-trips; `scripts/run_benchmarks.*` orchestrates a real serve instance and
+  writes machine-readable reports with explicit scope. `benchmarks/evaluation/`
+  is a 23-scenario held-out synthetic AgentDojo/AgentDyn-style suite with
+  independent effect oracles, synthetic A/B baselines, real AXIOM conditions C/D
+  (D with the real pinned Granite Guardian service), Wilson CIs and raw records.
+  A headless Playwright gate exercises the Rust-served dashboard against a real
+  gateway. Real generative-model/agent-dataset/cross-model evaluations remain
+  UNVERIFIED.
 
 ## 9. Storage and audit
 

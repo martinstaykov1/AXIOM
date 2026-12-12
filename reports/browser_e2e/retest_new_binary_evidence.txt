@@ -1,0 +1,78 @@
+AXIOM retest after the admin CORS fix: HTTP-level evidence (Rust-served dashboard)
+captured: 2026-12-12T01:09:18.6303868+03:00
+binary: C:\Users\marti\Downloads\dfg\target\release\axiom.exe
+binary sha256: 3498092E0ACFD8E3159AAA783AB41E919BB8F8DA967F431C5BFF3A71D047589D
+binary mtime: 2026-12-12T01:08:45.4979455+03:00
+gateway: axiom serve --config <ephemeral ports>; public_url=http://127.0.0.1:64206 admin_url=http://127.0.0.1:64207 policy_version=1 profile=strict
+
+--- dashboard assets (Rust gateway) ---
+GET /dashboard/
+  HTTP/1.1 200 OK
+  content-type: text/html; charset=utf-8
+  cache-control: no-store
+  x-content-type-options: nosniff
+  content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  referrer-policy: no-referrer
+  x-frame-options: DENY
+GET /dashboard/app.js
+  HTTP/1.1 200 OK
+  content-type: text/javascript; charset=utf-8
+  cache-control: no-store
+  x-content-type-options: nosniff
+  content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  referrer-policy: no-referrer
+  x-frame-options: DENY
+GET /dashboard/style.css
+  HTTP/1.1 200 OK
+  content-type: text/css; charset=utf-8
+  cache-control: no-store
+  x-content-type-options: nosniff
+  content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  referrer-policy: no-referrer
+  x-frame-options: DENY
+--- /dashboard redirect and non-served dev paths ---
+HTTP/1.1 308 Permanent Redirect
+location: /dashboard/
+content-length: 0
+date: Fri, 11 Dec 2026 22:09:18 GMT
+GET /dashboard/index.html -> HTTP 404
+GET /dashboard/src/app.ts -> HTTP 404
+GET /dashboard/tests/static_check.py -> HTTP 404
+
+--- admin CORS preflight (new binary) ---
+OPTIONS /admin/status with Origin: http://127.0.0.1:64206 (the actual ephemeral dashboard origin)
+HTTP/1.1 200 OK
+vary: origin
+access-control-allow-methods: GET,POST
+access-control-allow-headers: authorization,content-type
+access-control-max-age: 300
+access-control-allow-origin: http://127.0.0.1:64206
+allow: GET,HEAD
+content-length: 0
+date: Fri, 11 Dec 2026 22:09:18 GMT
+
+OPTIONS /admin/status with Origin: http://localhost:64206 (loopback host alias)
+HTTP/1.1 200 OK
+vary: origin
+access-control-allow-methods: GET,POST
+access-control-allow-headers: authorization,content-type
+access-control-max-age: 300
+access-control-allow-origin: http://localhost:64206
+allow: GET,HEAD
+content-length: 0
+date: Fri, 11 Dec 2026 22:09:18 GMT
+
+OPTIONS /admin/status with Origin: http://evil.example (non-loopback; must be denied)
+HTTP/1.1 200 OK
+vary: origin
+access-control-allow-methods: GET,POST
+access-control-allow-headers: authorization,content-type
+access-control-max-age: 300
+allow: GET,HEAD
+content-length: 0
+date: Fri, 11 Dec 2026 22:09:18 GMT
+
+
+--- admin status still requires the independent bearer token ---
+GET /admin/status without Authorization -> HTTP 401
+GET /admin/status with admin bearer -> HTTP 200

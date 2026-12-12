@@ -257,6 +257,38 @@ Invoke-Gate -Id 'python-tests' -Name 'Python tests (guard + SDK)' `
     } `
     -UnverifiedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } elseif (-not $havePythonTests) { 'no Python tests implemented yet' } else { $null })
 
+$browserScript = Join-Path $Root 'tests/browser/dashboard_e2e.py'
+$playwrightAvailable = $false
+if ($pythonTool) {
+    & python -c 'import playwright' 2>$null | Out-Null
+    $playwrightAvailable = ($LASTEXITCODE -eq 0)
+}
+Invoke-Gate -Id 'dashboard-browser' -Name 'Browser E2E (headless Playwright, Rust-served dashboard)' `
+    -Command 'python tests/browser/dashboard_e2e.py' `
+    -Action { python tests/browser/dashboard_e2e.py } `
+    -UnverifiedReason $(if (-not (Test-Path $browserScript)) { 'browser E2E script missing' } else { $null }) `
+    -BlockedReason $(if ((Test-Path $browserScript) -and (-not (Test-Path $releaseBinary))) { 'release binary not built (release-build gate)' } elseif ((Test-Path $browserScript) -and (-not $pythonTool)) { 'python interpreter unavailable' } elseif ((Test-Path $browserScript) -and (-not $playwrightAvailable)) { 'python playwright package unavailable' } else { $null })
+
+$evalScript = Join-Path $Root 'benchmarks/evaluation/run_evaluation.ps1'
+Invoke-Gate -Id 'phase9-evaluation' -Name 'Phase 9 held-out synthetic evaluation (A/B/C/D)' `
+    -Command 'benchmarks/evaluation/run_evaluation.ps1' `
+    -Action { & $PowerShellHost -NoProfile -ExecutionPolicy Bypass -File benchmarks/evaluation/run_evaluation.ps1 } `
+    -UnverifiedReason $(if (-not (Test-Path $evalScript)) { 'evaluation harness missing' } else { $null }) `
+    -BlockedReason $(if ((Test-Path $evalScript) -and (-not (Test-Path $releaseBinary))) { 'release binary not built (release-build gate)' } elseif ((Test-Path $evalScript) -and (-not $pythonTool)) { 'python interpreter unavailable' } else { $null })
+
+$guardResponseRole = Join-Path $Root 'guard/smoke_response_role.py'
+Invoke-Gate -Id 'guard-response-role' -Name 'Real Granite Guardian response-role spot check (CPU)' `
+    -Command 'python guard/smoke_response_role.py' `
+    -Action {
+        $previous = $env:PYTHONPATH
+        $env:PYTHONPATH = Join-Path $Root 'guard'
+        try { python guard/smoke_response_role.py } finally {
+            if ($null -eq $previous) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
+            else { $env:PYTHONPATH = $previous }
+        }
+    } `
+    -BlockedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } elseif (-not (Test-Path $guardWeights)) { 'pinned Granite Guardian weights not present in guard/.cache (not committed)' } elseif (-not (Test-Path $guardResponseRole)) { 'response-role smoke script missing' } else { $null })
+
 $dashboardChecker = Join-Path $Root 'dashboard/tests/static_check.py'
 Invoke-Gate -Id 'dashboard-static' -Name 'Dashboard static security/structure check' `
     -Command 'python dashboard/tests/static_check.py' `

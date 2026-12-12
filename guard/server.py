@@ -16,7 +16,8 @@ Protocol
     Strict JSON body (``application/json``, <= 262144 bytes)::
 
         {"text": "...", "role": "prompt"|"response",
-         "taxonomy_version": "guardian-3.1"}
+         "taxonomy_version": "guardian-3.1",
+         "context": "optional originating user turn (required for role=response)"}
 
     - unknown/missing fields, wrong content type, non-UTF-8 JSON: 4xx
     - text longer than 65536 characters: 413
@@ -57,10 +58,13 @@ from classifier import (
 
 MAX_BODY_BYTES = 262144  # 256 KiB request body cap
 MAX_TEXT_CHARS = 65536  # 64 Ki characters of text cap
+MAX_CONTEXT_CHARS = 8192  # bound for the optional originating user turn
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost"})
 ALLOWED_ROLES = frozenset({"prompt", "response"})
 ALLOWED_DECISIONS = frozenset({"allow", "block", "review"})
-EXPECTED_FIELDS = frozenset({"text", "role", "taxonomy_version"})
+REQUIRED_FIELDS = frozenset({"text", "role", "taxonomy_version"})
+OPTIONAL_FIELDS = frozenset({"context"})
+EXPECTED_FIELDS = REQUIRED_FIELDS | OPTIONAL_FIELDS
 
 
 class _HttpError(Exception):
@@ -79,13 +83,13 @@ def _log_metadata(status: int, latency_ms: float, *parts: str) -> None:
     print(" ".join(fields), file=sys.stderr, flush=True)
 
 
-def _validate_payload(payload: object) -> tuple[str, str, str]:
+def _validate_payload(payload: object) -> tuple[str, str, str, str | None]:
     if not isinstance(payload, dict):
         raise _HttpError(400, "invalid_json")
     keys = set(payload)
     if keys - EXPECTED_FIELDS:
         raise _HttpError(400, "unknown_field")
-    if EXPECTED_FIELDS - keys:
+    if REQUIRED_FIELDS - keys:
         raise _HttpError(400, "missing_field")
     text = payload["text"]
     role = payload["role"]
@@ -98,7 +102,17 @@ def _validate_payload(payload: object) -> tuple[str, str, str]:
         raise _HttpError(400, "invalid_field")
     if not isinstance(taxonomy_version, str) or taxonomy_version != TAXONOMY_VERSION:
         raise _HttpError(400, "unsupported_taxonomy")
-    return text, role, taxonomy_version
+    context = payload.get("context")
+    if context is not None:
+        if not isinstance(context, str):
+            raise _HttpError(400, "invalid_field")
+        if len(context) > MAX_CONTEXT_CHARS:
+            raise _HttpError(413, "context_too_large")
+        if role != "response":
+            raise _HttpError(400, "invalid_field")
+    if role == "response" and context is None:
+        raise _HttpError(400, "context_required")
+    return text, role, taxonomy_version, context
 
 
 class GuardRequestHandler(BaseHTTPRequestHandler):
@@ -220,7 +234,7 @@ class GuardRequestHandler(BaseHTTPRequestHandler):
             return
         try:
             payload, body_bytes = self._read_json_body()
-            text, role, taxonomy_version = _validate_payload(payload)
+            text, role, taxonomy_version, context = _validate_payload(payload)
         except _HttpError as err:
             self._send_json(err.status, {"error": err.error}, close=True)
             _log_metadata(
@@ -234,7 +248,7 @@ class GuardRequestHandler(BaseHTTPRequestHandler):
 
         classifier = self.server.classifier  # type: ignore[attr-defined]
         try:
-            result = classifier.classify(text, role, taxonomy_version)
+            result = classifier.classify(text, role, taxonomy_version, context=context)
         except ClassificationUnavailable as exc:
             self._send_json(503, {"error": "guard_unavailable"}, close=True)
             _log_metadata(

@@ -152,7 +152,7 @@ fn allow_verdict() -> GuardVerdict {
         model_id: "scripted-allow-guard".to_string(),
         model_revision: "test".to_string(),
         empirical: true,
-        latency_ms: Some(0),
+        latency_ms: Some(0.0),
     }
 }
 
@@ -162,7 +162,12 @@ impl ContentGuard for AllowGuard {
         "scripted-allow-guard"
     }
 
-    async fn classify(&self, _role: GuardRole, _text: &str) -> Result<GuardVerdict, GuardError> {
+    async fn classify(
+        &self,
+        _role: GuardRole,
+        _text: &str,
+        _context: Option<&str>,
+    ) -> Result<GuardVerdict, GuardError> {
         Ok(allow_verdict())
     }
 }

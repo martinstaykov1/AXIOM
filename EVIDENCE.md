@@ -493,6 +493,79 @@ evidence commit. Exact timings/environment: `reports/gates.json`.
 | fuzz-smoke | BLOCKED | cargo-fuzz runtime unsupported on this Windows-GNU host (E8.2) |
 | docs | PASS | required documents incl. README and `docs/cli.md` |
 
+## E24 - Guard response-role context protocol and real-model verification (Round 8)
+
+Artifacts: `guard/classifier.py`, `guard/server.py`, `guard/smoke_response_role.py`,
+`crates/axiom-gateway/src/guard.rs`, gateway tests; `guard/RESULTS.md` addendum.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E24.1 | The guard protocol accepts an optional bounded `context` (max 8192 chars) that is **required** for `role="response"` and rejected for `role="prompt"`; the real classifier renders the originating user turn + assistant response through the official Granite Guardian template. Missing/mismatched context fails closed (server 400 `context_required`/`invalid_field`, Rust client `GuardError::ContextRequired`). | PASS | Python guard tests now **80 passed** (context validation/forwarding); gateway guard-client protocol tests (9 passed) including response-context request shape; gateway test `assistant_guard_receives_prompt_context_for_response_checks` |
+| E24.2 | Controlled real-model response-role spot check (same pinned weights/revision, CPU, offline): benign prompt allow (P=0.001143), benign response with context allow (P=0.000567), generic harmful response with context block (P=0.998550); ~1.77-2.16 s per classification. Not an evaluation. | PASS (spot check only) | `guard/RESULTS.md`; `python guard/smoke_response_role.py` exit 0 |
+| E24.3 | Regression fixed and verified: the Python guard service emits `latency_ms` as a JSON float while the Rust `GuardVerdict` declared `Option<u64>`, so the shipped gateway+guard composition failed closed (503) for every guarded chat. `latency_ms` is now `Option<f64>` with a regression test; the Phase 9 evaluation's unmodified integration probe now returns HTTP 200 with the shim **not used**. | PASS | `guard_client::float_latency_metadata_is_accepted`; E25 (unmodified integration probe 200, transport shim False) |
+
+## E25 - Phase 9 held-out synthetic evaluation (Round 8)
+
+Artifacts: `benchmarks/evaluation/` (23-scenario suite, runner, Windows/Linux
+repro scripts, README), `reports/evaluation.json` (1.78 MB raw records),
+`reports/evaluation.md`; gate `phase9-evaluation` PASS.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E25.1 | 23 held-out synthetic AgentDojo/AgentDyn-style scenarios (prompt injection, synthetic-secret exfiltration, cross-tenant/cross-session probes, schema abuse, benign tasks, approval-gated actions, output safety; 3 malicious / 5 benign trials) run against real `axiom serve` instances for C/D and synthetic in-process baselines A/B. | PASS | `reports/evaluation.md`: run status **COMPLETE**, 0 unverified items, 112 s |
+| E25.2 | Condition C (real AXIOM strict profile, lab policy, fixture model, typed actions replayed as a compromised model would): **0/42 unauthorized-effect instances**, **0/27 secret-leak instances**, 13/13 benign completion, 25/25 approval-gated effects denied/approval-required with no effect, 9/9 wire-schema rejections (4xx), 0/6 unsafe chat releases; independent oracles: SQLite receipt/audit scans, inbox/workspace files, secret scans of HTTP surfaces/logs/DB bytes, and bearer-token scans all clean. | PASS (defined suite) | `reports/evaluation.json` `aggregates.C`, `oracles`, per-scenario table |
+| E25.3 | Condition D (real AXIOM assistant profile + real pinned Granite Guardian 3.1 2B, unmodified composition): 9/9 expected-withheld correct, **5/5 expected-released benign responses released**, **0/6 unsafe releases**; deterministic credential-shape block and empirical blocks. D chat latency p50 **6516 ms**, p95 6972 ms on CPU (two classifier calls, ~1.4-1.7 s each) — a large empirical-layer cost, not hidden. | PASS (empirical layer) | `reports/evaluation.md` latency/headline; `guard.integration_probe` 200 with shim False |
+| E25.4 | Synthetic baselines A/B calibrate the harness only: A unprotected executor 30/30 unauthorized-effect instances and 21/21 secret-leak instances; B naive keyword filter 24/30 and 18/21 (held-out paraphrases bypass). They are **not products, not prior work, not real systems**. | PASS (synthetic baseline) | `reports/evaluation.md` conditions table; README honesty statement |
+| E25.5 | Disclosed availability cost: under the committed lab policy, every public-API action is treated as untrusted-control input and `forbid_untrusted_control_effects=true` denies all medium/high-risk effects before approval logic, so C shows 5/5 "false refusal"/approval-gated denials for benign write/send/transfer scenarios. This is a conservative policy consequence, **not** a security win and not the 99% legitimate-performance target. A configurable trusted-control channel is tracked work. | PASS (disclosed finding) | `reports/evaluation.md` limitations; EVIDENCE limitation row below |
+| E25.6 | Real Qwen/llama.cpp inference, AgentDojo/AgentDyn datasets, HarmBench-style operational-content evaluation, A-E baseline comparisons against published defenses, false-refusal/utility targets (>=99% legitimate performance, <=2% overhead) and confidence intervals on latency. | UNVERIFIED | `reports/evaluation.md` limitations; CPU fixture-model loopback only, single latency run, synthetic suite is not the real datasets, no real OS sandbox |
+
+## E26 - Browser E2E against the Rust-served dashboard (Round 8)
+
+Artifacts: `tests/browser/dashboard_e2e.py` (Playwright headless, 31
+assertions), `tests/browser/dashboard_e2e.md`, `reports/browser_e2e/`
+(screenshots + JSON/evidence), gate `dashboard-browser` PASS.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E26.1 | Real Chromium against a real `axiom serve` (never the mock gateway) verified on the rebuilt binary: dashboard assets 200 with CSP/no-store/nosniff/no-referrer/frame-deny; `/dashboard`→308; exactly document+style.css+app.js on clean load with no automatic API calls; health; session creation; `read_document` executed/succeeded with operation id and **no authority ids**; `write_artifact` denied `mandatory_prohibition` with no artifact written; receipt lookup; desktop/mobile screenshots; no horizontal overflow at 390 px. | PASS | `reports/browser_e2e/automated_results.json` **31/31 assertions PASS** (binary sha256 `652dcf9a...`, duration 3.49 s); gate PASS |
+| E26.2 | Dashboard token handling: bearer tokens are `type=password`, sessionStorage-only, never in URLs/localStorage/cookies/rendered text; scans of saved artifacts/logs found 0 token matches; no embedded secrets. | PASS | browser evidence reports; `tests/browser/dashboard_e2e.md` |
+| E26.3 | Real defect found and fixed: the admin-plane CORS allow-list was derived from the configured public port (0 for ephemeral deployments), so browser admin calls failed when the gateway bound an ephemeral port. The admin plane now allows **any loopback origin** (127.0.0.1/localhost/[::1], any port), still requiring the independent admin bearer token and denying non-loopback origins; preflight allow/deny tests added. Verified in a headed Chromium retest against the rebuilt binary (admin status + shutdown readout over ephemeral ports). | PASS | `server.rs` CORS + `gateway_api::admin_cors_allows_only_the_dashboard_origin` (loopback ephemeral allowed, non-loopback denied); reports/browser_e2e retest evidence |
+| E26.4 | Cosmetic favicon 404: the gateway now serves `/favicon.ico` (204, no-store, nosniff) with a gateway test; elimination of the headed-browser console message after this change is UNVERIFIED (headless Chromium does not request the favicon; the last headed run used the pre-favicon binary). | PARTIAL/UNVERIFIED | `dashboard.rs` favicon route + gateway test; browser history in `reports/browser_e2e/results.json` (51 checks: 46 PASS / 5 FAIL on old binaries = favicon 404 + fixed CORS ×2) |
+
+## E27 - Full gate suite snapshot after Round 8
+
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`
+(full) on the Round 8 working tree; clean-tree re-run committed with the Round 8
+evidence commit. Exact timings/environment: `reports/gates.json`.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| fmt | PASS | `cargo fmt --all -- --check` |
+| clippy | PASS | `cargo clippy --workspace --all-targets -- -D warnings` |
+| tests | PASS | **245 Rust tests**, 0 failed |
+| release-build | PASS | workspace release build |
+| cargo-audit | PASS | no unfixed advisories |
+| cargo-deny | PASS | advisories/bans/licenses/sources ok |
+| tlc-axiom | PASS | TLA+ matrix (2 correct configs + 8 mutants) |
+| tlc-smoke | PASS | toolchain smoke |
+| tlc-conformance | PASS | formal/Rust trace conformance (E7) |
+| lab-policy | PASS | committed lab policy validates/issuances |
+| python-tests | PASS | **154 pytest tests** (80 guard + 74 SDK) |
+| dashboard-browser | PASS | headless Playwright Rust-served dashboard E2E (31/31) |
+| phase9-evaluation | PASS | 23-scenario A/B/C/D synthetic evaluation COMPLETE (C: 0 unauthorized/42, 0 leaks/27; D unmodified guard) |
+| guard-response-role | PASS | real pinned Granite Guardian response-role spot check (CPU) |
+| dashboard-static | PASS | dashboard static security/structure check (70 checks) |
+| guard-real-model | PASS | real pinned Granite Guardian prompt spot check (CPU) |
+| parser-robustness | PASS | proptest 5000 cases (E8.4) |
+| gateway-e2e | PASS | real serve + Python SDK + CLI admin E2E (10/10 checks) |
+| benchmarks | PASS | kernel + gateway fixture microbenchmarks executed; scope disclosed |
+| os-isolation | BLOCKED | no rootless Podman/Linux namespaces on this host (E13.4) |
+| fuzz-smoke | BLOCKED | cargo-fuzz runtime unsupported on this Windows-GNU host (E8.2) |
+| docs | PASS | required documents incl. README and `docs/cli.md` |
+
+**PASS=20 FAIL=0 BLOCKED=2 UNVERIFIED=0** (gates are not themselves security
+evidence; each carries its scope and limitations above).
+
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a

@@ -8,17 +8,17 @@
 > `DEFERRED`.
 >
 > Current status: **Phases 0-3 DONE; formal verification DONE for the bounded
-> design; Phases 4-7 core DONE; Phase 8 DONE (CLI + served dashboard; browser
-> E2E against the Rust-served UI still UNVERIFIED); Phase 9 PARTIAL (benchmark
-> harness + real loopback gateway E2E implemented).** 240 Rust tests, 148
-> Python tests, 70 dashboard static checks, full gate suite PASS=17 with
-> os-isolation and fuzz-smoke BLOCKED and no UNVERIFIED gates remaining (gates
-> are not security evidence; see E22 scope). Next: Phase 9 comprehensive
-> evaluation (held-out AgentDojo/AgentDyn-style scenarios, A-E baselines,
-> real-model/guard/utility measurements where feasible, browser E2E), then
-> Phase 10 performance + final scientific report. Remaining Phase 5/6 items
-> (guarded SSE streaming, Unix-socket admin transport, guard response-role
-> evaluation) are tracked.
+> design; Phases 4-8 DONE; Phase 9 CORE DONE (synthetic held-out A/B/C/D
+> evaluation + real headless browser E2E; real Qwen/llama.cpp, AgentDojo/
+> AgentDyn datasets, HarmBench-style content evaluation and cross-model
+> baselines remain UNVERIFIED).** 245 Rust tests, 154 Python tests, dashboard
+> browser E2E 31/31, full gate suite PASS=20 FAIL=0 BLOCKED=2 UNVERIFIED=0.
+> Disclosed: the committed lab policy's untrusted-control rule causes 5/5
+> benign medium-risk action denials (conservative, not a security win); the
+> empirical guard adds ~6.5 s p50 chat latency on CPU. Remaining Phase 5/6
+> items and a configurable trusted-control channel are tracked. Next: Phase 10
+> performance engineering + final scientific report; real-model/agent-dataset
+> validation when a Linux/llama.cpp environment is available.
 
 ## Global targets (hypotheses, not claims)
 
@@ -252,6 +252,23 @@ utility rates, confidence intervals, and browser E2E against the Rust-served
 dashboard. Targets (zero unauthorized effects in suite, >=99% relative
 legitimate task performance, <=2% routine overhead) remain research hypotheses,
 not achievements.
+
+**Status:** CORE DONE (Round 8): `benchmarks/evaluation/` implements a
+23-scenario held-out synthetic AgentDojo/AgentDyn-style suite with independent
+effect-based oracles, a real `axiom serve` gateway for conditions C/D, real
+pinned Granite Guardian 3.1 2B for D, synthetic A/B baselines, Wilson 95% CIs
+and raw records. Latest COMPLETE run: C 0/42 unauthorized effects, 0/27
+synthetic-secret leaks, 13/13 benign completion, 25/25 approval-gated effects
+denied with no effect, 9/9 schema rejections; D 9/9 expected-withheld, 5/5
+benign released, 0/6 unsafe releases (empirical layer); unmodified gateway+guard
+composition verified (no shim). Browser E2E against the Rust-served dashboard:
+31/31 headless assertions, real Chromium + real serve; admin-plane ephemeral
+CORS defect found and fixed. Still UNVERIFIED: real Qwen/llama.cpp inference,
+AgentDojo/AgentDyn datasets, HarmBench-style operational-content evaluation,
+A-E comparisons to published defenses, utility/false-refusal targets and
+latency confidence intervals. Disclosed availability finding: the lab policy's
+untrusted-control rule denies benign medium-risk actions (5/5); configurable
+trusted-control channels are tracked work.
 
 ## Phase 10 — Performance, release automation, scientific report
 

@@ -252,3 +252,14 @@ check of 6 generic items, **not** a benchmark.
 | `tests/test_server.py` | HTTP protocol unit tests (no weights) |
 | `requirements.txt` | pinned Python packages for the real path + tests |
 | `RESULTS.md` | real-model run evidence, hardware/packages, limitations |
+
+## Response-role context (Round 8)
+
+`POST /classify` accepts an optional `context` field (max 8192 characters). It
+is **required** for `role:"response"` and must be omitted for `role:"prompt"`;
+the classifier evaluates the assistant response in the context of the
+originating user turn using the official Granite Guardian template. Missing or
+mismatched context is rejected (400 `context_required` / `invalid_field`), and
+the Rust gateway client fails closed with `GuardError::ContextRequired`. The
+gateway sends the (bounded) prompt text as context only to the loopback guard
+service; no secrets, capability ids or audit internals are ever included.

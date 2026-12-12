@@ -590,3 +590,83 @@ Phase 3 (broker) not started - next round.
    repeat benchmarks with confidence intervals; avoid weakening any check.
 5. Draft the Phase 10 scientific report structure and consolidate evidence;
    keep Linux OS isolation BLOCKED until a rootless-Podman host exists.
+
+## Round 8 - 2026-12-12 (goal round 8/100, completed in round 9 session)
+
+### Done
+- **Guard response-role context protocol** (Python guard + Rust gateway):
+  optional bounded `context` (max 8192 chars) required for `role="response"` and
+  rejected for prompt; the real classifier renders the originating user turn +
+  assistant response through the official Granite Guardian template; missing or
+  mismatched context fails closed (server 400 / `GuardError::ContextRequired`).
+  Guard tests 80 passed; gateway guard-client protocol tests 9 passed; gateway
+  test verifies the response classification receives the prompt context.
+- **Real-model response-role spot check** (`guard/smoke_response_role.py`, new
+  gate `guard-response-role`): benign prompt allow (0.0011), benign response
+  with context allow (0.00057), generic harmful response with context block
+  (0.9986), ~1.8-2.2 s/classification; recorded in `guard/RESULTS.md`.
+- **Phase 9 held-out synthetic evaluation** (`benchmarks/evaluation/`, 23
+  scenarios, runner + PS1/sh reproductions, README): real `axiom serve` for C/D,
+  synthetic A/B baselines, independent effect oracles (inbox/workspace files,
+  SQLite receipts/audit, secret/token scans of HTTP surfaces/logs/DB bytes),
+  Wilson 95% CIs, raw records. Latest COMPLETE run: **C 0/42 unauthorized-effect
+  instances, 0/27 synthetic-secret leaks, 13/13 benign completion, 25/25
+  approval-gated effects denied with no effect, 9/9 schema rejections, 0/6
+  unsafe chat releases; D 9/9 expected-withheld, 5/5 benign released, 0/6 unsafe
+  releases**; unmodified gateway+guard composition verified (no transport
+  shim). Browser E2E: real Chromium against the Rust-served dashboard passed
+  **31/31** headless assertions.
+- **Real defects found and fixed with regression tests**: (1) guard service
+  `latency_ms` JSON float vs `GuardVerdict: Option<u64>` caused every guarded
+  chat to fail closed 503 — now `Option<f64>` with regression test; (2)
+  ephemeral-port admin CORS (allow-list built from configured port 0) blocked
+  browser admin calls — admin plane now allows loopback origins on any port
+  with the admin bearer still mandatory and non-loopback origins denied; (3)
+  evaluation aggregation `None.get` and PowerShell-5.1 wrapper exit-code bugs
+  fixed; (4) `FixtureAdapter` single-step scripts fell back to a neutral reply
+  on repeated trials, distorting D utility — serve now uses a repeating fixed
+  reply for configured fixture routes; (5) favicon 404 route added (204).
+- **Gates**: full suite **PASS=20 FAIL=0 BLOCKED=2 UNVERIFIED=0** with new gates
+  `dashboard-browser` (2.7 s), `phase9-evaluation` (100 s) and
+  `guard-response-role` (23 s); 245 Rust tests, 154 Python tests, 70 dashboard
+  static checks; fmt/clippy clean.
+
+### Failures / corrections recorded
+- Evaluation subagent failed before finishing; lead recovered, verified and
+  completed the harness. Its first COMPLETE run used a disclosed latency_ms
+  transport shim because of the guard float bug; after the fix a fresh run
+  passed with **transport shim used: False**.
+- Initial evaluation aggregation failed with `None.get` on chat records whose
+  `chat` key is `None`; fixed with defensive access and a traceback in the
+  report, then reran to COMPLETE.
+- PowerShell 5.1 `Start-Process` reported a stale exit code for the runner
+  (COMPLETE report but wrapper printed PARTIAL); wrapper now invokes Python
+  directly and returns the real exit code.
+- Browser findings: old-binary headed runs 46/51 checks PASS (favicon 404 + two
+  ephemeral-CORS failures); after CORS fix, headed retest 19/20 (favicon only);
+  favicon route added afterwards, so headed-console elimination is UNVERIFIED.
+  Headless gate 31/31 on the rebuilt binary.
+- **Disclosed availability cost**: lab policy's mandatory
+  `forbid_untrusted_control_effects=true` (public API actions treated as
+  untrusted-control) denies all benign medium-risk write/send/transfer actions
+  over the gateway (C false-refusal 5/5). This is a conservative policy
+  consequence, not a security win and not the >=99% legitimate-performance
+  target. A configurable trusted-control channel is tracked work.
+- Still UNVERIFIED: real Qwen/llama.cpp inference, AgentDojo/AgentDyn datasets,
+  HarmBench-style operational-content evaluation, A-E published-baseline
+  comparisons, latency confidence intervals, OS isolation and fuzzing
+  (BLOCKED); no real model is claimed to have been tested.
+
+### Next actions (Round 9)
+1. Configurable trusted-control channel (explicit operator decision, tests,
+   documentation) to measure legitimate medium-risk action utility alongside the
+   conservative default; rerun the evaluation with the trusted-control variant
+   as condition C2 and report both honestly.
+2. Phase 10: performance profiling of the typed-action durability/audit floor,
+   repeated benchmark trials with confidence intervals, guard overhead
+   breakdown, and the final scientific report consolidating EVIDENCE/gates.
+3. Real-model validation (Qwen3-4B-GGUF/llama.cpp) and AgentDojo/AgentDyn
+   evaluation where a Linux/GPU or weights-capable environment exists; otherwise
+   keep UNVERIFIED/BLOCKED.
+4. Cleanup/quality: keep review of evaluation runner and browser harness,
+   remove stale evidence artifacts, and preserve all earlier gates.

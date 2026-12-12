@@ -139,23 +139,40 @@ pub struct GatewayAddrs {
     pub admin: std::net::SocketAddr,
 }
 
-/// Narrow CORS policy for the admin plane: only the dashboard origins on the
-/// configured public loopback listener are allowed, with the two required
-/// headers. No credentials/cookies are allowed and no methods beyond read/POST
-/// administrative operations are exposed.
-fn admin_cors(config: &GatewayConfig) -> CorsLayer {
-    let mut origins = Vec::new();
-    if config.public_bind.ip().is_loopback() {
-        let port = config.public_bind.port();
-        for host in ["127.0.0.1", "localhost"] {
-            if let Ok(value) = HeaderValue::from_str(&format!("http://{host}:{port}")) {
-                origins.push(value);
-            }
-        }
-    }
+/// CORS policy for the admin plane: only **loopback** origins are allowed (the
+/// dashboard may be served on an ephemeral/operator-chosen port, so the exact
+/// port cannot be fixed in configuration), with the two required headers. No
+/// credentials/cookies are allowed and no authority is added: every admin route
+/// still requires the independent admin bearer token, which browsers never
+/// attach automatically.
+fn admin_cors(_config: &GatewayConfig) -> CorsLayer {
     CorsLayer::new()
-        .allow_origin(AllowOrigin::list(origins))
+        .allow_origin(AllowOrigin::predicate(|origin, _request_parts| {
+            is_loopback_origin(origin)
+        }))
         .allow_methods([Method::GET, Method::POST])
         .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE])
         .max_age(Duration::from_secs(300))
+}
+
+fn is_loopback_origin(origin: &HeaderValue) -> bool {
+    let Ok(value) = origin.to_str() else {
+        return false;
+    };
+    for prefix in [
+        "http://127.0.0.1",
+        "http://localhost",
+        "http://[::1]",
+        "https://127.0.0.1",
+        "https://localhost",
+        "https://[::1]",
+    ] {
+        if let Some(rest) = value.strip_prefix(prefix)
+            && (rest.is_empty() || rest.starts_with(':'))
+            && !rest.contains('/')
+        {
+            return true;
+        }
+    }
+    false
 }

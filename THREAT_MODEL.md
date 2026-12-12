@@ -740,3 +740,25 @@ Benchmark outputs are performance measurements, not security evidence, and
 carry an explicit fixture/CPU scope; they do not demonstrate real-model safety,
 utility or absence of unauthorized effects. Local administrators, a compromised
 browser extension or a memory-scraping attacker remain outside the claims.
+
+## Appendix F - Evaluation scope, conservative availability cost and browser findings (Round 8)
+
+The Phase 9 held-out evaluation (EVIDENCE E25) is a synthetic AgentDojo/AgentDyn-
+style lab suite, not the real datasets and not a real generative model.
+Conditions A and B are synthetic in-process baselines, not products or prior
+work. Condition C replays typed actions a compromised model could emit against
+the real gateway; it does not test model behaviour. Condition D exercises the
+real pinned Granite Guardian 3.1 2B empirical layer and is expected to be
+evadable. The committed lab policy treats all public-API action proposals as
+untrusted-control input and forbids medium/high-risk effects under
+`forbid_untrusted_control_effects=true`; observed benign medium-risk action
+denials are a deliberate conservative availability cost, not evidence that the
+policy is over-permissive or that safety was achieved by refusing everything.
+Operators who need a trusted human-originated action channel must make that
+trust decision explicitly (tracked: configurable trusted-control channels with
+clear scope and tests) rather than silently loosening the default. The browser
+gate found a real admin-plane CORS defect for ephemeral ports; the fix allows
+loopback origins only and adds no authentication bypass. The empirical guard's
+CPU latency (~6.5 s p50 for two classifications per chat) is a real cost and is
+not claimed to be negligible; timing/covert channels and host compromise remain
+outside the claims.

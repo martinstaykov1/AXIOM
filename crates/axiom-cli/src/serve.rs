@@ -9,8 +9,7 @@ use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
 use axiom_adapters::{
-    AdapterConfig, AnthropicAdapter, ApiKey, FixtureAdapter, FixtureStep, ModelAdapter,
-    OpenAiCompatibleAdapter,
+    AdapterConfig, AnthropicAdapter, ApiKey, FixtureAdapter, ModelAdapter, OpenAiCompatibleAdapter,
 };
 use axiom_broker::adapter::EffectAdapter;
 use axiom_broker::broker::{Broker, BrokerConfig};
@@ -192,15 +191,22 @@ fn build_adapters(loaded: &LoadedConfig) -> Result<Vec<Arc<dyn EffectAdapter>>, 
 fn build_model(route: &ModelRouteSection) -> Result<Arc<dyn ModelAdapter>, CliError> {
     match route.kind.as_str() {
         "fixture" => {
-            let reply = route
-                .fixture_reply
-                .clone()
-                .unwrap_or_else(|| r#"{"category":"info","code":"OK_1"}"#.to_string());
-            Ok(Arc::new(FixtureAdapter::with_steps(
-                route.id.clone(),
-                route.upstream_model.clone(),
-                vec![FixtureStep::Reply(reply)],
-            )))
+            if let Some(reply) = &route.fixture_reply {
+                // Repeat the scripted reply: a single-step script would be
+                // consumed after the first request and fall back to a neutral
+                // reply, which is surprising for a deterministic demo/eval
+                // model.
+                Ok(Arc::new(FixtureAdapter::with_fixed_reply(
+                    route.id.clone(),
+                    route.upstream_model.clone(),
+                    reply.clone(),
+                )))
+            } else {
+                Ok(Arc::new(FixtureAdapter::new(
+                    route.id.clone(),
+                    route.upstream_model.clone(),
+                )))
+            }
         }
         "openai" => {
             let base_url = route

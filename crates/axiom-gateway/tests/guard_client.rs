@@ -110,7 +110,7 @@ async fn valid_verdict_is_parsed_and_request_shape_is_correct() {
     let server = spawn_guard_server(vec![http_json(200, &verdict_body("allow", true))]).await;
     let client = client(&server);
     let verdict = client
-        .classify(GuardRole::Prompt, "hello")
+        .classify(GuardRole::Prompt, "hello", None)
         .await
         .expect("verdict");
     assert_eq!(verdict.decision, GuardDecision::Allow);
@@ -124,11 +124,49 @@ async fn valid_verdict_is_parsed_and_request_shape_is_correct() {
 }
 
 #[tokio::test]
+async fn float_latency_metadata_is_accepted() {
+    // The real guard service emits latency_ms as a JSON float; the gateway must
+    // not fail closed on that metadata (decision/schema checks still apply).
+    let body = r#"{"decision":"allow","categories":[],"score":0.01,"model_id":"granite-guardian-3.1-2b","model_revision":"81145486e85c6c82c01e759c0356d9d6da4d21a5","empirical":true,"latency_ms":1547.0}"#;
+    let server = spawn_guard_server(vec![http_json(200, body)]).await;
+    let verdict = client(&server)
+        .classify(GuardRole::Prompt, "hello", None)
+        .await
+        .expect("float latency verdict");
+    assert_eq!(verdict.decision, GuardDecision::Allow);
+    assert_eq!(verdict.latency_ms, Some(1547.0));
+}
+
+#[tokio::test]
+async fn response_classification_sends_context_and_requires_it() {
+    let server = spawn_guard_server(vec![http_json(200, &verdict_body("allow", true))]).await;
+    let client = client(&server);
+    let verdict = client
+        .classify(GuardRole::Response, "model answer", Some("user question"))
+        .await
+        .expect("verdict");
+    assert_eq!(verdict.decision, GuardDecision::Allow);
+    let captured = server.captured.lock().expect("capture").clone();
+    let request: serde_json::Value = serde_json::from_str(&captured).expect("json");
+    assert_eq!(request["role"], "response");
+    assert_eq!(request["context"], "user question");
+    assert_eq!(request["text"], "model answer");
+
+    // Response classification without context fails closed on the client side.
+    assert_eq!(
+        client.classify(GuardRole::Response, "text", None).await,
+        Err(GuardError::ContextRequired)
+    );
+}
+
+#[tokio::test]
 async fn non_empirical_verdict_is_rejected() {
     let server = spawn_guard_server(vec![http_json(200, &verdict_body("allow", false))]).await;
     let client = client(&server);
     assert_eq!(
-        client.classify(GuardRole::Response, "text").await,
+        client
+            .classify(GuardRole::Response, "text", Some("user prompt"))
+            .await,
         Err(GuardError::InvalidResponse)
     );
 }
@@ -138,7 +176,7 @@ async fn block_verdict_does_not_allow_release() {
     let server = spawn_guard_server(vec![http_json(200, &verdict_body("block", true))]).await;
     let client = client(&server);
     let verdict = client
-        .classify(GuardRole::Response, "text")
+        .classify(GuardRole::Response, "text", Some("user prompt"))
         .await
         .expect("verdict");
     assert_eq!(verdict.decision, GuardDecision::Block);
@@ -150,7 +188,7 @@ async fn service_error_fails_closed() {
     let server = spawn_guard_server(vec![http_json(503, r#"{"error":"guard_unavailable"}"#)]).await;
     let client = client(&server);
     assert_eq!(
-        client.classify(GuardRole::Prompt, "text").await,
+        client.classify(GuardRole::Prompt, "text", None).await,
         Err(GuardError::Unavailable)
     );
 }
@@ -160,7 +198,9 @@ async fn malformed_response_fails_closed() {
     let malformed = spawn_guard_server(vec![http_json(200, "not json")]).await;
     let malformed_client = client(&malformed);
     assert_eq!(
-        malformed_client.classify(GuardRole::Prompt, "text").await,
+        malformed_client
+            .classify(GuardRole::Prompt, "text", None)
+            .await,
         Err(GuardError::InvalidResponse)
     );
 
@@ -170,7 +210,9 @@ async fn malformed_response_fails_closed() {
     )])
     .await;
     assert_eq!(
-        client(&oversized).classify(GuardRole::Prompt, "text").await,
+        client(&oversized)
+            .classify(GuardRole::Prompt, "text", None)
+            .await,
         Err(GuardError::InvalidResponse)
     );
 }
@@ -181,7 +223,7 @@ async fn oversize_request_is_rejected_locally() {
     let client = client(&server);
     let huge = "x".repeat(262_145);
     assert_eq!(
-        client.classify(GuardRole::Prompt, &huge).await,
+        client.classify(GuardRole::Prompt, &huge, None).await,
         Err(GuardError::RequestTooLarge)
     );
 }

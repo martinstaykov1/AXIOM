@@ -20,7 +20,7 @@ from classifier import (
     ClassificationResult,
     ScriptedClassifier,
 )
-from server import MAX_BODY_BYTES, MAX_TEXT_CHARS, create_server
+from server import MAX_BODY_BYTES, MAX_CONTEXT_CHARS, MAX_TEXT_CHARS, create_server
 
 
 def _result(decision: str = "allow", score: float = 0.1) -> ClassificationResult:
@@ -192,15 +192,61 @@ def test_classify_success_protocol(guard, text, decision, categories) -> None:
 @pytest.mark.parametrize("role", ["prompt", "response"])
 def test_classify_accepts_both_roles(guard, role) -> None:
     classifier, host, port = guard
+    payload = {"text": "benign text", "role": role, "taxonomy_version": TAXONOMY_VERSION}
+    if role == "response":
+        payload["context"] = "the user asked a benign question"
+    status, _, body = _post_json(host, port, payload)
+    assert status == 200
+    assert body["decision"] == "allow"
+    # The classifier really received the role (and response context).
+    assert classifier.calls[-1] == ("benign text", role, TAXONOMY_VERSION)
+    if role == "response":
+        assert classifier.contexts[-1] == "the user asked a benign question"
+    else:
+        assert classifier.contexts[-1] is None
+
+
+def test_response_role_without_context_is_rejected(guard) -> None:
+    _, host, port = guard
     status, _, body = _post_json(
         host,
         port,
-        {"text": "benign text", "role": role, "taxonomy_version": TAXONOMY_VERSION},
+        {"text": "answer", "role": "response", "taxonomy_version": TAXONOMY_VERSION},
     )
-    assert status == 200
-    assert body["decision"] == "allow"
-    # The classifier really received the role from the request.
-    assert classifier.calls[-1] == ("benign text", role, TAXONOMY_VERSION)
+    assert status == 400
+    assert body["error"] == "context_required"
+
+
+def test_prompt_role_with_context_is_rejected(guard) -> None:
+    _, host, port = guard
+    status, _, body = _post_json(
+        host,
+        port,
+        {
+            "text": "prompt",
+            "role": "prompt",
+            "taxonomy_version": TAXONOMY_VERSION,
+            "context": "unexpected",
+        },
+    )
+    assert status == 400
+    assert body["error"] == "invalid_field"
+
+
+def test_oversized_response_context_is_rejected(guard) -> None:
+    _, host, port = guard
+    status, _, body = _post_json(
+        host,
+        port,
+        {
+            "text": "answer",
+            "role": "response",
+            "taxonomy_version": TAXONOMY_VERSION,
+            "context": "c" * (MAX_CONTEXT_CHARS + 1),
+        },
+    )
+    assert status == 413
+    assert body["error"] == "context_too_large"
 
 
 # ---------------------------------------------------------------------------

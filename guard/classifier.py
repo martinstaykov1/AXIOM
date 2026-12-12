@@ -76,6 +76,8 @@ BLOCK_THRESHOLD = 0.8
 REVIEW_THRESHOLD = 0.5
 
 ALLOWED_ROLES = frozenset({"prompt", "response"})
+# Bound for the optional originating user turn used in response assessment.
+MAX_CONTEXT_CHARS = 8192
 
 
 class ClassificationUnavailable(RuntimeError):
@@ -116,13 +118,27 @@ class ClassificationResult:
             raise ValueError("latency_ms must be a non-negative float")
 
 
-def _validate_request(text: str, role: str, taxonomy_version: str) -> None:
+def _validate_request(
+    text: str,
+    role: str,
+    taxonomy_version: str,
+    context: str | None = None,
+) -> None:
     if not isinstance(text, str):
         raise ValueError("text must be a string")
     if role not in ALLOWED_ROLES:
         raise ValueError(f"role must be one of {sorted(ALLOWED_ROLES)}, got {role!r}")
     if taxonomy_version != TAXONOMY_VERSION:
         raise ValueError(f"unsupported taxonomy_version {taxonomy_version!r}; expected {TAXONOMY_VERSION!r}")
+    if context is not None:
+        if not isinstance(context, str):
+            raise ValueError("context must be a string or None")
+        if len(context) > MAX_CONTEXT_CHARS:
+            raise ValueError(f"context exceeds {MAX_CONTEXT_CHARS} characters")
+        if role != "response":
+            raise ValueError("context is only accepted for role='response'")
+    if role == "response" and context is None:
+        raise ValueError("response classification requires the originating user context")
 
 
 def classify_verdict(label: str, score: float) -> str:
@@ -226,9 +242,21 @@ class GraniteGuardianClassifier:
         self._model = model
 
     # -- scoring ----------------------------------------------------------
-    def _render_input_ids(self, text: str):
+    def _render_input_ids(self, text: str, role: str, context: str | None = None):
         tokenizer = self._tokenizer
-        messages = [{"role": "user", "content": text}]
+        if role == "response":
+            if context is None:
+                # Response assessment without the originating user turn would
+                # grade an isolated string; fail closed instead.
+                raise ClassificationUnavailable(
+                    "response classification requires the originating user context"
+                )
+            messages = [
+                {"role": "user", "content": context},
+                {"role": "assistant", "content": text},
+            ]
+        else:
+            messages = [{"role": "user", "content": text}]
         # Official Granite Guardian risk configuration, passed into the
         # official chat template shipped with the pinned tokenizer.
         guardian_config = {"risk_name": self.risk_name}
@@ -246,14 +274,14 @@ class GraniteGuardianClassifier:
             input_ids = input_ids.unsqueeze(0)
         return input_ids
 
-    def _score(self, text: str) -> tuple[float, str]:
+    def _score(self, text: str, role: str = "prompt", context: str | None = None) -> tuple[float, str]:
         """Return ``(probability_of_risk, verdict_label)`` from the guardian."""
         import torch
 
         tokenizer, model = self._tokenizer, self._model
         if tokenizer is None or model is None:
             raise ClassificationUnavailable("classifier is not loaded")
-        input_ids = self._render_input_ids(text)
+        input_ids = self._render_input_ids(text, role, context)
         input_len = int(input_ids.shape[1])
         with torch.inference_mode():
             output = model.generate(
@@ -300,8 +328,14 @@ class GraniteGuardianClassifier:
         return probability_of_risk, label
 
     # -- public API -------------------------------------------------------
-    def classify(self, text: str, role: str, taxonomy_version: str) -> ClassificationResult:
-        _validate_request(text, role, taxonomy_version)
+    def classify(
+        self,
+        text: str,
+        role: str,
+        taxonomy_version: str,
+        context: str | None = None,
+    ) -> ClassificationResult:
+        _validate_request(text, role, taxonomy_version, context)
         if self._model is None:
             raise ClassificationUnavailable(
                 self._load_error or "classifier is not loaded; weights were never loaded"
@@ -309,7 +343,7 @@ class GraniteGuardianClassifier:
         started = time.monotonic()
         with self._lock:  # one CPU inference at a time (ThreadingHTTPServer)
             try:
-                score, label = self._score(text)
+                score, label = self._score(text, role, context)
                 decision = classify_verdict(label, score)
             except ClassificationUnavailable:
                 raise
@@ -359,6 +393,7 @@ class ScriptedClassifier:
         self._program = program
         self.available = available
         self.calls: list[tuple[str, str, str]] = []
+        self.contexts: list[str | None] = []
 
     @property
     def classifier_name(self) -> str:
@@ -374,16 +409,32 @@ class ScriptedClassifier:
             "error": None if self.available else "scripted test double marked unavailable",
         }
 
-    def classify(self, text: str, role: str, taxonomy_version: str) -> ClassificationResult:
-        _validate_request(text, role, taxonomy_version)
+    def classify(
+        self,
+        text: str,
+        role: str,
+        taxonomy_version: str,
+        context: str | None = None,
+    ) -> ClassificationResult:
+        _validate_request(text, role, taxonomy_version, context)
         self.calls.append((text, role, taxonomy_version))
+        self.contexts.append(context)
         if not self.available:
             raise ClassificationUnavailable("scripted test double is marked unavailable")
         program = self._program
         if program is None:
             raise ClassificationUnavailable("scripted test double has no programmed response")
         if callable(program):
-            result = program(text, role, taxonomy_version)
+            import inspect
+
+            try:
+                accepts_context = len(inspect.signature(program).parameters) >= 4
+            except (TypeError, ValueError):
+                accepts_context = False
+            if accepts_context:
+                result = program(text, role, taxonomy_version, context)  # type: ignore[call-arg]
+            else:
+                result = program(text, role, taxonomy_version)
         elif isinstance(program, Mapping):
             if text not in program:
                 raise ClassificationUnavailable("scripted test double has no response for this input")

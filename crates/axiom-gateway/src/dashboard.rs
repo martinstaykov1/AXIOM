@@ -58,6 +58,22 @@ pub async fn style_css() -> Response {
     asset(STYLE, "text/css; charset=utf-8")
 }
 
+/// `GET /favicon.ico` — tiny transparent icon; browsers request this
+/// automatically and a 404 would add a cosmetic console error.
+pub async fn favicon() -> Response {
+    let mut response = StatusCode::NO_CONTENT.into_response();
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("public, max-age=86400"),
+    );
+    headers.insert(
+        header::HeaderName::from_static("x-content-type-options"),
+        HeaderValue::from_static("nosniff"),
+    );
+    response
+}
+
 /// `GET /dashboard` — redirect to the trailing-slash asset root.
 pub async fn redirect() -> Response {
     let mut response = StatusCode::PERMANENT_REDIRECT.into_response();

@@ -1,0 +1,158 @@
+AXIOM Rust-served dashboard -- browser evidence captured by the Playwright MCP client
+(2026-12-12, Chromium via mcp__playwright; transcript values copied verbatim)
+
+Run A: real `axiom serve`, ephemeral ports (as prescribed):
+  public  http://127.0.0.1:62668
+  admin   http://127.0.0.1:62669
+  policy version 1, profile strict
+
+Run B: real `axiom serve`, fixed loopback ports (control run to isolate CORS):
+  public  http://127.0.0.1:18787
+  admin   http://127.0.0.1:18790
+  policy version 1, profile strict
+
+Both runs used the same release binary:
+  target/release/axiom.exe
+  sha256 382B7B48EA64B526D17A147CD0B505C1023DF00F29828F1042D168CBBF40149C
+  mtime 2026-12-12T00:44:29.4529258+03:00
+
+-------------------------------------------------------------------------------
+1. Clean load of http://127.0.0.1:62668/dashboard/ (Run A)
+-------------------------------------------------------------------------------
+Network requests observed after navigation (mcp__playwright__browser_network_requests):
+  [GET] http://127.0.0.1:62668/dashboard/        => [200] OK
+  [GET] http://127.0.0.1:62668/dashboard/style.css => [200] OK
+  [GET] http://127.0.0.1:62668/dashboard/app.js    => [200] OK
+(no /healthz, no /v1/*, no /admin/* call is made automatically)
+
+Console messages observed (mcp__playwright__browser_console_messages):
+  [VERBOSE] [DOM] Password forms should have (optionally hidden) username fields ...:1
+  [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found)
+          @ http://127.0.0.1:62668/favicon.ico:1
+
+=> The only console error is Chromium's automatic /favicon.ico request, which the
+   Rust gateway does not serve. No dashboard script error occurred; the page has
+   no inline handlers and loads only app.js/style.css. The strict "zero console
+   errors" assertion is therefore recorded as FAIL with this cause.
+
+Same clean-load check on Run B (http://127.0.0.1:18787/dashboard/):
+  [GET] /dashboard/ => 200, [GET] /dashboard/style.css => 200, [GET] /dashboard/app.js => 200
+  [ERROR] .../favicon.ico => 404 (same browser-initiated request)
+
+-------------------------------------------------------------------------------
+2. Connection, health and admin status (Run A, ephemeral ports)
+-------------------------------------------------------------------------------
+After entering base URLs + both tokens and clicking "Apply connection":
+  global status = "Connection settings applied for this tab. Tokens are held in
+  session storage and never sent anywhere except the configured base URLs."
+  connection-public = "Public plane: http://127.0.0.1:62668 (API token set)"
+  connection-admin  = "Admin plane: http://127.0.0.1:62669 (admin token set)"
+  sessionStorage lengths: api 64, admin 64 (values not recorded in artifacts)
+  #api-token and #admin-token input type = "password" (masked in screenshots)
+
+"Check health" click:
+  readout-health text = "OK", data-state="ok", title="axiom-gateway"
+  global status = "Health check reached http://127.0.0.1:62668: axiom-gateway reports status ok."
+
+"Refresh admin status" click (EXPECTED FAILURE, Run A):
+  admin-status-result =
+    "Could not reach http://127.0.0.1:62669. Check the base URL and that the gateway
+     is running; cross-origin admin calls also require CORS permission from the gateway.
+     No HTTP error envelope was received. Check the base URL, the gateway process, and
+     browser CORS rules."
+  readout-policy    = "Unavailable"
+  readout-shutdown  = "Unavailable"
+  readout-approvals = "Unavailable"
+  global status     = "Could not reach http://127.0.0.1:62669. ..."
+  console (new errors):
+    [ERROR] Access to fetch at 'http://127.0.0.1:62669/admin/status' from origin
+            'http://127.0.0.1:62668' has been blocked by CORS policy: Response to
+            preflight request doesn't pass access control check: No
+            'Access-Control-Allow-Origin' header is present on the requested resource.
+    [ERROR] Failed to load resource: net::ERR_FAILED @ http://127.0.0.1:62669/admin/status:1
+
+  Root cause proven at the HTTP layer (see rust_gateway_http_evidence.txt):
+    OPTIONS /admin/status with Origin: http://127.0.0.1:62668
+      -> 200 with allow-methods/allow-headers but NO access-control-allow-origin
+    OPTIONS /admin/status with Origin: http://127.0.0.1:0
+      -> access-control-allow-origin: http://127.0.0.1:0
+    crates/axiom-gateway/src/server.rs: admin_cors() builds the allow-list from
+    `config.public_bind.port()`, which is 0 when the operator asked for an ephemeral
+    bind; the ready report exposes the real port but the CORS list keeps port 0.
+    This is a gateway wiring defect, not a dashboard defect: the dashboard correctly
+    renders the network failure as a text error and does not claim success.
+
+Run B control (fixed ports 127.0.0.1:18787 / 127.0.0.1:18790):
+  "Refresh admin status" click ->
+  admin-status-result = "Administrative statusPolicy version1Policy digest8f7dc552...Shutdown
+    barrierNot acknowledgedSessions (total)1Active sessions1Pending approvals0Uncertain
+    receipts0Audit events7Revocation epoch0Typed adaptersartifacts, documents, inbox,
+    ledger, recordsGateway started at2026-12-11T22:01:55ZIssued API tokens2Admin planeenabled"
+  readout-policy = "1"; readout-shutdown = "Not acknowledged"; readout-approvals = "0";
+  readout-routes = "1 route"
+  global status = "Admin status loaded from http://127.0.0.1:18790."
+
+-------------------------------------------------------------------------------
+3. Session creation and typed actions (both runs; Run B values shown)
+-------------------------------------------------------------------------------
+"Create session" click:
+  session-result = "Session createdSession id0e9308c26096c3428ca54844d4c63e68Stateactive
+    TenantacmePrincipalalicePolicy version1Created at2026-12-11T22:02:20Z..."
+  #action-session value = "0e9308c26096c3428ca54844d4c63e68" (32 lowercase hex)
+  readout-policy = "1"
+
+Executed action: {"operation":"read_document","document":"doc:quarterly-report"}
+  #action-outcome data-tone="ok"
+  text = "Executed: receipt succeededReceipt statussucceededOperation
+    id6be500c50a2c6ed7ff10bcce6567e660AdapterdocumentsAction
+    digest5f5a57e4...Outcome digestef659410...Decided at2026-12-11T22:02:27Z..."
+  #lookup-id auto-filled with the operation id (32 lowercase hex)
+  global status = "Action executed with receipt status succeeded. Operation id:
+    6be500c50a2c6ed7ff10bcce6567e660."
+  Forbidden words capability / approval / idempotency: none in the rendered outcome.
+  Wire response (browser_network_request response body, POST /v1/sessions/{id}/actions):
+    {"outcome":"executed","receipt":{"operation_id":"6be500c50a2c6ed7ff10bcce6567e660",
+     "status":"succeeded","adapter":"documents","action_digest":"5f5a57e4...",
+     "outcome_digest":"ef659410...","decided_at":"2026-12-11T22:02:27Z",
+     "committed_at":"2026-12-11T22:02:27Z","completed_at":"2026-12-11T22:02:27Z"}}
+    => exactly the 8 public receipt fields; no capability_id/approval_id/idempotency_key.
+
+Denied action: {"operation":"write_artifact","artifact":"artifact:summary","content":"browser e2e denied check"}
+  #action-outcome data-tone="warn"
+  text = "Denied: no effect occurredDecision codemandatory_prohibitionAn operator-owned
+    mandatory prohibition applies; approval cannot override it. A denial is the system
+    working as intended; adjusting the proposal is an operator decision."
+  global status = "Action denied with code mandatory_prohibition. No effect occurred."
+  Wire response: {"outcome":"denied","code":"mandatory_prohibition"}
+  Workspace check after the denial: .tmp/.../.axiom/workspace/summary.md absent
+    (the denied action wrote no artifact).
+
+Receipt lookup (extra step): "Look up" click ->
+  "Receipt: succeeded ... Public receipts deliberately omit capability and approval
+   authority records."
+  global status = "Receipt loaded for operation 6be500c... with status succeeded."
+
+-------------------------------------------------------------------------------
+4. Viewports (Run B)
+-------------------------------------------------------------------------------
+Desktop 1440x900: document.documentElement.scrollWidth = 1440 = clientWidth (no overflow)
+Mobile 390x844:   scrollWidth = 390 = clientWidth (no horizontal overflow)
+Screenshots (saved by the MCP client, copied into reports/browser_e2e/):
+  01-initial-desktop-1440x900.png        Run A clean page, settings applied
+  02-ephemeral-admin-cors-blocked.png    Run A admin status CORS failure (evidence)
+  03-desktop-1440x900.png                Run B main page, 1440x900 viewport
+  04-desktop-fullpage.png                Run B full page
+  05-mobile-390x844.png                  Run B mobile viewport
+Token inputs are type=password and are rendered as dots in all screenshots; the
+token values are not rendered as text anywhere on the page and are not in any
+saved artifact.
+
+-------------------------------------------------------------------------------
+5. Emergency stop
+-------------------------------------------------------------------------------
+Not exercised against either gateway: it would durably set the shutdown barrier and
+block further protected effects for the remainder of the test. The button was
+observed disabled (id="stop-gateway", disabled) with the "STOP" field empty, which
+matches the documented operator-typed confirmation requirement. The stop round-trip
+remains UNVERIFIED in this browser session by design (gateway behavior covered by
+scripts/e2e_gateway.ps1).

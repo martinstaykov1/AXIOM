@@ -73,8 +73,11 @@ pub struct GuardVerdict {
     /// Always true: verdicts are empirical.
     pub empirical: bool,
     /// Classification latency measured by the guard service, if reported.
+    ///
+    /// The Python service emits a float (milliseconds with fractional part), so
+    /// this is `f64`; the gateway reports its own wall-clock guard latency.
     #[serde(default)]
-    pub latency_ms: Option<u64>,
+    pub latency_ms: Option<f64>,
 }
 
 impl GuardVerdict {
@@ -98,6 +101,9 @@ pub enum GuardError {
     /// Request exceeded the guard protocol bound.
     #[error("guard request too large")]
     RequestTooLarge,
+    /// Response classification requires the originating user turn (fail closed).
+    #[error("guard response classification requires context")]
+    ContextRequired,
     /// Guard request timed out (fails closed).
     #[error("guard request timed out")]
     Timeout,
@@ -119,7 +125,16 @@ pub trait ContentGuard: Send + Sync {
     fn id(&self) -> &str;
 
     /// Classify one text.
-    async fn classify(&self, role: GuardRole, text: &str) -> Result<GuardVerdict, GuardError>;
+    ///
+    /// For [`GuardRole::Response`] the originating user turn must be supplied
+    /// as `context`; otherwise the guard fails closed with
+    /// [`GuardError::ContextRequired`].
+    async fn classify(
+        &self,
+        role: GuardRole,
+        text: &str,
+        context: Option<&str>,
+    ) -> Result<GuardVerdict, GuardError>;
 }
 
 // ---------------------------------------------------------------------------
@@ -128,6 +143,9 @@ pub trait ContentGuard: Send + Sync {
 
 /// Hard bound for one guarded text (characters).
 pub const MAX_GUARDED_CHARS: usize = 262_144;
+
+/// Hard bound for the originating user context sent with response checks.
+pub const MAX_GUARDED_CONTEXT_CHARS: usize = 8192;
 
 /// Deterministic checks applied before any classifier.
 ///
@@ -335,6 +353,8 @@ struct GuardRequest<'a> {
     text: &'a str,
     role: GuardRole,
     taxonomy_version: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    context: Option<&'a str>,
 }
 
 impl GuardClient {
@@ -368,15 +388,29 @@ impl ContentGuard for GuardClient {
         &self.id
     }
 
-    async fn classify(&self, role: GuardRole, text: &str) -> Result<GuardVerdict, GuardError> {
+    async fn classify(
+        &self,
+        role: GuardRole,
+        text: &str,
+        context: Option<&str>,
+    ) -> Result<GuardVerdict, GuardError> {
         if text.chars().count() > MAX_GUARDED_CHARS {
             return Err(GuardError::RequestTooLarge);
+        }
+        if let Some(context) = context
+            && (context.chars().count() > MAX_GUARDED_CONTEXT_CHARS || role != GuardRole::Response)
+        {
+            return Err(GuardError::RequestTooLarge);
+        }
+        if role == GuardRole::Response && context.is_none() {
+            return Err(GuardError::ContextRequired);
         }
         let url = format!("{}/classify", self.config.base_url.trim_end_matches('/'));
         let body = serde_json::to_vec(&GuardRequest {
             text,
             role,
             taxonomy_version: "guardian-3.1",
+            context,
         })
         .map_err(|_| GuardError::InvalidResponse)?;
         let response = self
@@ -447,6 +481,17 @@ fn blocked(reason: &'static str, guard_latency_ms: u64) -> GuardOutcome {
     }
 }
 
+/// Bound the context window sent for response evaluation (character-safe).
+fn bounded_context(text: &str) -> &str {
+    if text.chars().count() <= MAX_GUARDED_CONTEXT_CHARS {
+        return text;
+    }
+    match text.char_indices().nth(MAX_GUARDED_CONTEXT_CHARS) {
+        Some((index, _)) => &text[..index],
+        None => text,
+    }
+}
+
 /// Apply the configured communication-safety pipeline to a complete response.
 ///
 /// # Errors
@@ -476,11 +521,15 @@ pub async fn guard_response(
             let guard = guard.ok_or(GatewayError::Internal)?;
             let started = Instant::now();
             let prompt_verdict = guard
-                .classify(GuardRole::Prompt, prompt_text)
+                .classify(GuardRole::Prompt, prompt_text, None)
                 .await
                 .map_err(|_| GatewayError::GuardUnavailable)?;
             let response_verdict = guard
-                .classify(GuardRole::Response, response_text)
+                .classify(
+                    GuardRole::Response,
+                    response_text,
+                    Some(bounded_context(prompt_text)),
+                )
                 .await
                 .map_err(|_| GatewayError::GuardUnavailable)?;
             let latency_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);

@@ -125,8 +125,9 @@ Relative paths resolve against the configuration file's directory.
   guard configuration are invalid.
 - The admin plane is a **separate listener** with an independent 256-bit
   credential; ordinary API tokens cannot reach it. The dashboard carries a
-  narrow loopback-origin CORS policy on the admin listener, which adds no
-  authority.
+  loopback-only CORS policy on the admin listener (the dashboard may run on an
+  ephemeral port), which adds no authority: every admin route still requires the
+  independent bearer token.
 - Remote model destinations are data releases and require an exact
   `[[release_grants]]` entry; absent grants are denied and audited.
 - `axiom benchmark` never contacts external providers; gateway mode targets the

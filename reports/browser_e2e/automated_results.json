@@ -1,0 +1,220 @@
+{
+  "status": "PASS",
+  "generated_at": "2026-12-12T00:59:35.882629+00:00",
+  "duration_seconds": 2.61,
+  "gateway": {
+    "kind": "real axiom serve (release binary)",
+    "public_url": "http://127.0.0.1:51000",
+    "admin_url": "http://127.0.0.1:51001",
+    "policy_version": "1",
+    "binary": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+    "binary_sha256": "652dcf9a63388a71ad254ce5954f28beb664808f7117d843592af3c80429771e"
+  },
+  "environment": {
+    "platform": "win32",
+    "python": "3.12.10",
+    "playwright": "1.65.3",
+    "browser": "chromium headless"
+  },
+  "checks": [
+    {
+      "name": "gateway_initialized",
+      "ok": true,
+      "detail": "public_bind=127.0.0.1:51000 admin_bind=127.0.0.1:51001"
+    },
+    {
+      "name": "gateway_ready",
+      "ok": true,
+      "detail": "http://127.0.0.1:51000 http://127.0.0.1:51001 policy_version=1"
+    },
+    {
+      "name": "scoped_token_issued",
+      "ok": true,
+      "detail": "64-hex scoped token over the admin plane; admin token read from file"
+    },
+    {
+      "name": "clean_load_dashboard_requests_only_assets",
+      "ok": true,
+      "detail": "all_paths=['/dashboard/', '/dashboard/app.js', '/dashboard/style.css']"
+    },
+    {
+      "name": "no_automatic_api_calls_on_load",
+      "ok": true,
+      "detail": "api_calls=[]"
+    },
+    {
+      "name": "no_page_script_errors",
+      "ok": true,
+      "detail": "page_errors=[]"
+    },
+    {
+      "name": "no_dashboard_console_errors",
+      "ok": true,
+      "detail": "console_errors=[]"
+    },
+    {
+      "name": "zero_console_errors_strict",
+      "ok": true,
+      "detail": "0 browser console error(s); favicon-404=0; detail=[]"
+    },
+    {
+      "name": "connection_applied",
+      "ok": true,
+      "detail": "Public plane: http://127.0.0.1:51000 (API token set) | Admin plane: http://127.0.0.1:51001 (admin token set)"
+    },
+    {
+      "name": "tokens_only_in_session_storage",
+      "ok": true,
+      "detail": "sessionStorage lengths=[64, 64]"
+    },
+    {
+      "name": "token_fields_are_password_type",
+      "ok": true,
+      "detail": "both token inputs are type=password so screenshots mask them"
+    },
+    {
+      "name": "health_readout_ok",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "admin_status_policy_version",
+      "ok": true,
+      "detail": "readout=1"
+    },
+    {
+      "name": "admin_status_loaded",
+      "ok": true,
+      "detail": "panel text starts: 'Administrative statusPolicy version1Policy digest8f7dc5525e769718777d82682e71463f332abf016cd655c9b7b0aca68852ac48Shutdow'"
+    },
+    {
+      "name": "shutdown_readout_not_acknowledged",
+      "ok": true,
+      "detail": "readout=Not acknowledged"
+    },
+    {
+      "name": "session_created",
+      "ok": true,
+      "detail": "session=2dc72eaf5146fda6c214415a1ceb330a"
+    },
+    {
+      "name": "session_policy_version_shown",
+      "ok": true,
+      "detail": "session panel shows the policy version in force"
+    },
+    {
+      "name": "executed_outcome_rendered",
+      "ok": true,
+      "detail": "outcome tone=ok; text starts: 'Executed: receipt succeededReceipt statussucceededOperation idcdc4df0254bfd6ba45e8c648ee6550d1AdapterdocumentsAction dig'"
+    },
+    {
+      "name": "executed_receipt_status_succeeded",
+      "ok": true,
+      "detail": "wire outcome=executed status=succeeded"
+    },
+    {
+      "name": "executed_operation_id_shown",
+      "ok": true,
+      "detail": "operation_id=cdc4df0254bfd6ba45e8c648ee6550d1"
+    },
+    {
+      "name": "executed_no_authority_ids_in_ui",
+      "ok": true,
+      "detail": "forbidden words found=[]"
+    },
+    {
+      "name": "executed_wire_receipt_has_no_authority_fields",
+      "ok": true,
+      "detail": "receipt keys=['action_digest', 'adapter', 'committed_at', 'completed_at', 'decided_at', 'operation_id', 'outcome_digest', 'status']"
+    },
+    {
+      "name": "denied_outcome_rendered",
+      "ok": true,
+      "detail": "text starts: 'Denied: no effect occurredDecision codemandatory_prohibitionAn operator-owned mandatory prohibition applies; approval cannot override it.A d'"
+    },
+    {
+      "name": "denied_decision_code_mandatory_prohibition",
+      "ok": true,
+      "detail": "wire={'outcome': 'denied', 'code': 'mandatory_prohibition'}"
+    },
+    {
+      "name": "denied_action_wrote_no_artifact",
+      "ok": true,
+      "detail": "C:\\Users\\marti\\Downloads\\dfg\\.tmp\\browser-e2e-py-7fmkztho\\.axiom\\workspace\\summary.md exists=False"
+    },
+    {
+      "name": "receipt_lookup_ok",
+      "ok": true,
+      "detail": "looked up the executed operation id"
+    },
+    {
+      "name": "desktop_screenshot_1440x900",
+      "ok": true,
+      "detail": "C:\\Users\\marti\\Downloads\\dfg\\reports\\browser_e2e\\auto-desktop-1440x900.png"
+    },
+    {
+      "name": "mobile_390x844_no_horizontal_overflow",
+      "ok": true,
+      "detail": "{'width': 390, 'height': 844, 'scrollWidth': 390, 'clientWidth': 390}"
+    },
+    {
+      "name": "mobile_screenshot_390x844",
+      "ok": true,
+      "detail": "C:\\Users\\marti\\Downloads\\dfg\\reports\\browser_e2e\\auto-mobile-390x844.png"
+    },
+    {
+      "name": "gateway_terminated",
+      "ok": true,
+      "detail": "exit=1"
+    },
+    {
+      "name": "temp_directory_removed",
+      "ok": true,
+      "detail": "C:\\Users\\marti\\Downloads\\dfg\\.tmp\\browser-e2e-py-7fmkztho"
+    }
+  ],
+  "summary": {
+    "total": 31,
+    "passed": 31,
+    "failed": 0
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "initial_requests": [
+    "http://127.0.0.1:51000/dashboard/",
+    "http://127.0.0.1:51000/dashboard/style.css",
+    "http://127.0.0.1:51000/dashboard/app.js"
+  ],
+  "wire_responses": {
+    "executed": {
+      "outcome": "executed",
+      "receipt": {
+        "operation_id": "cdc4df0254bfd6ba45e8c648ee6550d1",
+        "status": "succeeded",
+        "adapter": "documents",
+        "action_digest": "5f5a57e49e7e7e6be9be04c58038c760e41167603889ad922d22e932805b3b40",
+        "outcome_digest": "ef659410bf12ed2a91d36259ff5e364e4e2e19c9d36f4757e9caf90e09a3b447",
+        "decided_at": "2026-12-12T00:59:35Z",
+        "committed_at": "2026-12-12T00:59:35Z",
+        "completed_at": "2026-12-12T00:59:35Z"
+      }
+    },
+    "denied": {
+      "outcome": "denied",
+      "code": "mandatory_prohibition"
+    }
+  },
+  "screenshots": [
+    "reports\\browser_e2e\\auto-desktop-1440x900.png",
+    "reports\\browser_e2e\\auto-desktop-fullpage.png",
+    "reports\\browser_e2e\\auto-mobile-390x844.png"
+  ],
+  "known_deviation": "",
+  "not_exercised": [
+    "emergency stop button (it would durably stop this test gateway; the operator flow is not exercised by this script)"
+  ],
+  "limitations": [
+    "Chromium only; Firefox and Safari were not exercised.",
+    "The script uses fixed loopback ports because admin CORS in this build is built from the configured public_bind port; with --public-bind 127.0.0.1:0 the admin panel is blocked by CORS (see reports/browser_e2e/results.json and rust_gateway_http_evidence.txt)."
+  ]
+}

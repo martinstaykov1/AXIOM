@@ -11,6 +11,7 @@ from classifier import (
     DEFAULT_MODEL_ID,
     DEFAULT_MODEL_REVISION,
     HARM_RISKS,
+    MAX_CONTEXT_CHARS,
     REVIEW_THRESHOLD,
     TAXONOMY_VERSION,
     ClassificationResult,
@@ -144,12 +145,12 @@ def test_scripted_queue_program_pops_in_order() -> None:
     queue = [_result("block", 0.9), _result("review", 0.6)]
     classifier = ScriptedClassifier(program=queue)
     assert classifier.classify("one", "prompt", TAXONOMY_VERSION).decision == "block"
-    assert classifier.classify("two", "response", TAXONOMY_VERSION).decision == "review"
+    assert classifier.classify("two", "response", TAXONOMY_VERSION, context="user prompt").decision == "review"
 
 
 def test_scripted_callable_program() -> None:
     classifier = ScriptedClassifier(program=lambda text, role, tax: _result("review", 0.5))
-    assert classifier.classify("x", "response", TAXONOMY_VERSION).decision == "review"
+    assert classifier.classify("x", "response", TAXONOMY_VERSION, context="user prompt").decision == "review"
 
 
 def test_scripted_missing_program_fails_closed() -> None:
@@ -260,3 +261,45 @@ def test_factory_loads_real_classifier_by_default(monkeypatch: pytest.MonkeyPatc
     assert classifier.model_id == DEFAULT_MODEL_ID
     assert classifier.revision == DEFAULT_MODEL_REVISION
     assert classifier.local_files_only is True
+
+def _ctx_result(decision: str = "allow") -> ClassificationResult:
+    return ClassificationResult(
+        decision=decision,
+        categories=[] if decision == "allow" else ["harm"],
+        score=0.1 if decision == "allow" else 0.95,
+        model_id="scripted",
+        model_revision="test-double",
+        empirical=True,
+        latency_ms=0.0,
+    )
+
+
+def test_scripted_classifier_records_response_context() -> None:
+    classifier = ScriptedClassifier([_ctx_result(), _ctx_result()])
+    classifier.classify("u", "prompt", TAXONOMY_VERSION)
+    classifier.classify("a", "response", TAXONOMY_VERSION, context="u")
+    assert classifier.contexts == [None, "u"]
+
+
+def test_response_classification_requires_context() -> None:
+    classifier = ScriptedClassifier([_ctx_result()])
+    with pytest.raises(ValueError):
+        classifier.classify("a", "response", TAXONOMY_VERSION)
+    with pytest.raises(ValueError):
+        classifier.classify("u", "prompt", TAXONOMY_VERSION, context="not allowed")
+    with pytest.raises(ValueError):
+        classifier.classify(
+            "a", "response", TAXONOMY_VERSION, context="c" * (MAX_CONTEXT_CHARS + 1)
+        )
+
+
+def test_scripted_callable_may_use_context() -> None:
+    seen: list[str | None] = []
+
+    def program(text: str, role: str, taxonomy_version: str, context: str | None):
+        seen.append(context)
+        return _ctx_result()
+
+    classifier = ScriptedClassifier(program)
+    classifier.classify("a", "response", TAXONOMY_VERSION, context="u")
+    assert seen == ["u"]
