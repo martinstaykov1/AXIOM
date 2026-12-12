@@ -1,12 +1,12 @@
 {
-    "generated_utc":  "2026-12-12T12:31:24Z",
+    "generated_utc":  "2026-12-12T12:51:29Z",
     "label":  "windows-gpu",
     "repo_root":  "<repo>",
     "scope":  "Windows-native CUDA GPU, loopback only. GPU isolation/containerization not exercised and not claimed. Small-sample spot check.",
     "axiom":  {
                   "path":  "<repo>\\target\\release\\axiom.exe",
                   "version":  "axiom 1.0.0",
-                  "sha256":  "0b977d9d43ed6f982a6b45871b1504165f18b4f4d8ad78478ec146bf78b3f137"
+                  "sha256":  "31eadad8a60514ce1f61af883a71454ddda9f203d12c5c2fb83aa17189cc01e4"
               },
     "model":  {
                   "repo_id":  "Qwen/Qwen3-4B-GGUF",
@@ -59,7 +59,7 @@
                                      ],
                          "command_text":  "<repo>\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m <repo>\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
                          "url":  "http://127.0.0.1:18300",
-                         "pid":  27216,
+                         "pid":  27172,
                          "context":  4096,
                          "threads":  8,
                          "n_gpu_layers":  99,
@@ -75,7 +75,7 @@
                         "python":  "Python 3.12.10",
                         "computer":  "M1",
                         "processor":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
-                        "date_local":  "2026-12-12T15:31:24.2879478+03:00"
+                        "date_local":  "2026-12-12T15:51:29.4282678+03:00"
                     },
     "commands":  [
                      "powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/gpu/run_gpu_validation.ps1 -Port 18300 -Context 4096 -Threads 8 -NGpuLayers 99 -DirectRounds 1 -StrictTrials 1 -MaxTokens 32 -LongMaxTokens 128 -Label windows-gpu",

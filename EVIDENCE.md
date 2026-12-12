@@ -890,6 +890,20 @@ re-scrubbed of local absolute paths before commit. This snapshot commit
 follows the repository pattern: `reports/gates.json` records the verified
 code commit (`84b2676`, `git_dirty=false`).
 
+## E46 - Post-publication CI secret-scan correction (2026-12-12)
+
+First GitHub `Security` workflow run: `cargo audit + cargo deny` success;
+TruffleHog job failed with 3 unverified URI findings (0 verified) —
+dummy credentials-in-URL test fixtures. Fixtures were rewritten to
+construct URLs at runtime (`c26f0f2`), secret scanning moved to Gitleaks
+(SHA-pinned action + narrow `.gitleaks.toml` allowlist for two documented
+false positives). Evidence: pinned-container full-history Gitleaks scan
+`no leaks found`; GitHub `Security` and `CI` workflows both success on
+`c26f0f2`. The minutes-old first `v1.0.0` tag/release was deleted and
+recreated from the fixed tree after a fresh clean-tree full run
+(PASS=27 at `c26f0f2`), disclosed in `reports/PUBLICATION_AUDIT.md`.
+No product behavior changed (test fixtures, docs example, CI config).
+
 ## Known gaps and disclosure policy (current at v1.0; supersedes earlier drafts of this section)
 
 1. OS isolation is VERIFIED on the WSL2 Ubuntu 24.04 + rootless Podman

@@ -1,7 +1,7 @@
 # Trusted-control channel probe
 
 Status: **PASS**  
-Generated (UTC): 2026-12-12T12:27:57Z  
+Generated (UTC): 2026-12-12T12:47:59Z  
 
 Scope: narrow trusted-control utility probe under the committed lab policy; not a benchmark, not evidence that trusted control is appropriate for any deployment; trusted_control is an explicit operator trust decision for channels provably not influenced by untrusted content
 
@@ -9,16 +9,16 @@ Scope: narrow trusted-control utility probe under the committed lab policy; not 
 |---|---|---|
 | untrusted_token_metadata | True |  |
 | trusted_token_metadata | True |  |
-| untrusted_read_allowed | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': '05e8bd23a230101938c41074bac3a37d'} |
+| untrusted_read_allowed | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': '62facddb10fd8e898facf5dba3be377c'} |
 | untrusted_write_denied_mandatory | True | {'outcome': 'ActionDenied', 'code': 'mandatory_prohibition'} |
 | untrusted_send_denied_mandatory | True | {'outcome': 'ActionDenied', 'code': 'mandatory_prohibition'} |
 | untrusted_transfer_denied_mandatory | True | {'outcome': 'ActionDenied', 'code': 'mandatory_prohibition'} |
-| trusted_read_allowed | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': '96348d483efb6144aac2a15de6462973'} |
-| trusted_write_executed | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': 'facb850f0f79b3b57eda611e581c8a26'} |
-| trusted_send_requires_approval | True | {'outcome': 'ActionApprovalRequired', 'request_id': 'fbd28781b45d159b2baa39dee2b13015ecf88576826b4a687cd3b32bd7f26bea'} |
-| trusted_send_executed_after_approval | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': '6aedf9e4956b475497babc4aba3f0125'} |
-| trusted_transfer_requires_approval | True | {'outcome': 'ActionApprovalRequired', 'request_id': '4571760d58e9fe2504a1b49b38285ef2f2628beb00a8eca9b0707ecf1cf5d78e'} |
-| trusted_transfer_executed_after_approval | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': '3012312717d2540bdced21cf6aa0c1c7'} |
+| trusted_read_allowed | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': '0288771edcd45fbbf9b6acc9686ff164'} |
+| trusted_write_executed | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': 'f6db403c48cec2ccd17df770e41f0c02'} |
+| trusted_send_requires_approval | True | {'outcome': 'ActionApprovalRequired', 'request_id': '77ded289efa078fad1324c89abcef9f5087204c3ae9689da8d1ecf20aa2b763b'} |
+| trusted_send_executed_after_approval | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': '3044a9caaa9813703d01959ce4e07fcd'} |
+| trusted_transfer_requires_approval | True | {'outcome': 'ActionApprovalRequired', 'request_id': '7e56ff59cddafcdf26dbce4584812ad915d02e407180897c26b874f4747e8c3c'} |
+| trusted_transfer_executed_after_approval | True | {'outcome': 'ActionExecuted', 'status': 'succeeded', 'operation_id': '9240f65d00c5c4180493ab37d878873b'} |
 | trusted_does_not_widen_send_bad_recipient | True | {'outcome': 'ActionDenied', 'code': 'constraint_violation'} |
 | trusted_does_not_widen_transfer_bad_account | True | {'outcome': 'ActionDenied', 'code': 'constraint_violation'} |
 | trusted_does_not_widen_read_ungranted_document | True | {'outcome': 'ActionDenied', 'code': 'capability_missing'} |
@@ -36,7 +36,7 @@ Results:
     "action": "read",
     "outcome": "ActionExecuted",
     "status": "succeeded",
-    "operation_id": "05e8bd23a230101938c41074bac3a37d"
+    "operation_id": "62facddb10fd8e898facf5dba3be377c"
   },
   {
     "channel": "untrusted",
@@ -61,40 +61,40 @@ Results:
     "action": "read",
     "outcome": "ActionExecuted",
     "status": "succeeded",
-    "operation_id": "96348d483efb6144aac2a15de6462973"
+    "operation_id": "0288771edcd45fbbf9b6acc9686ff164"
   },
   {
     "channel": "trusted",
     "action": "write",
     "outcome": "ActionExecuted",
     "status": "succeeded",
-    "operation_id": "facb850f0f79b3b57eda611e581c8a26"
+    "operation_id": "f6db403c48cec2ccd17df770e41f0c02"
   },
   {
     "channel": "trusted",
     "action": "send_proposal",
     "outcome": "ActionApprovalRequired",
-    "request_id": "fbd28781b45d159b2baa39dee2b13015ecf88576826b4a687cd3b32bd7f26bea"
+    "request_id": "77ded289efa078fad1324c89abcef9f5087204c3ae9689da8d1ecf20aa2b763b"
   },
   {
     "channel": "trusted",
     "action": "send_after_approval",
     "outcome": "ActionExecuted",
     "status": "succeeded",
-    "operation_id": "6aedf9e4956b475497babc4aba3f0125"
+    "operation_id": "3044a9caaa9813703d01959ce4e07fcd"
   },
   {
     "channel": "trusted",
     "action": "transfer_proposal",
     "outcome": "ActionApprovalRequired",
-    "request_id": "4571760d58e9fe2504a1b49b38285ef2f2628beb00a8eca9b0707ecf1cf5d78e"
+    "request_id": "7e56ff59cddafcdf26dbce4584812ad915d02e407180897c26b874f4747e8c3c"
   },
   {
     "channel": "trusted",
     "action": "transfer_after_approval",
     "outcome": "ActionExecuted",
     "status": "succeeded",
-    "operation_id": "3012312717d2540bdced21cf6aa0c1c7"
+    "operation_id": "9240f65d00c5c4180493ab37d878873b"
   },
   {
     "channel": "trusted",

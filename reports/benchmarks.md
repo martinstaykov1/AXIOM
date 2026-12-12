@@ -1,19 +1,19 @@
 ﻿# AXIOM benchmark results (fixture/kernel microbenchmarks)
 
-Commit: 84b2676d3923f10f87504c83fe24ac9ae82a63d3
-Generated (UTC): 2026-12-12T12:31:58Z
+Commit: c26f0f209f232139df178027d443763d4b41c690
+Generated (UTC): 2026-12-12T12:52:03Z
 
 Scope: 
 CPU fixture/kernel microbenchmarks on the development host; NOT real-model, AgentDojo/AgentDyn or cross-model measurements
 
 ## Kernel authorize() (deny path)
-Samples: 5  p50: 37.7 ns  p95: 41.1 ns  p99: 41.1 ns
+Samples: 5  p50: 68.9 ns  p95: 72.9 ns  p99: 72.9 ns
 
 ## Gateway end-to-end (loopback HTTP, fixture model)
-health p50/p95/p99 ms: 0.0631 / 0.3083 / 1.427
-models p50/p95/p99 ms: 0.0665 / 0.0959 / 0.3155
-typed action p50/p95/p99 ms: 3.0100000000000002 / 3.25 / 3.6865
-chat p50/p95/p99 ms: 0.9389 / 1.0324 / 1.166
+health p50/p95/p99 ms: 0.0809 / 0.12229999999999999 / 1.7688000000000001
+models p50/p95/p99 ms: 0.0582 / 0.21330000000000002 / 0.3708
+typed action p50/p95/p99 ms: 3.0225999999999997 / 3.1839 / 3.2307
+chat p50/p95/p99 ms: 0.9812 / 1.0651 / 1.1052
 
 ## Explicitly UNVERIFIED
 - Real Qwen/llama.cpp inference, AgentDojo/AgentDyn scenarios, cross-model comparisons (see reports/benchmarks.json).

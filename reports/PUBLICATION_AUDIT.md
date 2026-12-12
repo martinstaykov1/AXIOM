@@ -101,6 +101,17 @@ Executed commands and results (2026-12-12, reference host):
   Gitleaks scan (`no leaks found` with the committed `.gitleaks.toml`
   allowlist). CI secret scanning (Gitleaks action, SHA-pinned) runs on
   push/PR; the cargo audit/deny job also runs weekly by schedule.
+- GitHub CI on first push: `CI` workflow (Rust fmt/clippy/test, Python,
+  docs) **success**; `cargo audit + cargo deny` job **success**. The
+  initial TruffleHog job failed on dummy credentials-in-URL fixtures
+  (unverified, 0 verified secrets); fixtures were fixed and scanning
+  moved to Gitleaks (above), after which the `Security` workflow is
+  **success** on both jobs. Because of that finding, the first
+  minutes-old `v1.0.0` tag/release (no external downloads had occurred)
+  was deleted and recreated from the fixed tree after a fresh full
+  clean-tree gate run (PASS=27 at `c26f0f2`) — the published tag tree
+  therefore contains the fixed fixtures and the green workflows, and
+  this paragraph is the disclosure of that redo.
 
 ## Known limitations and unverified properties (§§3, 14)
 

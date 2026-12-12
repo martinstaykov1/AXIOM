@@ -1,6 +1,6 @@
 ﻿{
     "status":  "COMPLETED",
-    "commit":  "84b2676d3923f10f87504c83fe24ac9ae82a63d3",
+    "commit":  "c26f0f209f232139df178027d443763d4b41c690",
     "scope":  "CPU fixture/kernel microbenchmarks on the development host; NOT real-model, AgentDojo/AgentDyn or cross-model measurements",
     "kernel":  {
                    "batch_size":  1000,
@@ -11,15 +11,15 @@
                                        "arch":  "x86_64",
                                        "host":  "M1",
                                        "os":  "windows",
-                                       "timestamp_utc":  "2026-12-12 12:31:58.1830854 +00:00:00"
+                                       "timestamp_utc":  "2026-12-12 12:52:03.1093635 +00:00:00"
                                    },
                    "iterations":  5000,
                    "latency_ns":  {
                                       "errors":  0,
-                                      "mean":  38.3,
-                                      "p50":  37.7,
-                                      "p95":  41.1,
-                                      "p99":  41.1,
+                                      "mean":  69.67999999999999,
+                                      "p50":  68.9,
+                                      "p95":  72.9,
+                                      "p99":  72.9,
                                       "samples":  5
                                   },
                    "mode":  "kernel",
@@ -30,10 +30,10 @@
     "gateway":  {
                     "action_ms":  {
                                       "errors":  0,
-                                      "mean":  3.0325639999999994,
-                                      "p50":  3.0100000000000002,
-                                      "p95":  3.25,
-                                      "p99":  3.6865,
+                                      "mean":  3.0200759999999995,
+                                      "p50":  3.0225999999999997,
+                                      "p95":  3.1839,
+                                      "p99":  3.2307,
                                       "samples":  25
                                   },
                     "action_outcomes":  {
@@ -41,10 +41,10 @@
                                         },
                     "chat_ms":  {
                                     "errors":  0,
-                                    "mean":  0.9532359999999999,
-                                    "p50":  0.9389,
-                                    "p95":  1.0324,
-                                    "p99":  1.166,
+                                    "mean":  0.9768919999999999,
+                                    "p50":  0.9812,
+                                    "p95":  1.0651,
+                                    "p99":  1.1052,
                                     "samples":  25
                                 },
                     "chat_statuses":  {
@@ -54,27 +54,27 @@
                                         "arch":  "x86_64",
                                         "host":  "M1",
                                         "os":  "windows",
-                                        "timestamp_utc":  "2026-12-12 12:31:58.6123704 +00:00:00"
+                                        "timestamp_utc":  "2026-12-12 12:52:03.5494288 +00:00:00"
                                     },
                     "health_ms":  {
                                       "errors":  0,
-                                      "mean":  0.13724000000000003,
-                                      "p50":  0.0631,
-                                      "p95":  0.3083,
-                                      "p99":  1.427,
+                                      "mean":  0.147744,
+                                      "p50":  0.0809,
+                                      "p95":  0.12229999999999999,
+                                      "p99":  1.7688000000000001,
                                       "samples":  25
                                   },
                     "iterations":  25,
                     "mode":  "gateway",
                     "models_ms":  {
                                       "errors":  0,
-                                      "mean":  0.07762000000000001,
-                                      "p50":  0.0665,
-                                      "p95":  0.0959,
-                                      "p99":  0.3155,
+                                      "mean":  0.08326399999999999,
+                                      "p50":  0.0582,
+                                      "p95":  0.21330000000000002,
+                                      "p99":  0.3708,
                                       "samples":  25
                                   },
-                    "public_url":  "http://127.0.0.1:62141",
+                    "public_url":  "http://127.0.0.1:64299",
                     "scope":  "loopback HTTP round-trip latency against the operator\u0027s gateway with the configured local/fixture model; no external providers"
                 },
     "real_model":  {
@@ -89,5 +89,5 @@
                            "status":  "MEASURED_SEPARATELY",
                            "reason":  "Granite Guardian CPU classifier latency measured in guard/RESULTS.md (approx 1.44-1.55 s/item); gateway guard overhead includes two classifications per response"
                        },
-    "generated_at_utc":  "2026-12-12T12:31:58Z"
+    "generated_at_utc":  "2026-12-12T12:52:03Z"
 }
