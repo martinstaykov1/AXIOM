@@ -1,0 +1,14 @@
+{
+  "report": "fuzzing",
+  "generated_utc": "2026-12-12T02:59:53Z",
+  "subagent": "fuzz-wsl",
+  "status": "clean_bounded_run",
+  "exit_code": 0,
+  "environment": {"os": "Ubuntu 24.04.5 LTS", "kernel": "Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 GNU/Linux", "host_triple": "x86_64-unknown-linux-gnu", "virtualized": "WSL2 (not bare metal)", "cpus": 28, "memory": "15Gi", "user": "axiom"},
+  "tooling": {"toolchain_pin": "nightly-2026-12-12", "rustc": "rustc 1.102.0-nightly (cb1dc3302 2026-12-11)", "cargo_fuzz_pin": "0.13.2", "sanitizer": "address", "build_flags": "cargo fuzz build (release + ASan + sancov)"},
+  "plan": "action_proposal=60 policy_toml=60 action_proposal=120",
+  "repo_write_guard": "unchanged",
+  "runs": [
+    {"sequence": 1, "target": "action_proposal", "seconds": 60, "max_len": 8192, "exit_code": 0, "result": "clean_bounded_run", "executions": 1216403, "exec_per_sec": 19941, "peak_rss_mb": 568, "new_units_added": 10553, "coverage_edges": 1656, "coverage_features": 12880, "log": "evidence/run-1-action_proposal-60s.log"},{"sequence": 2, "target": "policy_toml", "seconds": 60, "max_len": 16384, "exit_code": 0, "result": "clean_bounded_run", "executions": 228256, "exec_per_sec": 3741, "peak_rss_mb": 525, "new_units_added": 5884, "coverage_edges": 3563, "coverage_features": 22346, "log": "evidence/run-2-policy_toml-60s.log"},{"sequence": 3, "target": "action_proposal", "seconds": 120, "max_len": 8192, "exit_code": 0, "result": "clean_bounded_run", "executions": 2368058, "exec_per_sec": 19570, "peak_rss_mb": 500, "new_units_added": 5850, "coverage_edges": 1773, "coverage_features": 15092, "log": "evidence/run-3-action_proposal-120s.log"}
+  ]
+}

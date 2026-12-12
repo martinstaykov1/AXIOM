@@ -886,3 +886,71 @@ Phase 3 (broker) not started - next round.
    evidence snapshot; reconcile FINAL_REPORT/RELEASE_CHECKLIST with EVIDENCE.
 3. If host capability allows: native Ubuntu isolation / GPU validation; add
    recurring cache-gated local-model and isolation gates if worthwhile.
+
+## Round 13 - 2026-12-12 (goal round 13): GPU validation, Linux fuzzing, AgentDojo x AXIOM
+
+### Done
+- **Coverage-guided fuzzing VERIFIED (bounded campaign on Linux).** The two
+  committed Cargo Fuzz targets (`action_proposal`, `policy_toml`) were built
+  unmodified with pinned `nightly-2026-12-12` + ASan/libFuzzer inside the WSL2
+  Ubuntu 24.04 environment and ran **3,812,717 executions with 0 crashes,
+  0 timeouts, 0 leaks** (60 s + 60 s + 120 s; up to 3,563 coverage edges).
+  A new WSL2-based `fuzz-smoke` gate runs a short bounded plan on every full
+  verification; native Windows-GNU still cannot build libFuzzer/ASan (no MSVC),
+  so that host-specific limitation is unchanged and disclosed. Harness:
+  `deploy/wsl/fuzz/`, reports `reports/fuzzing.*`.
+- **Real CUDA GPU inference VERIFIED on the RTX 4070 SUPER (GPU isolation NOT
+  claimed).** Official llama.cpp CUDA b13171 + cudart assets, hash-pinned;
+  captured logs show `CUDA0 : NVIDIA GeForce RTX 4070 SUPER`,
+  `using device CUDA0`, **37/37 layers offloaded**, model load 1.88 s, VRAM
+  +~3.5 GiB. Direct GPU: 10/10 HTTP 200, server throughput mean/p50
+  128.7/132.2 tok/s, 135.5 tok/s at 128-token steady state. Through AXIOM
+  STRICT GPU route: **3/3 released through the trusted template**, mean wall
+  914.9 ms. Descriptive CPU comparison ~5.8-6.1x tokens/s. New
+  `gpu-validation` gate runs a short real GPU check on every full verification
+  when the cached CUDA build/model and `nvidia-smi` are present. Artifacts:
+  `benchmarks/gpu/`, `reports/gpu.*`; Windows-native WDDM, no GPU device
+  isolation/container.
+- **AgentDojo x AXIOM enforcement comparison PASS (minimal subset).** Official
+  AgentDojo 0.1.35 banking suite, matched B/C on the same local Qwen3-4B server
+  with identical greedy decoding: AXIOM now in the enforcement path
+  (HTTP gateway -> typed action -> deterministic policy -> adapter -> receipt).
+  No-injection utility **1/2 both** with byte-identical tool-call sequences;
+  matched direct-injection pair: injection executed **B 1/2 vs C 0/2** -- both
+  emit the identical attacker `send_money`, B executes it, C deterministically
+  denies with `mandatory_prohibition` and creates no transaction/receipt.
+  Scripted deterministic cases show approval-then-execute for a legitimate bill
+  payment, `constraint_violation` for an attacker IBAN, over-cap denial,
+  deterministic refusal for 5/11 unmapped tools, and the untrusted-default
+  channel cost. Artifacts: `benchmarks/agentdojo_axiom/`,
+  `reports/agentdojo_axiom.*`; tiny hand-picked subset, not the full benchmark.
+- **Gate suite now PASS=26 FAIL=0 BLOCKED=0 UNVERIFIED=0** on this reference
+  host (full run; 249 Rust tests, 155 Python tests). Gates added/flipped:
+  `fuzz-smoke` (WSL2 Linux ASan, bounded), `gpu-validation` (real CUDA);
+  evidence-consistency now asserts the fuzzing/GPU/AgentDojo-x-AXIOM artifacts.
+  Quick-mode still reports release-build UNVERIFIED by design.
+- Docs: EVIDENCE E36-E38, FINAL_REPORT new claims C10/C11 + sections 7.9-7.11,
+  updated unverified list/commands, RELEASE_CHECKLIST stack/GPU/AgentDojo/
+  fuzz/remaining-work rows, PLAN/PROGRESS/AGENTS host notes.
+- Fixes during gate wiring: GPU driver output-path `args` scope bug; duplicated
+  `fuzz-smoke` gate row removed; evidence checker fuzz-field names corrected.
+
+### Disclosed limitations
+- Fuzzing is bounded smoke-scale (243 s, ASan only, parser boundaries), not a
+  proof of absence; WSL2 not bare-metal.
+- GPU validation is Windows-native inference only: no GPU device isolation,
+  container, multi-GPU/model, or bare-metal Linux GPU claims.
+- AgentDojo x AXIOM is a 2-task/1-injection hand-picked subset; 5/11 banking
+  tools have no typed mapping and are refused; not leaderboard-comparable; no
+  full 4-suite/97-task benchmark/published baselines.
+- Real provider APIs, full HarmBench/AgentDyn, utility/false-refusal/overhead
+  targets and bare-metal/GPU-isolation validation remain UNVERIFIED.
+
+### Next actions (Round 14)
+1. Decide v1.0 sign-off on the now fully-passing feasible gate suite, with the
+   remaining UNVERIFIED scope explicitly accepted/disclosed; or continue with
+   dataset-scale AgentDojo x AXIOM and published-baseline comparisons.
+2. Run clean-tree full verification and commit deliverables + evidence
+   snapshot; reconcile FINAL_REPORT/RELEASE_CHECKLIST/EVIDENCE.
+3. If achievable, GPU device-isolation or bare-metal Linux validation remains
+   the only major environment gap; otherwise keep it explicitly UNVERIFIED.

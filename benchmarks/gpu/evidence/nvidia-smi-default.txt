@@ -1,0 +1,42 @@
+Sat Dec 12 06:47:00 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.88                 KMD Version: 610.88        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4070 ...  WDDM  |   00000000:01:00.0 Off |                  N/A |
+|  0%   36C    P2             40W /  220W |    4295MiB /  12282MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1708    C+G   ...m Files (x86)\Steam\steam.exe      N/A      |
+|    0   N/A  N/A            5184    C+G   ...s\Win64\EpicGamesLauncher.exe      N/A      |
+|    0   N/A  N/A            5788    C+G   ...em32\ApplicationFrameHost.exe      N/A      |
+|    0   N/A  N/A            8664    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A            8788    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A            9284    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           11396    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           11504    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           13924    C+G   ....0.4370.61\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           14364    C+G   ...2p2nqsd0c76g0\app\ChatGPT.exe      N/A      |
+|    0   N/A  N/A           16120    C+G   ...\cef.win64\steamwebhelper.exe      N/A      |
+|    0   N/A  N/A           16984    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           17140    C+G   ...cord\app-1.0.9273\Discord.exe      N/A      |
+|    0   N/A  N/A           17848    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           19240    C+G   ...ntrolPanel\SystemSettings.exe      N/A      |
+|    0   N/A  N/A           21244    C+G   ...em_tray\lghub_system_tray.exe      N/A      |
+|    0   N/A  N/A           22404    C+G   ...aries\Win64\EpicWebHelper.exe      N/A      |
+|    0   N/A  N/A           22808    C+G   ...ayRenderer-Win64-Shipping.exe      N/A      |
+|    0   N/A  N/A           24732    C+G   ...26wp6bftszj\TranslucentTB.exe      N/A      |
+|    0   N/A  N/A           27300    C+G   ...\codex-computer-use-swift.exe      N/A      |
+|    0   N/A  N/A           30212      C   ...da\extracted\llama-server.exe      N/A      |
+|    0   N/A  N/A           30432    C+G   ... Harness\DeepSeek Harness.exe      N/A      |
+|    0   N/A  N/A           30472    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
++-----------------------------------------------------------------------------------------+

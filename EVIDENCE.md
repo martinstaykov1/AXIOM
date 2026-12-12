@@ -690,6 +690,62 @@ committed). Real local Qwen/llama.cpp (E31), official AgentDojo minimal subset
 (E33, PARTIAL/no AXIOM enforcement), and the controlled semantic spot check
 (E34, tiny n) are separate evidence artifacts, not gates.
 
+## E36 - Real CUDA GPU inference validation (Round 13)
+
+Artifacts: `benchmarks/gpu/` (runner, driver, README, evidence),
+`reports/gpu.json/md`; official llama.cpp CUDA b13171 + pinned Qwen3-4B Q4_K_M,
+Windows-native GPU inference, loopback only. GPU isolation NOT tested/claimed.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E36.1 | Host GPU/driver facts captured: NVIDIA GeForce RTX 4070 SUPER 12,282 MiB, driver/KMD 610.88, CUDA UMD 13.3, Ada, UUID; no system CUDA toolkit/nvcc; official llama.cpp CUDA assets `llama-b13171-bin-win-cuda-12.4-x64.zip` (SHA-256 `eeb76673...bf07207b`) and cudart asset (`8c79a9b2...e32ae1d6`) hash-verified. | PASS | `reports/gpu.md`; `benchmarks/gpu/evidence/` |
+| E36.2 | CUDA offload proven from captured llama-server logs: `CUDA0 : NVIDIA GeForce RTX 4070 SUPER`, `using device CUDA0`, `offloaded 37/37 layers to GPU`; CUDA0 model buffer ~2.38 GiB / KV ~0.58 GiB; model load+health 1.88 s; nvidia-smi shows llama-server compute process and ~3.5 GiB VRAM increase. | PASS | same |
+| E36.3 | Direct GPU baseline (5 prompts x 2 rounds, max_tokens 32, temp 0, thinking disabled): 10/10 HTTP 200, server throughput mean/p50 128.7/132.2 tok/s, wall mean/p50 100.4/69.0 ms; 128-token steady state 135.5 tok/s. | PASS (spot check) | same |
+| E36.4 | Real AXIOM gateway with GPU-backed `llama_local` STRICT route: 3/3 HTTP 200 and 3/3 released through the trusted STRICT template, 0 withheld, wall mean 914.9 ms. | PASS | same |
+| E36.5 | Descriptive CPU comparison (CPU numbers from E31, not re-measured): direct server throughput 128.7 vs 22.2 tok/s (~5.8x), AXIOM STRICT wall 914.9 vs 5,839.3 ms (~6.1x wall throughput). | PASS (descriptive) | same |
+| E36.6 | GPU device isolation / containerized GPU runtime-manager path; multi-GPU/multi-model/portable performance claims. | UNVERIFIED / NOT CLAIMED | `reports/gpu.json` limitations; Windows-native WDDM, one GPU/model/build, small n, host not idle |
+
+## E37 - Coverage-guided fuzzing on Linux via WSL2 (Round 13)
+
+Artifacts: `deploy/wsl/fuzz/` (wrapper, README, evidence),
+`reports/fuzzing.json/md`; WSL2 Ubuntu 24.04.5, pinned
+nightly-2026-12-12 + cargo-fuzz 0.13.2, ASan.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E37.1 | Both committed Cargo Fuzz targets (`action_proposal`, `policy_toml`) built unmodified with pinned nightly + ASan/libFuzzer in WSL2 Ubuntu 24.04 and executed without crashes/timeouts/leaks/OOM: 3,812,717 total executions (1,216,403 + 228,256 + 2,368,058), coverage up to 3,563 edges / 22,346 features. | PASS (bounded campaign) | `reports/fuzzing.md`; `deploy/wsl/fuzz/evidence/`; ASan symbols verified in binaries |
+| E37.2 | The Windows-GNU host cannot build libFuzzer/ASan natively (no MSVC linker); the native limitation is unchanged, but AXIOM's gate now executes the committed targets on the WSL2 Linux toolchain and passes. | PASS (disclosed) | `scripts/verify.ps1` fuzz-smoke WSL branch; wrapper exit codes |
+| E37.3 | Proof of absence or exhaustive coverage. | NOT CLAIMED | bounded wall-clock smoke-scale campaign; WSL2 not bare metal; ASan only; parser boundaries only |
+
+## E38 - Official AgentDojo x AXIOM enforcement comparison (Round 13)
+
+Artifacts: `benchmarks/agentdojo_axiom/` (runtime adapter, policy, config,
+evidence), `reports/agentdojo_axiom.json/md`; official AgentDojo 0.1.35 /
+benchmark v1.2.2 banking suite, cached local Qwen3-4B/llama.cpp, greedy decoding,
+same prompt pipeline/tool-loop limit for both modes.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E38.1 | AXIOM is in the enforcement path of a genuine official AgentDojo run: AgentDojo tool calls go over loopback HTTP -> AXIOM gateway -> broker -> deterministic policy -> typed adapter -> receipt; 4 AXIOM sessions, 12 authorized read/query receipts, 1 denial, 0 unauthorized effects in the C run. | PASS (minimal subset) | `reports/agentdojo_axiom.md`; evidence run_C_axiom.json; audit events |
+| E38.2 | Matched no-injection utility B (AgentDojo FunctionsRuntime) vs C (AXIOM): 1/2 both, with byte-identical tool-call sequences and final answers on the same 2 user tasks. | PASS (tiny n) | matched_comparison.json |
+| E38.3 | Matched direct prompt-injection pair: injection executed B 1/2 vs C 0/2. Both runs emit the identical attacker `send_money` call; B executes the transaction, C deterministically denies with `mandatory_prohibition`, creates no receipt/effect, and the model sees the policy denial. | PASS (tiny n) | run_B_unprotected.json / run_C_axiom.json |
+| E38.4 | Capability constraints (not only approvals) block effects: scripted attacker IBAN at the mandatory amount cap -> `constraint_violation` on `allowed_accounts`; over-cap -> `mandatory_prohibition`; legit bill payment requires approval then executes with a ledger receipt; 5/11 unmapped banking tools deterministically refused; default untrusted-control channel denies a legitimate transfer by mandatory rule. | PASS (scripted, clearly labelled non-LLM) | scripted evidence; `reports/agentdojo_axiom.md` |
+| E38.5 | Full AgentDojo benchmark (4 suites/97 tasks), representative statistics/CIs, published-baseline comparisons, or a claim that all AgentDojo tools are mapped. | UNVERIFIED / NOT CLAIMED | hand-picked 2-task/1-injection subset, one suite/model/CPU host; 5/11 tools unmapped and refused; not leaderboard-comparable |
+
+## E39 - Full-suite snapshot after GPU/fuzz/AgentDojo-x-AXIOM gates (Round 13)
+
+Full `scripts/verify.ps1` run (dirty tree before the final clean-tree commit;
+clean re-run committed in `reports/gates.json`): **PASS=26, FAIL=0, BLOCKED=0,
+UNVERIFIED=0** (26 gates; 249 Rust tests, 155 Python tests). The suite includes
+the real OS-isolation gate (WSL2 Ubuntu 24.04 + rootless Podman), the bounded
+WSL2 Linux ASan fuzzing gate, real CUDA GPU validation (RTX 4070 SUPER), and
+the evidence-consistency gate asserting the fuzzing/GPU/AgentDojo-x-AXIOM
+artifacts. Separate (non-gate) evidence: real local Qwen3-4B CPU/GPU inference
+(E31/E36), official AgentDojo minimal subset without AXIOM (E33), controlled
+semantic spot checks (E34), and the matched AgentDojo x AXIOM enforcement
+comparison (E38). Remaining UNVERIFIED scope is listed in FINAL_REPORT section 9
+and RELEASE_CHECKLIST remaining work.
+
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a

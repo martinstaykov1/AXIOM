@@ -1,0 +1,2 @@
+Available devices:
+  CUDA0: NVIDIA GeForce RTX 4070 SUPER (12281 MiB, 11071 MiB free)

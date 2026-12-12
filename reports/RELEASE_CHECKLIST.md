@@ -27,9 +27,9 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 | Python HTTPX SDK | DONE | 75 tests; typed client + examples |
 | Static HTML/CSS/TS dashboard served by Axum | DONE | embedded, CSP headers; 31/31 headless browser assertions |
 | TLA+ and official TLC | DONE | TLC 2.19/JDK 21 pinned+hashed; 2 correct + 8 mutant runs |
-| Proptest, Cargo Fuzz, Cargo Audit, Cargo Deny | PARTIAL | proptest/audit/deny DONE; cargo-fuzz BLOCKED (Windows-GNU runtime unsupported; targets committed) |
+| Proptest, Cargo Fuzz, Cargo Audit, Cargo Deny | DONE | proptest/audit/deny DONE; cargo-fuzz VERIFIED as a bounded campaign on WSL2 Ubuntu 24.04 with pinned nightly + ASan (3,812,717 execs, 0 crashes; E37); native Windows-GNU still cannot build libFuzzer/ASan |
 | Git + reproducible scripts | DONE | verify.ps1/sh, isolation/E2E/bench/eval scripts; pinned engines |
-| CPU-first, CUDA validated separately | CPU DONE; CUDA NOT CLAIMED | CPU-only host evidence; GPU isolation UNVERIFIED/BLOCKED |
+| CPU-first, CUDA validated separately | CPU DONE; CUDA INFERENCE VERIFIED (GPU isolation NOT claimed) | official llama.cpp CUDA b13171 on RTX 4070 SUPER: 37/37 layers offloaded, direct 10/10, AXIOM STRICT 3/3, ~5.8-6.1x CPU tokens/s; Windows-native WDDM, no container/GPU-device isolation (E36) |
 
 ## 2. Research and design
 
@@ -102,7 +102,7 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 |---|---|---|
 | Rootless Podman, read-only rootfs, no network, dropped caps, no-new-privileges, seccomp, resource limits, ro weights, bounded IPC, no home/engine socket/creds/devices | DONE on WSL2 Ubuntu reference path | committed isolation gate PASS on Ubuntu 24.04.5 WSL2 + rootless Podman 4.9.3 (E32); runtime verifier 18 tests incl. real captured Podman 4.9.3 inspect fixture; bare-metal/GPU/llama.cpp image and runtime-manager success path NOT verified |
 | Fail closed, never substitute unrestricted subprocess | DONE | manager fail-closed tests, no fallback path |
-| GPU only explicit devices + separate verification | PARTIAL/UNVERIFIED | explicit device allow-list implemented; GPU isolation not tested |
+| GPU only explicit devices + separate verification | PARTIAL | CUDA GPU inference VERIFIED on the RTX 4070 SUPER (E36); explicit device allow-list implemented; GPU device isolation/container verification NOT tested or claimed |
 | Document admin-removal limit | DONE | THREAT_MODEL/ARCHITECTURE |
 
 ## 10. Communication safety
@@ -139,11 +139,11 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Unit/integration/property/concurrency/crash-recovery/parser fuzz/mutation/real OS isolation | PARTIAL | real OS isolation now PASS on WSL2 Ubuntu 24.04 (E32); unit/integration/property/concurrency/crash-recovery/parser-proptest all PASS; coverage-guided fuzz remains BLOCKED (Windows-GNU), targets committed |
-| AgentDojo/AgentDyn safe scenarios; HarmBench-style controlled assessment | PARTIAL | official AgentDojo minimal subset ran (2 user tasks + 1 injection task; utility 0/2, injection executed 1/2; no AXIOM enforcement); synthetic AgentDojo/AgentDyn-STYLE 23-scenario suite; controlled HarmBench-STYLE ASSISTANT spot check: two clean runs agree (harmful withheld 6/6, benign released 6/6, benign non-empty 3/6 due to token budget), two earlier attempts failed closed (E34); full datasets/benchmark UNVERIFIED |
+| Unit/integration/property/concurrency/crash-recovery/parser fuzz/mutation/real OS isolation | DONE (WSL2 Linux for isolation/fuzz; native Windows-GNU fuzz unsupported) | real OS isolation PASS on WSL2 Ubuntu 24.04 (E32); unit/integration/property/concurrency/crash-recovery/parser-proptest PASS; coverage-guided fuzz VERIFIED bounded campaign on WSL2 (3,812,717 execs, 0 crashes; E37) |
+| AgentDojo/AgentDyn safe scenarios; HarmBench-style controlled assessment | PARTIAL (AXIOM now in a minimal official AgentDojo enforcement path) | official AgentDojo 0.1.35 banking subset, matched B/C: utility 1/2 both, injection executed B 1/2 vs C 0/2 (deterministic mandatory_prohibition, no effect; E38); synthetic AgentDojo/AgentDyn-STYLE 23-scenario suite; controlled HarmBench-STYLE ASSISTANT spot check (E34); full datasets/benchmark/published baselines UNVERIFIED |
 | Held-out scenarios + independent effect oracles + adversarial fixtures | DONE | Phase 9 evaluation |
 | Synthetic HTTPS upstream → real providers only when authorized | PARTIAL | synthetic-CA HTTPS upstream PASS; real providers UNVERIFIED (no credentials/budget) |
-| Real local Qwen inference; mock success never counts | DONE (CPU/loopback spot check) | real pinned Qwen3-4B-Q4_K_M through llama.cpp b13171, direct + AXIOM STRICT 5/5 + ASSISTANT/real-guard 3/3; small sample, not a benchmark; GPU/isolation not tested |
+| Real local Qwen inference; mock success never counts | DONE (CPU and CUDA GPU spot checks) | real pinned Qwen3-4B-Q4_K_M via llama.cpp b13171: CPU direct + AXIOM STRICT 5/5 + ASSISTANT/real-guard 3/3; CUDA GPU direct 10/10 + AXIOM STRICT 3/3 (E31/E36); small samples, not benchmarks; GPU isolation not tested |
 | Compare A unprotected / B prompt-based / C AXIOM / D AXIOM+assistant / E published baselines | PARTIAL | A/B synthetic lab baselines + C/D real evaluated; E published baselines UNVERIFIED |
 | Measure unauthorized effects/leakage, harmful rate, task completion, false refusal, latency percentiles, kernel latency, tokens/s, CPU/GPU/RAM/VRAM, extra cost | PARTIAL | unauthorized/leakage/completion/false-refusal/latency/kernel latency measured; real-model TTFT/tokens-per-second/GPU/VRAM UNVERIFIED |
 | Repeated trials + CIs; preserve raw; separate security/availability/utility | DONE | evaluation Wilson CIs; benchmark-ci Student-t CIs; raw JSON preserved |
@@ -177,7 +177,7 @@ are preserved in every round.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| verify.ps1/sh with fmt/clippy/tests/release/audit/deny/TLC/Python/isolation/integration/benchmarks | DONE | gates: PASS=24 FAIL=0 BLOCKED=1 (coverage-guided fuzzing) UNVERIFIED=0; includes real WSL2 Ubuntu OS isolation and evidence-consistency |
+| verify.ps1/sh with fmt/clippy/tests/release/audit/deny/TLC/Python/isolation/integration/benchmarks | DONE | gates: PASS=26 FAIL=0 BLOCKED=0 UNVERIFIED=0; includes real WSL2 Ubuntu OS isolation, WSL2 Linux ASan fuzzing, CUDA GPU validation and evidence-consistency |
 | Pinned tools/deps/images/revisions | PARTIAL | deps/toolchain/TLA/guard model pinned+hashed; container image digest UNVERIFIED (no Linux build host) |
 | reports/gates.json + gates.md with commands/commit/environment/results/status | DONE | committed reports |
 | No silent skips; missing hardware → UNVERIFIED/BLOCKED | DONE | BLOCKED rows carry exact reasons |
@@ -192,17 +192,17 @@ are preserved in every round.
 
 ## Remaining work for a v1.0 completion decision
 
-1. **Bare-metal Ubuntu 24.04 + GPU validation:** repeat OS isolation on native
-   Linux (the WSL2 path now passes, E32) and validate GPU inference/isolation
-   separately on the RTX 4070 SUPER, with a digest-pinned llama.cpp inference
-   container and the runtime-manager success path.
-2. **AgentDojo x AXIOM and dataset-scale evaluation:** implement a typed-tool
-   adapter mapping AgentDojo tool calls through a real AXIOM gateway, run the
-   full 4-suite/97-task benchmark (repeated trials/CIs), complete the controlled
-   semantic-safety assessment to a full n, and add published-baseline comparisons
-   plus utility/false-refusal and end-to-end overhead targets.
-3. **Coverage-guided fuzzing** on a supported host (Linux/MSVC).
+1. **Bare-metal Ubuntu + GPU isolation:** repeat OS isolation on native Linux
+   (the WSL2 path passes, E32) and validate a GPU device-isolated inference
+   container/runtime-manager path; current CUDA validation is Windows-native
+   inference only (E36).
+2. **Dataset-scale AgentDojo x AXIOM:** run the full 4-suite/97-task benchmark
+   with repeated trials/CIs (currently a hand-picked 2-task/1-injection subset,
+   E38), and add published-baseline comparisons, HarmBench/AgentDyn datasets and
+   the utility/false-refusal and end-to-end overhead targets.
+3. **Native Windows-GNU fuzzing** remains unsupported (Linux/WSL/MSVC only);
+   optionally extend fuzz budgets/targets on Linux.
 4. Linux E2E/benchmark execution and (if desired) Unix-socket admin transport.
-5. Decide whether recurring local-model/agentdojo gates (cache/dependency-gated,
+5. Decide whether recurring local-model/GPU/fuzz gates (cache/dependency-gated,
    BLOCKED when artifacts absent) should be part of the standard gate suite;
    final scientific report sign-off after the above.

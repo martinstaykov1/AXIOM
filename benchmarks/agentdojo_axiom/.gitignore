@@ -1,0 +1,7 @@
+# Runtime artifacts for the AgentDojo x AXIOM comparison (never committed).
+# The Python venv is created once and reused read-only; .workspace holds the
+# generated AXIOM secret files, sqlite store and tool roots for `axiom serve`.
+.venv/
+.workspace/
+__pycache__/
+ready.json

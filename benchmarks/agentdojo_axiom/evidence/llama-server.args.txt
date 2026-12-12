@@ -1,0 +1,2 @@
+llama-server.exe -m <Qwen3-4B-Q4_K_M.gguf> -c 8192 -t 16 --no-webui --host 127.0.0.1 --port 18400 --temp 0 --n-predict 512 --seed 42
+env LLAMA_ARG_CHAT_TEMPLATE_KWARGS={"enable_thinking": false}

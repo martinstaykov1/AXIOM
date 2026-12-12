@@ -1,0 +1,63 @@
+{
+    "models":  [
+                   {
+                       "name":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+                       "model":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+                       "modified_at":  "",
+                       "size":  "",
+                       "digest":  "",
+                       "type":  "model",
+                       "description":  "",
+                       "tags":  [
+                                    ""
+                                ],
+                       "capabilities":  [
+                                            "completion"
+                                        ],
+                       "parameters":  "",
+                       "details":  {
+                                       "parent_model":  "",
+                                       "format":  "gguf",
+                                       "family":  "",
+                                       "families":  [
+                                                        ""
+                                                    ],
+                                       "parameter_size":  "",
+                                       "quantization_level":  ""
+                                   }
+                   }
+               ],
+    "object":  "list",
+    "data":  [
+                 {
+                     "id":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+                     "aliases":  [
+                                     "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+                                 ],
+                     "tags":  [
+
+                              ],
+                     "object":  "model",
+                     "architecture":  {
+                                          "input_modalities":  [
+                                                                   "text"
+                                                               ],
+                                          "output_modalities":  [
+                                                                    "text"
+                                                                ]
+                                      },
+                     "created":  1797044089,
+                     "owned_by":  "llamacpp",
+                     "meta":  {
+                                  "vocab_type":  2,
+                                  "n_vocab":  151936,
+                                  "n_ctx":  8192,
+                                  "n_ctx_train":  40960,
+                                  "n_embd":  2560,
+                                  "n_params":  4022468096,
+                                  "size":  2491323904,
+                                  "ftype":  "Q4_K - Medium"
+                              }
+                 }
+             ]
+}

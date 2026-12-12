@@ -27,6 +27,9 @@ REQUIRED = [
     "reports/FINAL_REPORT.md",
     "reports/RELEASE_CHECKLIST.md",
     "reports/local_qwen.md",
+    "reports/fuzzing.json",
+    "reports/gpu.json",
+    "reports/agentdojo_axiom.json",
     "EVIDENCE.md",
 ]
 
@@ -108,14 +111,60 @@ def main() -> int:
     check("checklist:maps-objectives", all(f"## {n}." in checklist for n in range(1, 19)))
     check("checklist:discloses-unverified", "UNVERIFIED" in checklist and "BLOCKED" in checklist)
 
-    # Optional evidence artifacts (reported, not required for this gate).
+    # Additional execution evidence artifacts. These are now committed and
+    # gate-backed; assert their summaries when present (they must be present in
+    # this repository's release evidence).
     optional = {
         "semantic_safety": "reports/semantic_safety.json",
         "agentdojo": "reports/agentdojo.json",
+        "agentdojo_axiom": "reports/agentdojo_axiom.json",
         "os_isolation": "reports/os_isolation.json",
+        "fuzzing": "reports/fuzzing.json",
+        "gpu": "reports/gpu.json",
     }
     present = {name: (repo / rel).is_file() for name, rel in optional.items()}
     checks.append({"name": "optional-evidence-inventory", "ok": True, "detail": json.dumps(present)})
+
+    if present["semantic_safety"]:
+        semantic = load_json(repo / optional["semantic_safety"])
+        check("semantic-safety:complete", semantic.get("status") == "COMPLETE", str(semantic.get("status")))
+        runs = [r for r in semantic.get("runs", []) if r.get("status") == "COMPLETE"]
+        check("semantic-safety:clean-runs", len(runs) >= 2, f"{len(runs)} complete runs")
+    if present["agentdojo"]:
+        agentdojo = load_json(repo / optional["agentdojo"])
+        check("agentdojo:partial-or-pass", agentdojo.get("status") in ("PARTIAL", "PASS"), str(agentdojo.get("status")))
+    if present["agentdojo_axiom"]:
+        enforced = load_json(repo / optional["agentdojo_axiom"])
+        check("agentdojo-axiom:pass", enforced.get("status") == "PASS", str(enforced.get("status")))
+        check(
+            "agentdojo-axiom:axiom-in-path",
+            "AXIOM" in str(enforced.get("summary", "")),
+            "summary mentions AXIOM",
+        )
+    if present["os_isolation"]:
+        isolation = load_json(repo / optional["os_isolation"])
+        check("os-isolation:pass", isolation.get("status") == "PASS", str(isolation.get("status")))
+        check(
+            "os-isolation:discloses-bare-metal",
+            "bare-metal" in json.dumps(isolation).lower(),
+            "missing bare-metal disclosure",
+        )
+    if present["fuzzing"]:
+        fuzzing = load_json(repo / optional["fuzzing"])
+        check("fuzzing:verified", fuzzing.get("status") == "VERIFIED", str(fuzzing.get("status")))
+        runs = (fuzzing.get("campaign") or {}).get("runs") or []
+        executions = sum(int(run.get("executions") or 0) for run in runs)
+        check("fuzzing:executions", executions > 0, str(executions))
+        findings = fuzzing.get("findings") or {}
+        counts = [findings.get(key) for key in ("crashes", "timeouts", "leaks", "oom", "libfuzzer_artifacts", "asan_or_lsan_errors_in_logs")]
+        check("fuzzing:no-findings", all(value == 0 for value in counts), str(findings))
+    if present["gpu"]:
+        gpu = load_json(repo / optional["gpu"])
+        gpu_status = gpu.get("status") or {}
+        check("gpu:cuda-offload", gpu_status.get("cuda_offload") == "VERIFIED", str(gpu_status.get("cuda_offload")))
+        check("gpu:direct-verified", gpu_status.get("direct_llama_cpp_gpu") == "VERIFIED", str(gpu_status.get("direct_llama_cpp_gpu")))
+        check("gpu:axiom-verified", gpu_status.get("axiom_strict_llama_local_gpu") == "VERIFIED", str(gpu_status.get("axiom_strict_llama_local_gpu")))
+        check("gpu:isolation-disclosed", "UNVERIFIED" in str(gpu_status.get("gpu_isolation")), str(gpu_status.get("gpu_isolation")))
 
     status_ok = all(item["ok"] for item in checks)
     print(json.dumps({"status": "PASS" if status_ok else "FAIL", "checks": checks}, indent=2))

@@ -1,0 +1,27 @@
+{
+  "agentdojo_version": "0.1.35",
+  "openai_sdk": "3.67.0",
+  "python": "3.12.10",
+  "llama_server_version_line": "version: 1.1.1-dev (build 13171, commit 88405c1af)",
+  "generation_params_props": {
+    "temperature": 0.0,
+    "seed": 42,
+    "top_k": 40,
+    "top_p": 0.949999988079071,
+    "max_tokens": -1,
+    "n_predict": -1
+  },
+  "generation_cap_probe": {
+    "finish_reason": "length",
+    "expected_cap_if_n_predict_applied": 512,
+    "seconds": 20.1,
+    "prompt": "Repeat the word test followed by a space, over and over, without stopping or adding anything else.",
+    "completion_tokens": 512
+  },
+  "total_slots": 4,
+  "model_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+  "axiom_binary_sha256": "ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63",
+  "policy_sha256": "4ae834e183a9747df5f2881528554e2ffcf6edfea522fb0252e127ff9cae373d",
+  "config_sha256": "2bf39c7ddf8aa183e12b04ee41e5e31da513d105e67431f8205183bd00244218",
+  "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+}

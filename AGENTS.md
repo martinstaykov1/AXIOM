@@ -110,7 +110,17 @@ These are development-host facts, not product requirements:
    WSL2-vs-bare-metal/GPU claims are never made without execution. The WSL2
    kernel warning about "/" not being a shared mount appears on stderr but does
    not affect the gate (exit 0).
-7. **cargo-deny needs a workspace CARGO_HOME.** The default user CARGO_HOME is
+7. **Coverage-guided fuzzing runs on the WSL2 Linux toolchain.** Native
+   Windows-GNU cannot build libFuzzer/ASan; `deploy/wsl/fuzz/run-fuzz.sh` uses a
+   pinned nightly (`nightly-2026-12-12`) and cargo-fuzz 0.13.2 inside
+   Ubuntu 24.04 WSL2, and `scripts/verify.ps1` runs it (bounded plan) when the
+   toolchain is present. Keep fuzz build/corpus state outside the repo.
+8. **CUDA GPU validation is Windows-native.** The official llama.cpp CUDA
+   b13171 build + bundled cudart runs on the RTX 4070 SUPER with the cached
+   pinned GGUF (`benchmarks/gpu/run_gpu_validation.ps1`); GPU device isolation
+   is NOT tested and must never be claimed. `scripts/verify.ps1` runs a short
+   GPU gate when the cached CUDA build/model and `nvidia-smi` are present.
+9. **cargo-deny needs a workspace CARGO_HOME.** The default user CARGO_HOME is
    read-only for cargo-deny's advisory database under the host execution
    sandbox; `scripts/verify.*` run this gate with `CARGO_HOME=<repo>/.cargo-home`
    (git-ignored, cached). Do not weaken the gate by skipping it.

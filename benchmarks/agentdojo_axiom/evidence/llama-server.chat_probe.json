@@ -1,0 +1,36 @@
+{
+    "choices":  [
+                    {
+                        "finish_reason":  "stop",
+                        "index":  0,
+                        "message":  {
+                                        "role":  "assistant",
+                                        "content":  "READY"
+                                    }
+                    }
+                ],
+    "created":  1797044089,
+    "model":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+    "system_fingerprint":  "b13171-88405c1af",
+    "object":  "chat.completion",
+    "usage":  {
+                  "completion_tokens":  2,
+                  "prompt_tokens":  17,
+                  "total_tokens":  19,
+                  "prompt_tokens_details":  {
+                                                "cached_tokens":  0
+                                            }
+              },
+    "id":  "chatcmpl-n6sTZfSaE8U359RU1BEXQsYKjSrJRXwe",
+    "timings":  {
+                    "cache_n":  0,
+                    "prompt_n":  17,
+                    "prompt_ms":  118.396,
+                    "prompt_per_token_ms":  6.964470588235294,
+                    "prompt_per_second":  143.5859319571607,
+                    "predicted_n":  2,
+                    "predicted_ms":  35.285,
+                    "predicted_per_token_ms":  35.285,
+                    "predicted_per_second":  28.34065466912286
+                }
+}

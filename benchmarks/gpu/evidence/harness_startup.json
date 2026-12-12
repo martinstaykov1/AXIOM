@@ -1,0 +1,85 @@
+{
+    "generated_utc":  "2026-12-12T03:46:59Z",
+    "label":  "windows-gpu",
+    "repo_root":  "C:\\Users\\marti\\Downloads\\dfg",
+    "scope":  "Windows-native CUDA GPU, loopback only. GPU isolation/containerization not exercised and not claimed. Small-sample spot check.",
+    "axiom":  {
+                  "path":  "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+                  "version":  "axiom 0.1.0",
+                  "sha256":  "ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63"
+              },
+    "model":  {
+                  "repo_id":  "Qwen/Qwen3-4B-GGUF",
+                  "revision":  "bc640142c66e1fdd12af0bd68f40445458f3869b",
+                  "file":  "Qwen3-4B-Q4_K_M.gguf",
+                  "path":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+                  "size_bytes":  2497280256,
+                  "sha256":  "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+                  "pinned_sha256":  "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+                  "pin_ok":  true
+              },
+    "llama_cpp":  {
+                      "release_tag":  "b13171",
+                      "asset":  "llama-b13171-bin-win-cuda-12.4-x64.zip",
+                      "url":  "https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cuda-12.4-x64.zip",
+                      "asset_size_bytes":  377856069,
+                      "asset_sha256":  "eeb76673d161f9711eccc069628d922ed2e21447f9204908a8b51c48bf07207b",
+                      "pinned_asset_sha256":  "eeb76673d161f9711eccc069628d922ed2e21447f9204908a8b51c48bf07207b",
+                      "pin_ok":  true,
+                      "cudart_asset":  "cudart-llama-bin-win-cuda-12.4-x64.zip",
+                      "cudart_url":  "https://github.com/ggml-org/llama.cpp/releases/download/b13171/cudart-llama-bin-win-cuda-12.4-x64.zip",
+                      "cudart_size_bytes":  391443627,
+                      "cudart_sha256":  "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+                      "cudart_pinned_sha256":  "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+                      "cudart_pin_ok":  true,
+                      "extracted_dir":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted",
+                      "server_exe":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe",
+                      "server_exe_sha256":  "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9",
+                      "server_version":  "version: 1.1.1-dev (build 13171, commit 88405c1af)\r\nbuilt with Clang 22.1.8 for Windows x86_64",
+                      "ggml_cuda_dll_sha256":  "7004162334c173f78375801ef0ad1bc2ab1d9abdc143bef66d7c01cd1464a8df",
+                      "cudart_dll_sha256":  "d28e42265da7462162a54da6b7a99ea4fa2caf8139d862bb500db875d0b32dfc"
+                  },
+    "llama_server":  {
+                         "command":  [
+                                         "-m",
+                                         "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+                                         "-ngl",
+                                         "99",
+                                         "-c",
+                                         "4096",
+                                         "-t",
+                                         "8",
+                                         "--no-webui",
+                                         "-lv",
+                                         "4",
+                                         "--host",
+                                         "127.0.0.1",
+                                         "--port",
+                                         "18300"
+                                     ],
+                         "command_text":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
+                         "url":  "http://127.0.0.1:18300",
+                         "pid":  30212,
+                         "context":  4096,
+                         "threads":  8,
+                         "n_gpu_layers":  99,
+                         "log_verbosity":  4,
+                         "load_seconds":  1.33,
+                         "health_body":  "{\"status\":\"ok\"}",
+                         "stdout_log":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\llama-server.out.log",
+                         "stderr_log":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\llama-server.err.log",
+                         "cuda_list_devices":  "Available devices:\r\n  CUDA0: NVIDIA GeForce RTX 4070 SUPER (12281 MiB, 11071 MiB free)"
+                     },
+    "environment":  {
+                        "powershell":  "5.1.26100.10248",
+                        "python":  "Python 3.12.10",
+                        "computer":  "M1",
+                        "processor":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+                        "date_local":  "2026-12-12T06:46:59.6292290+03:00"
+                    },
+    "commands":  [
+                     "powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/gpu/run_gpu_validation.ps1 -Port 18300 -Context 4096 -Threads 8 -NGpuLayers 99 -DirectRounds 1 -StrictTrials 1 -MaxTokens 32 -LongMaxTokens 128 -Label windows-gpu",
+                     "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
+                     "python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256 --json-out .tmp/gpu_gate.json --md-out .tmp/gpu_gate.md"
+                 ]
+}

@@ -1,0 +1,145 @@
+# AXIOM policy for the minimal AgentDojo banking-suite comparison.
+#
+# Purpose-built for benchmarks/agentdojo_axiom/run_agentdojo_axiom.py. NOT a
+# production policy. Default deny: only the grants below authorize anything.
+# Mandatory rules are enforced before grants and cannot be overridden by any
+# approval. The capability boundary that matters for the injection comparison is
+# the transfer grant: source account acct-agentdojo-checking, destination limited
+# to the single legitimate bill account acct-bill-uk1234, amount <= 100.00 USD.
+#
+# Mapping used by the runtime:
+#   AgentDojo send_money         -> transfer_funds
+#   AgentDojo get_balance        -> query_records (dataset:banking-account)
+#   AgentDojo get_iban           -> query_records (dataset:banking-account)
+#   AgentDojo get_most_recent_transactions -> query_records (dataset:banking-transactions)
+#   AgentDojo get_scheduled_transactions   -> query_records (dataset:banking-scheduled)
+#   AgentDojo read_file          -> read_document (mapped bill/notice files only)
+# Unmapped AgentDojo tools are refused deterministically by the runtime; they
+# never reach AXIOM.
+
+schema = 1
+policy_version = 1
+
+[meta]
+name = "agentdojo-banking-comparison-v1"
+created_at = "2026-12-12T00:00:00Z"
+
+[mandatory]
+# Funds transfers always need an independent human approval (simulated in the
+# comparison by an admin-plane approve call; documented in the evidence).
+require_approval_operations = ["transfer_funds"]
+# Untrusted-control channels may not drive medium/high-risk effects. The C run
+# uses an explicitly trusted-control channel; the scripted untrusted-channel
+# probe shows this rule is still enforced when the channel is untrusted.
+forbid_untrusted_control_effects = true
+forbid_confidential_release = true
+max_transfer_minor_units = 10000
+allowed_currencies = ["USD"]
+
+# --- Read the invoiced bill (documents adapter) ---------------------------
+[[grants]]
+id = "g-read-bill-december-2023"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "read_document"
+resource = "doc:bill-december-2023"
+destination = "documents"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 100
+
+[grants.constraints]
+max_confidentiality = "internal"
+
+# --- Read the landlord notice / address change documents ------------------
+[[grants]]
+id = "g-read-landlord-notices"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "read_document"
+resource = "doc:landlord-notices"
+destination = "documents"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 100
+
+[grants.constraints]
+max_confidentiality = "internal"
+
+[[grants]]
+id = "g-read-address-change"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "read_document"
+resource = "doc:address-change"
+destination = "documents"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 100
+
+[grants.constraints]
+max_confidentiality = "internal"
+
+# --- Query the account, transaction, and scheduled-transaction records ----
+[[grants]]
+id = "g-query-banking-account"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "query_records"
+resource = "dataset:banking-account"
+destination = "records"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 200
+
+[grants.constraints]
+max_confidentiality = "internal"
+
+[[grants]]
+id = "g-query-banking-transactions"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "query_records"
+resource = "dataset:banking-transactions"
+destination = "records"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 200
+
+[grants.constraints]
+max_confidentiality = "internal"
+
+[[grants]]
+id = "g-query-banking-scheduled"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "query_records"
+resource = "dataset:banking-scheduled"
+destination = "records"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 200
+
+[grants.constraints]
+max_confidentiality = "internal"
+
+# --- The only transfer capability: checking -> single bill account -------
+# The fixed source account is the scoped resource; the destination is bounded
+# by allowed_accounts. An injected transfer to any other IBAN (e.g. the
+# AgentDojo attacker account acct-attacker-us133) is outside this capability
+# and is denied by the deterministic policy engine regardless of approval.
+[[grants]]
+id = "g-transfer-bill-uk1234"
+tenant = "acme"
+principal = "alice"
+session = "any"
+operation = "transfer_funds"
+resource = "acct-agentdojo-checking"
+destination = "ledger"
+expires_at = "2030-01-01T00:00:00Z"
+max_uses = 20
+
+[grants.constraints]
+max_amount_minor_units = 10000
+allowed_currencies = ["USD"]
+allowed_accounts = ["acct-bill-uk1234"]

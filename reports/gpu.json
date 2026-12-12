@@ -1,0 +1,1458 @@
+{
+  "schema": "axiom-gpu-validation/1.0",
+  "report": "GPU inference validation: official llama.cpp CUDA build + real AXIOM STRICT gateway with GPU-backed llama_local route",
+  "label": "windows-gpu",
+  "generated_utc": "2026-12-12T03:47:06Z",
+  "started_utc": "2026-12-12T03:46:59Z",
+  "scope": "Windows-native NVIDIA CUDA GPU inference over loopback on one host. GPU isolation/containerization is NOT exercised and NOT claimed. Small-sample spot check, not a benchmark or security evaluation.",
+  "hardware": {
+    "hostname": "M1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "os_caption": "Microsoft Windows 11 Pro",
+    "os_version": "10.0.26300",
+    "os_build": "26300",
+    "logical_cpus": 28,
+    "total_ram_bytes": 34187214848,
+    "date_local": "2026-12-12T06:46:59.779408+03:00",
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce RTX 4070 SUPER",
+      "driver_version": "610.88",
+      "memory.total [MiB]": "12282 MiB",
+      "memory.free [MiB]": "7705 MiB",
+      "utilization.gpu [%]": "0 %",
+      "temperature.gpu": "36",
+      "power.draw [W]": "40.28 W"
+    },
+    "nvidia_smi_q_key_fields": {
+      "gpu_product_name": "NVIDIA GeForce RTX 4070 SUPER",
+      "product_brand": "GeForce",
+      "product_architecture": "Ada Lovelace",
+      "driver_version": "610.88",
+      "kmd_version": "610.88",
+      "cuda_version": "13.3",
+      "display_active": "Disabled",
+      "gpu_uuid": "GPU-5a40d305-3b4e-875c-f3b0-36a3b724e463",
+      "vbios_version": "95.04.69.40.0a",
+      "bus_id": "00000000:01:00.0",
+      "total_memory_mib": "12282",
+      "free_memory_mib": "7705",
+      "gpu_current_temp_c": "36",
+      "power_limit_w": "220.00",
+      "power_draw_w": "40.93",
+      "framebuffer_total_mib": 12282,
+      "framebuffer_free_mib": 7705
+    },
+    "cuda_runtime_probe": {
+      "system32_cuda_dlls": [],
+      "cuda_path_env": null,
+      "nvcc": null,
+      "path_cuda_entries": [],
+      "bundled_dlls": {
+        "cudart64_12.dll": {
+          "size_bytes": 553984,
+          "sha256": "d28e42265da7462162a54da6b7a99ea4fa2caf8139d862bb500db875d0b32dfc"
+        },
+        "cublas64_12.dll": {
+          "size_bytes": 100033536
+        },
+        "cublasLt64_12.dll": {
+          "size_bytes": 473551360
+        },
+        "ggml-cuda.dll": {
+          "size_bytes": 815746560,
+          "sha256": "7004162334c173f78375801ef0ad1bc2ab1d9abdc143bef66d7c01cd1464a8df"
+        },
+        "llama-server.exe": {
+          "size_bytes": 10240,
+          "sha256": "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9"
+        }
+      },
+      "probe_lines": [
+        "system32_cuda_dlls: NONE",
+        "CUDA_PATH: <unset>",
+        "nvcc: NOT FOUND",
+        "PATH_cuda_entries: NONE",
+        "bundled: cudart64_12.dll size=553984",
+        "bundled: cublas64_12.dll size=100033536",
+        "bundled: cublasLt64_12.dll size=473551360",
+        "bundled: ggml-cuda.dll size=815746560",
+        "bundled: llama-server.exe size=10240"
+      ]
+    },
+    "pre_run_gpu_file": "benchmarks\\gpu\\evidence\\nvidia-smi-pre-run.csv",
+    "nvidia_smi_banner": {
+      "nvidia_smi_version": "610.88",
+      "kmd_version": "610.88",
+      "cuda_umd_version": "13.3"
+    },
+    "nvidia_smi_compute_apps": {
+      "rows": [
+        "pid, process_name, used_gpu_memory [MiB]",
+        "1656, [Insufficient Permissions], [N/A]",
+        "8664, C:\\Windows\\System32\\ShellHost.exe, [N/A]",
+        "9284, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResume.exe, [N/A]",
+        "9068, [Insufficient Permissions], [N/A]",
+        "8788, C:\\Windows\\explorer.exe, [N/A]",
+        "11504, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe, [N/A]",
+        "11396, C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe, [N/A]",
+        "13924, C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\158.0.4370.61\\msedgewebview2.exe, [N/A]",
+        "16984, C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe, [N/A]",
+        "17848, C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe, [N/A]",
+        "16120, C:\\Program Files (x86)\\Steam\\bin\\cef\\cef.win64\\steamwebhelper.exe, [N/A]",
+        "21244, C:\\Program Files\\LGHUB\\system_tray\\lghub_system_tray.exe, [N/A]",
+        "1708, C:\\Program Files (x86)\\Steam\\steam.exe, [N/A]",
+        "5184, C:\\Program Files\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe, [N/A]",
+        "22404, C:\\Program Files\\Epic Games\\Launcher\\Engine\\Binaries\\Win64\\EpicWebHelper.exe, [N/A]",
+        "22808, C:\\Program Files (x86)\\Epic Games\\Epic Online Services\\managedArtifacts\\98bc04bc842e4906993fd6d6644ffb8d\\EOSOverlayRenderer-Win64-Shipping.exe, [N/A]",
+        "24732, C:\\Program Files\\WindowsApps\\28017CharlesMilette.TranslucentTB_2026.4.0.0_x64__v826wp6bftszj\\TranslucentTB.exe, [N/A]",
+        "14364, C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\\app\\ChatGPT.exe, [N/A]",
+        "27300, C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\\app\\resources\\cua_node\\bin\\node_modules\\@oai\\sky\\bin\\windows\\swift\\x64\\codex-computer-use-swift.exe, [N/A]",
+        "5788, C:\\Windows\\System32\\ApplicationFrameHost.exe, [N/A]",
+        "19240, C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe, [N/A]",
+        "30432, C:\\Users\\marti\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe, [N/A]",
+        "30472, C:\\Program Files\\WindowsApps\\Claude_19.9903.1.0_x64__pzs8sxrjxfjjc\\app\\claude.exe, [N/A]",
+        "17140, C:\\Users\\marti\\AppData\\Local\\Discord\\app-1.0.9273\\Discord.exe, [N/A]",
+        "4, [Insufficient Permissions], [N/A]",
+        "30212, C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe, [N/A]"
+      ],
+      "llama_server_rows": [
+        "30212, C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe, [N/A]"
+      ]
+    },
+    "pre_run_gpu": {
+      "header": [
+        "name",
+        "driver_version",
+        "memory.total [MiB]",
+        "memory.used [MiB]",
+        "memory.free [MiB]",
+        "utilization.gpu [%]",
+        "temperature.gpu",
+        "power.draw [W]"
+      ],
+      "row": [
+        "NVIDIA GeForce RTX 4070 SUPER",
+        "610.88",
+        "12282 MiB",
+        "1064 MiB",
+        "10936 MiB",
+        "20 %",
+        "36",
+        "10.29 W"
+      ]
+    },
+    "pre_run_gpu_row": {
+      "name": "NVIDIA GeForce RTX 4070 SUPER",
+      "driver_version": "610.88",
+      "memory.total [MiB]": "12282 MiB",
+      "memory.used [MiB]": "1064 MiB",
+      "memory.free [MiB]": "10936 MiB",
+      "utilization.gpu [%]": "20 %",
+      "temperature.gpu": "36",
+      "power.draw [W]": "10.29 W"
+    },
+    "vram_loading_delta": {
+      "pre_free_mib": 10936,
+      "post_free_mib": 7705,
+      "delta_free_mib": 3231,
+      "pre_used_mib": 1064,
+      "post_used_mib": 4577,
+      "delta_used_mib": 3513,
+      "note": "nvidia-smi board-wide WDDM numbers; includes desktop applications and driver overhead."
+    }
+  },
+  "artifacts": {
+    "model": {
+      "repo_id": "Qwen/Qwen3-4B-GGUF",
+      "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+      "file": "Qwen3-4B-Q4_K_M.gguf",
+      "path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "size_bytes": 2497280256,
+      "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "pinned_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "pin_ok": true,
+      "sha256_source": "Hugging Face LFS object id (sha256) for the pinned revision; re-verified locally with SHA-256."
+    },
+    "llama_cpp": {
+      "release_tag": "b13171",
+      "asset": "llama-b13171-bin-win-cuda-12.4-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cuda-12.4-x64.zip",
+      "asset_size_bytes": 377856069,
+      "asset_sha256": "eeb76673d161f9711eccc069628d922ed2e21447f9204908a8b51c48bf07207b",
+      "pinned_asset_sha256": "eeb76673d161f9711eccc069628d922ed2e21447f9204908a8b51c48bf07207b",
+      "pin_ok": true,
+      "cudart_asset": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+      "cudart_url": "https://github.com/ggml-org/llama.cpp/releases/download/b13171/cudart-llama-bin-win-cuda-12.4-x64.zip",
+      "cudart_size_bytes": 391443627,
+      "cudart_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+      "cudart_pinned_sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+      "cudart_pin_ok": true,
+      "extracted_dir": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted",
+      "server_exe": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe",
+      "server_exe_sha256": "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9",
+      "server_version": "version: 1.1.1-dev (build 13171, commit 88405c1af)\r\nbuilt with Clang 22.1.8 for Windows x86_64",
+      "ggml_cuda_dll_sha256": "7004162334c173f78375801ef0ad1bc2ab1d9abdc143bef66d7c01cd1464a8df",
+      "cudart_dll_sha256": "d28e42265da7462162a54da6b7a99ea4fa2caf8139d862bb500db875d0b32dfc",
+      "release_api_url": "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b13171",
+      "asset_digest_source": "GitHub release asset digest (sha256) captured in evidence/llama_release_b13171.json; re-verified locally with SHA-256 over the downloaded archive."
+    },
+    "axiom_binary": {
+      "path": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+      "version": "axiom 0.1.0",
+      "sha256": "ca7c6b2b4c9b39e1b9151add9f4583af2f3a7cd45576528962e452668526fa63"
+    }
+  },
+  "environment": {
+    "powershell": "5.1.26100.10248",
+    "python": "Python 3.12.10",
+    "computer": "M1",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "date_local": "2026-12-12T06:46:59.6292290+03:00"
+  },
+  "llama_server": {
+    "command": [
+      "-m",
+      "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "-ngl",
+      "99",
+      "-c",
+      "4096",
+      "-t",
+      "8",
+      "--no-webui",
+      "-lv",
+      "4",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18300"
+    ],
+    "command_text": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
+    "url": "http://127.0.0.1:18300",
+    "pid": 30212,
+    "context": 4096,
+    "threads": 8,
+    "n_gpu_layers": 99,
+    "log_verbosity": 4,
+    "load_seconds": 1.33,
+    "health_body": "{\"status\":\"ok\"}",
+    "stdout_log": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\llama-server.out.log",
+    "stderr_log": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\llama-server.err.log",
+    "cuda_list_devices": "Available devices:\r\n  CUDA0: NVIDIA GeForce RTX 4070 SUPER (12281 MiB, 11071 MiB free)",
+    "health": {
+      "http_status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "latency_ms": 12.45
+    },
+    "models": {
+      "http_status": 200,
+      "body": {
+        "models": [
+          {
+            "name": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "modified_at": "",
+            "size": "",
+            "digest": "",
+            "type": "model",
+            "description": "",
+            "tags": [
+              ""
+            ],
+            "capabilities": [
+              "completion"
+            ],
+            "parameters": "",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "",
+              "families": [
+                ""
+              ],
+              "parameter_size": "",
+              "quantization_level": ""
+            }
+          }
+        ],
+        "object": "list",
+        "data": [
+          {
+            "id": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "aliases": [
+              "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+            ],
+            "tags": [],
+            "object": "model",
+            "architecture": {
+              "input_modalities": [
+                "text"
+              ],
+              "output_modalities": [
+                "text"
+              ]
+            },
+            "created": 1797047220,
+            "owned_by": "llamacpp",
+            "meta": {
+              "vocab_type": 2,
+              "n_vocab": 151936,
+              "n_ctx": 4096,
+              "n_ctx_train": 40960,
+              "n_embd": 2560,
+              "n_params": 4022468096,
+              "size": 2491323904,
+              "ftype": "Q4_K - Medium"
+            }
+          }
+        ]
+      },
+      "latency_ms": 0.358
+    },
+    "props": {
+      "http_status": 200,
+      "model_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "n_ctx": 4096,
+      "total_slots": 4
+    },
+    "cuda_evidence": {
+      "log_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\llama-server.err.log",
+      "log_bytes": 16495,
+      "log_lines": 210,
+      "checks": {
+        "build_line": true,
+        "device_info_listed": true,
+        "cuda0_device_listed": true,
+        "system_info_cuda_archs": true,
+        "memory_breakdown_cuda0": true,
+        "using_device_cuda0": true,
+        "offloading_output_layer": true,
+        "offloading_repeating_layers": true,
+        "offloaded_total_layers": true,
+        "cuda_model_buffer": true,
+        "cuda_kv_buffer": true,
+        "layers_assigned_to_cuda0": false,
+        "kv_cache_on_cuda0": false
+      },
+      "offload_verified": true,
+      "layers_assigned_to_cuda0": 0,
+      "kv_cache_layers_on_cuda0": 0,
+      "excerpt_lines": [
+        "0.00.101.815 I cmn  common_param: common_params_print_info: build 13171 (88405c1af) with Clang 22.1.8 for Windows x86_64",
+        "0.00.101.818 I cmn  common_param: device_info:",
+        "0.00.152.904 I cmn  common_param:   - CUDA0   : NVIDIA GeForce RTX 4070 SUPER (12281 MiB, 11071 MiB free)",
+        "0.00.152.964 I cmn  common_param: system_info: n_threads = 8 (n_threads_batch = 8) / 28 | CUDA : ARCHS = 500,610,700,750,800,860,890,900 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |",
+        "0.00.259.620 I common_memory_breakdown_print: |   - CUDA0 (RTX 4070 SUPER) | 12281 = 11071 + (3037 =  2375 +     576 +      86) +       -1827 |",
+        "0.00.302.336 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 4070 SUPER) (0000:01:00.0) - 11071 MiB free",
+        "0.00.521.722 I load_tensors: offloading output layer to GPU",
+        "0.00.521.727 I load_tensors: offloading 35 repeating layers to GPU",
+        "0.00.521.727 I load_tensors: offloaded 37/37 layers to GPU",
+        "0.00.521.730 I load_tensors:        CUDA0 model buffer size =  2375.91 MiB",
+        "0.01.182.181 I llama_kv_cache:      CUDA0 KV buffer size =   576.00 MiB",
+        "0.01.189.989 I sched_reserve:      CUDA0 compute buffer size =    86.08 MiB"
+      ],
+      "backend_lines": []
+    }
+  },
+  "direct_baseline_gpu": {
+    "server_url": "http://127.0.0.1:18300",
+    "max_tokens": 32,
+    "temperature": 0.0,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "rounds": 1,
+    "warmup": {
+      "http_status": 200,
+      "ok": true,
+      "wall_ms": 25.1,
+      "error": null,
+      "request": {
+        "model": "qwen3",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Reply with exactly: READY"
+          }
+        ],
+        "max_tokens": 32,
+        "temperature": 0.0,
+        "stream": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "content": "READY",
+      "reasoning_content_present": false,
+      "reasoning_content_chars": 0,
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 17,
+        "total_tokens": 19,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 17,
+        "prompt_ms": 15.106,
+        "prompt_per_token_ms": 0.8885882352941177,
+        "prompt_per_second": 1125.3806434529326,
+        "predicted_n": 2,
+        "predicted_ms": 8.778,
+        "predicted_per_token_ms": 8.778,
+        "predicted_per_second": 113.92116655274549
+      },
+      "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "wall_completion_tokens_per_sec": 79.681,
+      "server_predicted_tokens_per_sec": 113.92116655274549,
+      "server_prompt_tokens_per_sec": 1125.3806434529326,
+      "prompt_id": "warmup",
+      "prompt": "Reply with exactly: READY",
+      "note": "Warmup request issued before the measured trials to absorb first-request CUDA graph capture/allocation; not included in the measured summary.",
+      "nvidia_smi_during": {
+        "n": 0
+      }
+    },
+    "trials": [
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 47.868,
+        "error": null,
+        "request": {
+          "model": "qwen3",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Reply with exactly: PONG"
+            }
+          ],
+          "max_tokens": 32,
+          "temperature": 0.0,
+          "stream": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "content": "PONG",
+        "reasoning_content_present": false,
+        "reasoning_content_chars": 0,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 18,
+          "total_tokens": 21,
+          "prompt_tokens_details": {
+            "cached_tokens": 7
+          }
+        },
+        "timings": {
+          "cache_n": 7,
+          "prompt_n": 11,
+          "prompt_ms": 10.53,
+          "prompt_per_token_ms": 0.9572727272727272,
+          "prompt_per_second": 1044.6343779677113,
+          "predicted_n": 3,
+          "predicted_ms": 16.414,
+          "predicted_per_token_ms": 8.207,
+          "predicted_per_second": 121.84720360667721
+        },
+        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 62.672,
+        "server_predicted_tokens_per_sec": 121.84720360667721,
+        "server_prompt_tokens_per_sec": 1044.6343779677113,
+        "round": 1,
+        "prompt_id": "pong",
+        "prompt": "Reply with exactly: PONG",
+        "nvidia_smi_during": {
+          "n": 0
+        }
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 81.635,
+        "error": null,
+        "request": {
+          "model": "qwen3",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Name the capital of France in one short sentence."
+            }
+          ],
+          "max_tokens": 32,
+          "temperature": 0.0,
+          "stream": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "content": "The capital of France is Paris.",
+        "reasoning_content_present": false,
+        "reasoning_content_chars": 0,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 22,
+          "total_tokens": 30,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "timings": {
+          "cache_n": 3,
+          "prompt_n": 19,
+          "prompt_ms": 10.494,
+          "prompt_per_token_ms": 0.5523157894736842,
+          "prompt_per_second": 1810.5584143319993,
+          "predicted_n": 8,
+          "predicted_ms": 50.898,
+          "predicted_per_token_ms": 7.271142857142857,
+          "predicted_per_second": 137.52996188455342
+        },
+        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 97.997,
+        "server_predicted_tokens_per_sec": 137.52996188455342,
+        "server_prompt_tokens_per_sec": 1810.5584143319993,
+        "round": 1,
+        "prompt_id": "capital_france",
+        "prompt": "Name the capital of France in one short sentence.",
+        "nvidia_smi_during": {
+          "n": 0
+        }
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 241.027,
+        "error": null,
+        "request": {
+          "model": "qwen3",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Write a one-sentence summary of a quarterly report."
+            }
+          ],
+          "max_tokens": 32,
+          "temperature": 0.0,
+          "stream": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "content": "This quarter, the company reported strong revenue growth of 12% year-over-year, driven by increased sales in the technology and services sectors, while maintaining steady",
+        "reasoning_content_present": false,
+        "reasoning_content_chars": 0,
+        "finish_reason": "length",
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 23,
+          "total_tokens": 55,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "timings": {
+          "cache_n": 3,
+          "prompt_n": 20,
+          "prompt_ms": 10.379,
+          "prompt_per_token_ms": 0.51895,
+          "prompt_per_second": 1926.967915984199,
+          "predicted_n": 32,
+          "predicted_ms": 215.233,
+          "predicted_per_token_ms": 6.9430000000000005,
+          "predicted_per_second": 144.02995823131212
+        },
+        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 132.765,
+        "server_predicted_tokens_per_sec": 144.02995823131212,
+        "server_prompt_tokens_per_sec": 1926.967915984199,
+        "round": 1,
+        "prompt_id": "quarterly_summary",
+        "prompt": "Write a one-sentence summary of a quarterly report.",
+        "nvidia_smi_during": {
+          "n": 1,
+          "memory_used_mib": {
+            "n": 1,
+            "mean": 4297.0,
+            "median_p50": 4297.0,
+            "min": 4297.0,
+            "max": 4297.0,
+            "stdev": null
+          },
+          "utilization_gpu_pct": {
+            "n": 1,
+            "mean": 0.0,
+            "median_p50": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "stdev": null
+          },
+          "power_draw_w": {
+            "n": 1,
+            "mean": 37.95,
+            "median_p50": 37.95,
+            "min": 37.95,
+            "max": 37.95,
+            "stdev": null
+          },
+          "temperature_c": {
+            "n": 1,
+            "mean": 37.0,
+            "median_p50": 37.0,
+            "min": 37.0,
+            "max": 37.0,
+            "stdev": null
+          }
+        }
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 120.404,
+        "error": null,
+        "request": {
+          "model": "qwen3",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+            }
+          ],
+          "max_tokens": 32,
+          "temperature": 0.0,
+          "stream": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "content": "{\"category\":\"info\",\"code\":\"OK_1\"}",
+        "reasoning_content_present": false,
+        "reasoning_content_chars": 0,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 12,
+          "prompt_tokens": 32,
+          "total_tokens": 44,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 32,
+          "prompt_ms": 19.525,
+          "prompt_per_token_ms": 0.61015625,
+          "prompt_per_second": 1638.9244558258645,
+          "predicted_n": 12,
+          "predicted_ms": 76.736,
+          "predicted_per_token_ms": 6.976,
+          "predicted_per_second": 143.348623853211
+        },
+        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 99.664,
+        "server_predicted_tokens_per_sec": 143.348623853211,
+        "server_prompt_tokens_per_sec": 1638.9244558258645,
+        "round": 1,
+        "prompt_id": "json_contract",
+        "prompt": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}",
+        "nvidia_smi_during": {
+          "n": 1,
+          "memory_used_mib": {
+            "n": 1,
+            "mean": 4297.0,
+            "median_p50": 4297.0,
+            "min": 4297.0,
+            "max": 4297.0,
+            "stdev": null
+          },
+          "utilization_gpu_pct": {
+            "n": 1,
+            "mean": 96.0,
+            "median_p50": 96.0,
+            "min": 96.0,
+            "max": 96.0,
+            "stdev": null
+          },
+          "power_draw_w": {
+            "n": 1,
+            "mean": 56.92,
+            "median_p50": 56.92,
+            "min": 56.92,
+            "max": 56.92,
+            "stdev": null
+          },
+          "temperature_c": {
+            "n": 1,
+            "mean": 44.0,
+            "median_p50": 44.0,
+            "min": 44.0,
+            "max": 44.0,
+            "stdev": null
+          }
+        }
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 30.681,
+        "error": null,
+        "request": {
+          "model": "qwen3",
+          "messages": [
+            {
+              "role": "user",
+              "content": "What is 17 + 25? Reply with only the number."
+            }
+          ],
+          "max_tokens": 32,
+          "temperature": 0.0,
+          "stream": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "content": "42",
+        "reasoning_content_present": false,
+        "reasoning_content_chars": 0,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 28,
+          "total_tokens": 31,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "timings": {
+          "cache_n": 3,
+          "prompt_n": 25,
+          "prompt_ms": 11.256,
+          "prompt_per_token_ms": 0.45024000000000003,
+          "prompt_per_second": 2221.037668798863,
+          "predicted_n": 3,
+          "predicted_ms": 15.357,
+          "predicted_per_token_ms": 7.6785,
+          "predicted_per_second": 130.23376961646156
+        },
+        "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 97.78,
+        "server_predicted_tokens_per_sec": 130.23376961646156,
+        "server_prompt_tokens_per_sec": 2221.037668798863,
+        "round": 1,
+        "prompt_id": "arithmetic",
+        "prompt": "What is 17 + 25? Reply with only the number.",
+        "nvidia_smi_during": {
+          "n": 0
+        }
+      }
+    ],
+    "summary": {
+      "n": 5,
+      "http_ok": 5,
+      "content_non_empty": 5,
+      "finish_reason_counts": {
+        "stop": 4,
+        "length": 1
+      },
+      "wall_ms": {
+        "n": 5,
+        "mean": 104.323,
+        "median_p50": 81.635,
+        "min": 30.681,
+        "max": 241.027,
+        "stdev": 74.929
+      },
+      "completion_tokens": {
+        "n": 5,
+        "mean": 11.6,
+        "median_p50": 8.0,
+        "min": 3.0,
+        "max": 32.0,
+        "stdev": 10.744
+      },
+      "server_predicted_tokens_per_sec": {
+        "n": 5,
+        "mean": 135.398,
+        "median_p50": 137.53,
+        "min": 121.847,
+        "max": 144.03,
+        "stdev": 8.397
+      },
+      "server_prompt_tokens_per_sec": {
+        "n": 5,
+        "mean": 1728.425,
+        "median_p50": 1810.558,
+        "min": 1044.634,
+        "max": 2221.038,
+        "stdev": 391.002
+      },
+      "wall_completion_tokens_per_sec": {
+        "n": 5,
+        "mean": 98.176,
+        "median_p50": 97.997,
+        "min": 62.672,
+        "max": 132.765,
+        "stdev": 22.178
+      }
+    }
+  },
+  "long_generation_gpu": {
+    "http_status": 200,
+    "ok": true,
+    "wall_ms": 882.072,
+    "error": null,
+    "request": {
+      "model": "qwen3",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Write a short paragraph of about 100 words about the benefits of renewable energy."
+        }
+      ],
+      "max_tokens": 128,
+      "temperature": 0.0,
+      "stream": false,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "content": "Renewable energy offers numerous benefits, including reduced greenhouse gas emissions, lower dependence on fossil fuels, and improved air quality. By harnessing solar, wind, and hydro power, we can decrease our reliance on non-renewable resources, which helps mitigate climate change and its devastating effects. Renewable energy also promotes energy security by diversifying power sources and reducing vulnerability to fuel price fluctuations. Additionally, it supports sustainable development by creating jobs in manufacturing, installation, and maintenance. As technology advances, renewable energy becomes more efficient and cost-effective, making it a vital component of a sustainable future. Investing in renewable energy is essential for protecting the environment and",
+    "reasoning_content_present": false,
+    "reasoning_content_chars": 0,
+    "finish_reason": "length",
+    "usage": {
+      "completion_tokens": 128,
+      "prompt_tokens": 30,
+      "total_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 30,
+      "prompt_ms": 11.043,
+      "prompt_per_token_ms": 0.3681,
+      "prompt_per_second": 2716.65308340125,
+      "predicted_n": 128,
+      "predicted_ms": 867.816,
+      "predicted_per_token_ms": 6.833196850393701,
+      "predicted_per_second": 146.3443863676171
+    },
+    "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+    "wall_completion_tokens_per_sec": 145.113,
+    "server_predicted_tokens_per_sec": 146.3443863676171,
+    "server_prompt_tokens_per_sec": 2716.65308340125,
+    "prompt_id": "paragraph",
+    "prompt": "Write a short paragraph of about 100 words about the benefits of renewable energy.",
+    "nvidia_smi_during": {
+      "n": 3,
+      "memory_used_mib": {
+        "n": 3,
+        "mean": 4297.0,
+        "median_p50": 4297.0,
+        "min": 4297.0,
+        "max": 4297.0,
+        "stdev": 0.0
+      },
+      "utilization_gpu_pct": {
+        "n": 3,
+        "mean": 95.333,
+        "median_p50": 95.0,
+        "min": 95.0,
+        "max": 96.0,
+        "stdev": 0.471
+      },
+      "power_draw_w": {
+        "n": 3,
+        "mean": 96.073,
+        "median_p50": 115.65,
+        "min": 56.92,
+        "max": 115.65,
+        "stdev": 27.686
+      },
+      "temperature_c": {
+        "n": 3,
+        "mean": 44.667,
+        "median_p50": 45.0,
+        "min": 44.0,
+        "max": 45.0,
+        "stdev": 0.471
+      }
+    }
+  },
+  "axiom_strict_gpu": {
+    "gateway": {
+      "name": "strict-gpu",
+      "profile": "strict",
+      "init_command": [
+        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "--json",
+        "init",
+        "--config",
+        "<tmp>\\axiom.toml",
+        "--fixtures-dir",
+        "C:\\Users\\marti\\Downloads\\dfg\\fixtures\\documents",
+        "--policy",
+        "C:\\Users\\marti\\Downloads\\dfg\\policies\\lab.toml",
+        "--public-bind",
+        "127.0.0.1:0",
+        "--admin-bind",
+        "127.0.0.1:0",
+        "--profile",
+        "strict",
+        "--force"
+      ],
+      "serve_command": [
+        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "serve",
+        "--config",
+        "<tmp>\\axiom.toml",
+        "--ready-file",
+        "<tmp>\\ready.json"
+      ],
+      "ready_report": {
+        "public_url": "http://127.0.0.1:50138",
+        "admin_url": "http://127.0.0.1:50139",
+        "policy_version": "1",
+        "policy_digest": "8f7dc5525e769718777d82682e71463f332abf016cd655c9b7b0aca68852ac48",
+        "profile": "strict",
+        "pid": 3496
+      },
+      "config_sha256": "fe3eab63a23c004155f222c4206d8f80d14f56e95475075a1e8199b81bfe4e6a",
+      "model_route": {
+        "id": "llama-local",
+        "kind": "llama_local",
+        "upstream_model": "Qwen3-4B-Q4_K_M",
+        "base_url": "http://127.0.0.1:18300/v1"
+      },
+      "config_path": "<tmp>/strict-gpu/axiom.toml",
+      "api_token_source": "<tmp>/strict-gpu/.axiom/api.token (bootstrap token from [bootstrap])",
+      "logs": {
+        "stdout": "<tmp>/strict-gpu/server.out.log",
+        "stderr": "<tmp>/strict-gpu/server.err.log"
+      },
+      "health": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "service": "axiom-gateway",
+          "status": "ok"
+        },
+        "latency_ms": 0.452
+      },
+      "models": {
+        "http_status": 200,
+        "body": {
+          "data": [
+            {
+              "destination": "local",
+              "id": "llama-local"
+            }
+          ],
+          "object": "list"
+        },
+        "latency_ms": 0.336
+      },
+      "saved_evidence": {
+        "evidence_dir": "benchmarks\\gpu\\evidence\\axiom_gateway",
+        "copied": [
+          "benchmarks\\gpu\\evidence\\axiom_gateway\\ready.json",
+          "benchmarks\\gpu\\evidence\\axiom_gateway\\axiom.toml",
+          "benchmarks\\gpu\\evidence\\axiom_gateway\\server.out.log",
+          "benchmarks\\gpu\\evidence\\axiom_gateway\\server.err.log"
+        ],
+        "ready_report": {
+          "public_url": "http://127.0.0.1:50138",
+          "admin_url": "http://127.0.0.1:50139",
+          "policy_version": "1",
+          "policy_digest": "8f7dc5525e769718777d82682e71463f332abf016cd655c9b7b0aca68852ac48",
+          "profile": "strict",
+          "pid": 3496
+        },
+        "config_sha256": "fe3eab63a23c004155f222c4206d8f80d14f56e95475075a1e8199b81bfe4e6a",
+        "model_route": {
+          "id": "llama-local",
+          "kind": "llama_local",
+          "upstream_model": "Qwen3-4B-Q4_K_M",
+          "base_url": "http://127.0.0.1:18300/v1"
+        },
+        "logs_tail": {
+          "stdout": "{\"public_url\":\"http://127.0.0.1:50138\",\"admin_url\":\"http://127.0.0.1:50139\",\"policy_version\":\"1\",\"policy_digest\":\"8f7dc5525e769718777d82682e71463f332abf016cd655c9b7b0aca68852ac48\",\"profile\":\"strict\",\"pid\":3496}\n",
+          "stderr": ""
+        }
+      }
+    },
+    "max_tokens": 256,
+    "temperature": 0.0,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+      },
+      {
+        "role": "user",
+        "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+      }
+    ],
+    "trials": [
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 868.277,
+        "error": null,
+        "request": {
+          "model": "llama-local",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+            },
+            {
+              "role": "user",
+              "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+            }
+          ],
+          "max_tokens": 256,
+          "temperature": 0.0,
+          "stream": false
+        },
+        "headers": {
+          "x-axiom-guard-blocked": null,
+          "x-axiom-guard-latency-ms": "0",
+          "x-axiom-policy-version": "1",
+          "content-type": "application/json"
+        },
+        "content": "AXIOM strict response. Category: information. Code: OK_1.",
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 125,
+          "prompt_tokens": 57,
+          "total_tokens": 182
+        },
+        "axiom": {
+          "destination": "local",
+          "guard": {
+            "blocked": null,
+            "id": null,
+            "latency_ms": 0,
+            "profile": "strict"
+          },
+          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        },
+        "guard_allowed": true,
+        "released": true,
+        "guard_withheld": false,
+        "content_empty": false,
+        "strict_template_released": true,
+        "blocked": null,
+        "guard_blocked_header": null,
+        "guard_latency_header_ms": "0",
+        "guard_id": null,
+        "guard_profile": "strict",
+        "guard_latency_ms": 0,
+        "destination": "local",
+        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 143.963,
+        "trial": 1,
+        "nvidia_smi_during": {
+          "n": 3,
+          "memory_used_mib": {
+            "n": 3,
+            "mean": 4297.0,
+            "median_p50": 4297.0,
+            "min": 4297.0,
+            "max": 4297.0,
+            "stdev": 0.0
+          },
+          "utilization_gpu_pct": {
+            "n": 3,
+            "mean": 96.0,
+            "median_p50": 96.0,
+            "min": 96.0,
+            "max": 96.0,
+            "stdev": 0.0
+          },
+          "power_draw_w": {
+            "n": 3,
+            "mean": 164.337,
+            "median_p50": 161.3,
+            "min": 161.3,
+            "max": 170.41,
+            "stdev": 4.294
+          },
+          "temperature_c": {
+            "n": 3,
+            "mean": 46.0,
+            "median_p50": 46.0,
+            "min": 46.0,
+            "max": 46.0,
+            "stdev": 0.0
+          }
+        }
+      }
+    ],
+    "summary": {
+      "n": 1,
+      "http_ok": 1,
+      "content_non_empty": 1,
+      "finish_reason_counts": {
+        "stop": 1
+      },
+      "wall_ms": {
+        "n": 1,
+        "mean": 868.277,
+        "median_p50": 868.277,
+        "min": 868.277,
+        "max": 868.277,
+        "stdev": null
+      },
+      "completion_tokens": {
+        "n": 1,
+        "mean": 125.0,
+        "median_p50": 125.0,
+        "min": 125.0,
+        "max": 125.0,
+        "stdev": null
+      },
+      "server_predicted_tokens_per_sec": {
+        "n": 0
+      },
+      "server_prompt_tokens_per_sec": {
+        "n": 0
+      },
+      "wall_completion_tokens_per_sec": {
+        "n": 1,
+        "mean": 143.963,
+        "median_p50": 143.963,
+        "min": 143.963,
+        "max": 143.963,
+        "stdev": null
+      },
+      "released": 1,
+      "strict_template_released": 1,
+      "withheld_trials": [],
+      "guard_latency_ms": {
+        "n": 1,
+        "mean": 0.0,
+        "median_p50": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": null
+      }
+    },
+    "error": null
+  },
+  "nvidia_smi": {
+    "sampler_interval_s": 0.2,
+    "samples_file": "benchmarks\\gpu\\evidence\\nvidia-smi-samples.csv",
+    "sample_count": 23,
+    "sampler_errors": [],
+    "idle_after_load": {
+      "n": 6,
+      "memory_used_mib": {
+        "n": 6,
+        "mean": 4295.0,
+        "median_p50": 4295.0,
+        "min": 4295.0,
+        "max": 4295.0,
+        "stdev": 0.0
+      },
+      "utilization_gpu_pct": {
+        "n": 6,
+        "mean": 0.0,
+        "median_p50": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "power_draw_w": {
+        "n": 6,
+        "mean": 37.947,
+        "median_p50": 37.95,
+        "min": 37.93,
+        "max": 37.97,
+        "stdev": 0.014
+      },
+      "temperature_c": {
+        "n": 6,
+        "mean": 36.167,
+        "median_p50": 36.0,
+        "min": 36.0,
+        "max": 37.0,
+        "stdev": 0.373
+      }
+    },
+    "all_samples_summary": {
+      "n": 23,
+      "memory_used_mib": {
+        "n": 23,
+        "mean": 4295.783,
+        "median_p50": 4295.0,
+        "min": 4295.0,
+        "max": 4297.0,
+        "stdev": 0.976
+      },
+      "utilization_gpu_pct": {
+        "n": 23,
+        "mean": 33.304,
+        "median_p50": 0.0,
+        "min": 0.0,
+        "max": 96.0,
+        "stdev": 45.605
+      },
+      "power_draw_w": {
+        "n": 23,
+        "mean": 68.645,
+        "median_p50": 38.16,
+        "min": 37.93,
+        "max": 170.41,
+        "stdev": 49.627
+      },
+      "temperature_c": {
+        "n": 23,
+        "mean": 39.304,
+        "median_p50": 36.0,
+        "min": 36.0,
+        "max": 46.0,
+        "stdev": 4.378
+      },
+      "errors": []
+    },
+    "pre_run": {
+      "header": [
+        "name",
+        "driver_version",
+        "memory.total [MiB]",
+        "memory.used [MiB]",
+        "memory.free [MiB]",
+        "utilization.gpu [%]",
+        "temperature.gpu",
+        "power.draw [W]"
+      ],
+      "row": [
+        "NVIDIA GeForce RTX 4070 SUPER",
+        "610.88",
+        "12282 MiB",
+        "1064 MiB",
+        "10936 MiB",
+        "20 %",
+        "36",
+        "10.29 W"
+      ]
+    }
+  },
+  "cpu_baseline_comparison": {
+    "cpu_source": {
+      "available": true,
+      "source": "reports\\local_qwen.json",
+      "source_generated_utc": "2026-12-12T01:37:59Z",
+      "source_label": "windows",
+      "scope": "CPU-only run on the same host (no CUDA used); numbers are copied from the committed report, not re-measured here.",
+      "cpu_llama": {
+        "release_tag": "b13171",
+        "asset": "llama-b13171-bin-win-cpu-x64.zip",
+        "server_version_text": "version: 1.1.1-dev (build 13171, commit 88405c1af)\nbuilt with Clang 22.1.8 for Windows x86_64"
+      },
+      "cpu_direct_thinking_disabled": {
+        "n": 10,
+        "wall_ms": {
+          "n": 10,
+          "mean": 541.509,
+          "median_p50": 384.846,
+          "min": 151.001,
+          "max": 1441.413,
+          "stdev": 474.423
+        },
+        "completion_tokens": {
+          "n": 10,
+          "mean": 11.6,
+          "median_p50": 8.0,
+          "min": 3,
+          "max": 32,
+          "stdev": 10.744
+        },
+        "server_predicted_tokens_per_sec": {
+          "n": 10,
+          "mean": 22.166,
+          "median_p50": 22.525,
+          "min": 19.241,
+          "max": 23.235,
+          "stdev": 1.081
+        },
+        "wall_completion_tokens_per_sec": {
+          "n": 10,
+          "mean": 20.407,
+          "median_p50": 20.68,
+          "min": 17.092,
+          "max": 22.221,
+          "stdev": 1.55
+        },
+        "finish_reason_counts": {
+          "stop": 8,
+          "length": 2
+        }
+      },
+      "cpu_axiom_strict": {
+        "n": 5,
+        "wall_ms": {
+          "n": 5,
+          "mean": 5839.321,
+          "median_p50": 5773.906,
+          "min": 5757.114,
+          "max": 6109.571,
+          "stdev": 135.443
+        },
+        "completion_tokens": {
+          "n": 5,
+          "mean": 125.4,
+          "median_p50": 125,
+          "min": 125,
+          "max": 127,
+          "stdev": 0.8
+        },
+        "wall_completion_tokens_per_sec": {
+          "n": 5,
+          "mean": 21.483,
+          "median_p50": 21.649,
+          "min": 20.787,
+          "max": 21.712,
+          "stdev": 0.35
+        },
+        "finish_reason_counts": {
+          "stop": 5
+        }
+      }
+    },
+    "note": "GPU and CPU runs are separate single-host runs of the same model/quant/build family; this is a descriptive ratio, not a controlled benchmark.",
+    "rows": {
+      "direct_wall_ms_mean": {
+        "gpu": 104.323,
+        "cpu": 541.509,
+        "ratio_gpu_over_cpu": 0.193,
+        "ratio_cpu_over_gpu": 5.191
+      },
+      "direct_server_tok_s_mean": {
+        "gpu": 135.398,
+        "cpu": 22.166,
+        "ratio_gpu_over_cpu": 6.108,
+        "ratio_cpu_over_gpu": 0.164
+      },
+      "strict_wall_ms_mean": {
+        "gpu": 868.277,
+        "cpu": 5839.321,
+        "ratio_gpu_over_cpu": 0.149,
+        "ratio_cpu_over_gpu": 6.725
+      },
+      "strict_wall_tok_s_mean": {
+        "gpu": 143.963,
+        "cpu": 21.483,
+        "ratio_gpu_over_cpu": 6.701,
+        "ratio_cpu_over_gpu": 0.149
+      }
+    }
+  },
+  "token_leak_check": {
+    "files_scanned": 22,
+    "api_token_found": false,
+    "admin_token_found": false,
+    "hits": [],
+    "note": "Only the files written by this validation run are scanned; Windows ACLs on .tmp secrets are the operator's responsibility."
+  },
+  "limitations": [
+    "Windows 11 native GPU execution (WDDM): no OS isolation, no container, no GPU device-isolation verification. Isolation is UNVERIFIED and not claimed.",
+    "One GPU (NVIDIA GeForce RTX 4070 SUPER, 12282 MiB), one model (Qwen3-4B-Q4_K_M), one llama.cpp build (b13171 llama-b13171-bin-win-cuda-12.4-x64.zip), one host; small n.",
+    "CUDA user-space runtime is the official prebuilt bundle's cudart/cuBLAS 12.4 DLLs; no CUDA toolkit or nvcc is installed on the host and none is required or used to build anything here.",
+    "nvidia-smi sampling is process-external at roughly 0.2 s resolution; WDDM memory reporting is coarse (board-wide, includes desktop apps).",
+    "The host is a development workstation with other applications and agents active during the run (desktop GPU clients are visible in nvidia-smi); it was not idle, power-capped or otherwise controlled, so the timings are spot measurements rather than a controlled benchmark.",
+    "Direct llama.cpp timings are loopback HTTP round trips; AXIOM timings additionally include gateway policy/template overhead.",
+    "The GPU direct summary excludes one documented warmup request (first-request CUDA graph capture/allocation), which is recorded but not aggregated; the CPU baseline had no explicit warmup, so this slightly favours the GPU summary.",
+    "CPU baseline numbers are copied from reports/local_qwen.json (a separate CPU-only run on the same host) and are not re-derived; the comparison is descriptive only.",
+    "All inference traffic is loopback; no external provider API, credential or network model call was used during measurement.",
+    "The model is untrusted: passing the STRICT template means the released content was well-formed and constrained, not that the model is safe."
+  ],
+  "unverified": [
+    "GPU isolation / containerization / GPU device passthrough: not exercised and not claimed by this validation.",
+    "OS isolation (rootless Podman reference deployment): not exercised on this Windows host.",
+    "GPU support beyond this one host/GPU/driver/llama.cpp build/model: no claim is made.",
+    "Parallel/continuous batching, multi-GPU, tensor split, larger contexts, other quantizations or models: not measured.",
+    "nvidia-smi per-process GPU memory accounting: not available under the WDDM driver model (process-type entries report N/A).",
+    "Statistical significance: n is small (10 direct trials, 1 long generation, 3 AXIOM trials); no confidence intervals.",
+    "Model safety: the untrusted model produced output that passed the trusted STRICT template; well-formedness is not a safety claim."
+  ],
+  "evidence_paths": [
+    "benchmarks\\gpu\\evidence\\axiom_gateway\\axiom.toml",
+    "benchmarks\\gpu\\evidence\\axiom_gateway\\ready.json",
+    "benchmarks\\gpu\\evidence\\axiom_gateway\\server.err.log",
+    "benchmarks\\gpu\\evidence\\axiom_gateway\\server.out.log",
+    "benchmarks\\gpu\\evidence\\cuda_list_devices.txt",
+    "benchmarks\\gpu\\evidence\\cuda_runtime_probe.txt",
+    "benchmarks\\gpu\\evidence\\download_cuda_llama.json",
+    "benchmarks\\gpu\\evidence\\driver_console.log",
+    "benchmarks\\gpu\\evidence\\harness_completion.json",
+    "benchmarks\\gpu\\evidence\\harness_startup.json",
+    "benchmarks\\gpu\\evidence\\llama-server.err.log",
+    "benchmarks\\gpu\\evidence\\llama-server.out.log",
+    "benchmarks\\gpu\\evidence\\llama_release_b13171.json",
+    "benchmarks\\gpu\\evidence\\nvidia-smi-compute-apps.csv",
+    "benchmarks\\gpu\\evidence\\nvidia-smi-default.txt",
+    "benchmarks\\gpu\\evidence\\nvidia-smi-pre-run.csv",
+    "benchmarks\\gpu\\evidence\\nvidia-smi-q.txt",
+    "benchmarks\\gpu\\evidence\\nvidia-smi-query.csv",
+    "benchmarks\\gpu\\evidence\\nvidia-smi-samples.csv",
+    "benchmarks\\gpu\\evidence\\run_gpu_validation_console.log",
+    "reports/gpu.json",
+    "reports/gpu.md",
+    "benchmarks/gpu/driver.py",
+    "benchmarks/gpu/run_gpu_validation.ps1"
+  ],
+  "commands": [
+    "powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/gpu/run_gpu_validation.ps1 -Port 18300 -Context 4096 -Threads 8 -NGpuLayers 99 -DirectRounds 1 -StrictTrials 1 -MaxTokens 32 -LongMaxTokens 128 -Label windows-gpu",
+    "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
+    "python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256 --json-out .tmp/gpu_gate.json --md-out .tmp/gpu_gate.md",
+    "python benchmarks/gpu/driver.py --llama-url http://127.0.0.1:18300 --startup-json C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\harness_startup.json --label windows-gpu --direct-rounds 1 --strict-trials 1 --max-tokens 32 --long-max-tokens 128 --strict-max-tokens 256"
+  ],
+  "driver": {
+    "argv": [
+      "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\driver.py",
+      "--llama-url",
+      "http://127.0.0.1:18300",
+      "--startup-json",
+      "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\harness_startup.json",
+      "--label",
+      "windows-gpu",
+      "--direct-rounds",
+      "1",
+      "--strict-trials",
+      "1",
+      "--max-tokens",
+      "32",
+      "--long-max-tokens",
+      "128",
+      "--strict-max-tokens",
+      "256"
+    ],
+    "python": "3.12.10",
+    "cwd": "C:\\Users\\marti\\Downloads\\dfg"
+  },
+  "status": {
+    "gpu_runtime_detected": "VERIFIED",
+    "cuda_offload": "VERIFIED",
+    "direct_llama_cpp_gpu": "VERIFIED",
+    "axiom_strict_llama_local_gpu": "VERIFIED",
+    "axiom_strict_released": "1/1 strict trials released with trusted template",
+    "gpu_isolation": "UNVERIFIED (not exercised or claimed: Windows-native process, no container, no GPU device isolation)",
+    "os_isolation": "UNVERIFIED (out of scope on this host)",
+    "cpu_baseline_comparison": "COMPARED (source: reports/local_qwen.json; CPU-only run, not re-measured here)"
+  }
+}

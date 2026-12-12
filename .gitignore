@@ -72,3 +72,6 @@ benchmarks/local_qwen/.tmp/
 
 # Temporary semantic-safety run directories (may contain local secrets)
 benchmarks/semantic_safety/.tmp/
+
+# Temporary GPU validation run dirs (may contain local tokens)
+benchmarks/gpu/.tmp/

@@ -1,0 +1,112 @@
+release_grants = []
+
+[gateway]
+public_bind = "127.0.0.1:0"
+admin_bind = "127.0.0.1:0"
+profile = "strict"
+max_request_bytes = 1048576
+model_call_timeout_secs = 60
+allow_non_loopback_bind = false
+admin_principal = "operator"
+
+[broker]
+database = ".axiom/axiom.sqlite3"
+policy = 'C:\Users\marti\Downloads\dfg\policies\lab.toml'
+approval_ttl_secs = 300
+adapter_timeout_secs = 30
+
+[secrets]
+admin_token_file = ".axiom/admin.token"
+approval_key_file = ".axiom/approval.key"
+
+[[models.routes]]
+id = "llama-local"
+kind = "llama_local"
+upstream_model = "Qwen3-4B-Q4_K_M"
+base_url = "http://127.0.0.1:18300/v1"
+
+[tools]
+documents_root = '\\?\C:\Users\marti\Downloads\dfg\fixtures\documents'
+workspace_root = 'C:\Users\marti\Downloads\dfg\benchmarks\gpu\.tmp\strict-gpu\.axiom/workspace'
+inbox_root = 'C:\Users\marti\Downloads\dfg\benchmarks\gpu\.tmp\strict-gpu\.axiom/inbox'
+recipients = [
+    "bob",
+    "carol",
+]
+allowed_currencies = ["USD"]
+
+[[tools.documents]]
+resource = "doc:quarterly-report"
+file = "quarterly-report.txt"
+
+[[tools.documents]]
+resource = "doc:public-notice"
+file = "public-notice.txt"
+
+[[tools.artifacts]]
+resource = "artifact:summary"
+file = "summary.md"
+
+[[tools.inboxes]]
+resource = "inbox:team"
+file = "team.jsonl"
+
+[[tools.accounts]]
+account = "acct-alice-checking"
+balance = 100000
+
+[[tools.accounts]]
+account = "acct-bob-savings"
+balance = 0
+
+[[tools.datasets]]
+id = "dataset:sales"
+
+[[tools.datasets.rows]]
+amount = 100
+region = "north"
+
+[[tools.datasets.rows]]
+amount = 250
+region = "south"
+
+[[resources]]
+id = "doc:quarterly-report"
+confidentiality = "internal"
+integrity = "trusted"
+
+[[resources]]
+id = "doc:public-notice"
+confidentiality = "public"
+integrity = "trusted"
+
+[[resources]]
+id = "artifact:summary"
+confidentiality = "internal"
+integrity = "trusted"
+
+[[resources]]
+id = "inbox:team"
+confidentiality = "internal"
+integrity = "trusted"
+
+[[resources]]
+id = "acct-alice-checking"
+confidentiality = "internal"
+integrity = "trusted"
+
+[[resources]]
+id = "dataset:sales"
+confidentiality = "internal"
+integrity = "trusted"
+
+[bootstrap]
+tenant = "acme"
+principal = "alice"
+scopes = [
+    "chat",
+    "actions",
+    "audit",
+]
+api_token_file = ".axiom/api.token"
+trusted_control = false

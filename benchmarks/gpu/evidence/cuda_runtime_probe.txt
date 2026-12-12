@@ -1,0 +1,9 @@
+system32_cuda_dlls: NONE
+CUDA_PATH: <unset>
+nvcc: NOT FOUND
+PATH_cuda_entries: NONE
+bundled: cudart64_12.dll size=553984
+bundled: cublas64_12.dll size=100033536
+bundled: cublasLt64_12.dll size=473551360
+bundled: ggml-cuda.dll size=815746560
+bundled: llama-server.exe size=10240

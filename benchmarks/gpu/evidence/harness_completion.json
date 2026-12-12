@@ -1,0 +1,13 @@
+{
+    "generated_utc":  "2026-12-12T03:47:06Z",
+    "driver_exit_code":  0,
+    "driver_elapsed_seconds":  7.28,
+    "driver_console_log":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\gpu\\evidence\\driver_console.log",
+    "llama_server_pid":  30212,
+    "load_seconds":  1.33,
+    "reports":  [
+                    "reports/gpu.json",
+                    "reports/gpu.md"
+                ],
+    "result":  "COMPLETE"
+}

@@ -11,13 +11,16 @@
 > design; Phases 4-8 DONE; Phase 9 CORE DONE; trusted-control channel DONE
 > (explicit operator opt-in, audited, authority unchanged; probe 19/19).**
 > 249 Rust tests, 155 Python tests, dashboard browser E2E 31/31; full gate
-> suite includes the real OS-isolation gate on WSL2 Ubuntu 24.04 + rootless
-> Podman (after a verifier-normalization fix) and the real local
-> Qwen3-4B/llama.cpp path; only coverage-guided fuzzing remains BLOCKED on this
-> host. A minimal official AgentDojo subset ran (PARTIAL, no AXIOM enforcement).
-> The guarded ASSISTANT profile still costs ~1.4-2.2 s per classifier call
-> (~6.5 s p50 chat). Next: bare-metal/GPU and AgentDojo-x-AXIOM dataset-scale
-> evaluation, fuzzing on a supported host, and v1.0 sign-off.
+> suite **PASS=26 FAIL=0 BLOCKED=0 UNVERIFIED=0** on this reference host,
+> including real OS isolation on WSL2 Ubuntu 24.04 + rootless Podman,
+> coverage-guided fuzzing on WSL2 Linux with ASan (3.8M execs, 0 crashes), real
+> CUDA GPU inference on the RTX 4070 SUPER, and the real local
+> Qwen3-4B/llama.cpp path. A minimal official AgentDojo subset now runs with
+> AXIOM in the enforcement path (injection executed 1/2 unprotected vs 0/2
+> enforced, same 1/2 utility; tiny n). The guarded ASSISTANT profile still
+> costs ~1.4-2.2 s per classifier call (~6.5 s p50 chat). Next: bare-metal/GPU
+> device isolation, dataset-scale AgentDojo x AXIOM, published baselines and
+> the v1.0 sign-off decision.
 
 ## Global targets (hypotheses, not claims)
 

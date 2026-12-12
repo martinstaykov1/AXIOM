@@ -1,0 +1,264 @@
+{
+  "report": "fuzzing",
+  "generated_utc": "2026-12-12T03:02Z",
+  "subagent": "fuzz-wsl",
+  "status": "VERIFIED",
+  "verdict": "Coverage-guided fuzzing of both committed Cargo Fuzz targets was executed on Linux x86_64 inside WSL2 Ubuntu 24.04.5 with a pinned nightly toolchain, cargo-fuzz 0.13.2 and AddressSanitizer: 3,812,717 executions in 246 s across three bounded runs (action_proposal 60 s and 120 s, policy_toml 60 s). No crash, timeout, leak or OOM was found; zero libFuzzer artifacts were produced; the ASan-instrumented binaries show 416-419 __asan and 12-13 __sanitizer_cov symbols. The committed fuzz targets, corpus seeds and Cargo.lock were not modified (repo write guard UNCHANGED). This closes the 'fuzzing was never executed anywhere' gap with real Linux execution evidence; it does not make the Windows-GNU host libFuzzer-capable and it is not a proof of absence. The Windows fuzz-smoke gate row becomes PASS(WSL2) only if the lead wires this wrapper into scripts/verify.ps1 and re-runs the suite (as was done for os-isolation).",
+  "closed_gap": {
+    "gap": "host-specific 'coverage-guided fuzzing BLOCKED (Windows-GNU)' row (EVIDENCE.md E8.2/E8.3, gates.json fuzz-smoke)",
+    "now": "Linux/WSL2 coverage-guided execution VERIFIED with bounded reproducible evidence",
+    "still_open": "the x86_64-pc-windows-gnu development host itself still cannot run libFuzzer/ASan (unchanged); bare-metal Linux, MSVC and long-running campaigns remain unverified"
+  },
+  "environment": {
+    "host": {
+      "windows_version": "10.0.26300.10248",
+      "wsl_version": "3.0.5.0",
+      "wsl_default_version": 2,
+      "wsl_kernel_version": "6.18.58.1-1",
+      "distros": [
+        "docker-desktop (Stopped, not used)",
+        "Ubuntu-24.04 (Running during the campaign; terminated after cleanup)"
+      ],
+      "host_toolchain_context": "x86_64-pc-windows-gnu, no MSVC linker; ASan unsupported for that target (E8.2, unchanged by this run)"
+    },
+    "guest": {
+      "distro": "Ubuntu 24.04.5 LTS",
+      "codename": "noble",
+      "kernel": "6.18.58.1-microsoft-standard-WSL2 x86_64",
+      "virtualized": "WSL2 (not bare metal)",
+      "host_triple": "x86_64-unknown-linux-gnu",
+      "cpus": 28,
+      "memory_gib": 15,
+      "swap_gib": 4,
+      "operator_user": "axiom (uid 1000, non-root)",
+      "repo_path_in_guest": "/mnt/c/Users/marti/Downloads/dfg",
+      "root_used_only_for": "one-time apt-get install g++ libc6-dev (build prerequisite); all fuzzing executed as axiom"
+    }
+  },
+  "tooling": {
+    "toolchain_pin": "nightly-2026-12-12",
+    "rustc": "rustc 1.102.0-nightly (cb1dc3302 2026-12-11)",
+    "cargo": "cargo 1.102.0-nightly (7eba9fe95 2026-12-11)",
+    "rustup": "rustup 1.29.3 (edbc831ce 2026-11-02)",
+    "cargo_fuzz_pin": "0.13.2",
+    "cargo_fuzz_installed": "cargo-fuzz 0.13.2 (cargo install cargo-fuzz --version 0.13.2 --locked)",
+    "libfuzzer_sys": "0.4.13 (committed in fuzz/Cargo.toml and fuzz/Cargo.lock; unchanged)",
+    "cxx_prerequisite": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0 + libc6-dev; libfuzzer-sys' C/C++ runtime is compiled through cc, which requires a c++ linker",
+    "sanitizer": "AddressSanitizer + sancov coverage (cargo-fuzz build defaults)",
+    "build_flags_observed": "ASAN_OPTIONS=\"detect_odr_violation=0\" RUSTFLAGS=\" -Cpasses=sancov-module -Cllvm-args=-sanitizer-coverage-level=4 -Cllvm-args=-sanitizer-coverage-inline-8bit-counters -Cllvm-args=-sanitizer-coverage-pc-table -Cllvm-args=-sanitizer-coverage-trace-compares --cfg fuzzing -Cllvm-args=-simplifycfg-branch-fold-threshold=0 -Zsanitizer=address -Cllvm-args=-sanitizer-coverage-stack-depth -Cdebug-assertions -Ccodegen-units=1\" (printed by cargo-fuzz 0.13.2 on the first build attempt; same version/flags used for the successful build)",
+    "paths_outside_repo": {
+      "cargo_home": "/home/axiom/.cargo",
+      "cargo_target_dir": "/home/axiom/axiom-fuzz-target (330 MB after campaign)",
+      "corpus_artifacts_root": "/home/axiom/axiom-fuzz-work (45 MB after campaign)"
+    },
+    "repo_toolchain_pin_unchanged": "rust-toolchain.toml still pins 1.99.0; the wrapper always invokes cargo +nightly-2026-12-12 explicitly"
+  },
+  "targets": [
+    {
+      "name": "action_proposal",
+      "source": "fuzz/fuzz_targets/action_proposal.rs",
+      "boundary": "strict serde_json deserialization of axiom_core::action::ActionProposal / Action, cross-field validation, canonical encoding and digesting",
+      "committed_seeds": [
+        "fuzz/corpus/action_proposal/seed-read.json",
+        "fuzz/corpus/action_proposal/seed-transfer.json"
+      ],
+      "max_len_bytes": 8192
+    },
+    {
+      "name": "policy_toml",
+      "source": "fuzz/fuzz_targets/policy_toml.rs",
+      "boundary": "TOML policy parsing + validation (axiom_policy::ValidatedPolicy::load_str), malformed/oversized documents; harness self-caps input at 256 KiB",
+      "committed_seeds": [
+        "fuzz/corpus/policy_toml/seed-lab.toml"
+      ],
+      "max_len_bytes": 16384
+    }
+  ],
+  "campaign": {
+    "harness": "deploy/wsl/fuzz/run-fuzz.sh",
+    "plan": "action_proposal=60 policy_toml=60 action_proposal=120",
+    "started_utc": "2026-12-12T02:55:47Z",
+    "finished_utc": "2026-12-12T02:59:53Z",
+    "wall_clock_seconds": 246,
+    "fuzz_wall_seconds": 243,
+    "build": {
+      "command": "cargo +nightly-2026-12-12 fuzz build (cwd=repo/fuzz, CARGO_TARGET_DIR=/home/axiom/axiom-fuzz-target)",
+      "exit_code": 0,
+      "warnings": 0,
+      "note": "incremental/cached build; first build attempt had failed only because no c++ compiler was installed (see environment prerequisite log)"
+    },
+    "flags": "-max_total_time=<plan> -timeout=10 -rss_limit_mb=2048 -max_len=<target cap> -use_value_profile=1 -print_final_stats=1 -artifact_prefix=<WSL home, outside repo>",
+    "runs": [
+      {
+        "sequence": 1,
+        "target": "action_proposal",
+        "seconds": 60,
+        "max_len": 8192,
+        "exit_code": 0,
+        "result": "clean_bounded_run",
+        "executions": 1216403,
+        "exec_per_sec": 19941,
+        "peak_rss_mb": 568,
+        "new_units_added": 10553,
+        "coverage_edges": 1656,
+        "coverage_features": 12880,
+        "log": "deploy/wsl/fuzz/evidence/run-1-action_proposal-60s.log"
+      },
+      {
+        "sequence": 2,
+        "target": "policy_toml",
+        "seconds": 60,
+        "max_len": 16384,
+        "exit_code": 0,
+        "result": "clean_bounded_run",
+        "executions": 228256,
+        "exec_per_sec": 3741,
+        "peak_rss_mb": 525,
+        "new_units_added": 5884,
+        "coverage_edges": 3563,
+        "coverage_features": 22346,
+        "log": "deploy/wsl/fuzz/evidence/run-2-policy_toml-60s.log"
+      },
+      {
+        "sequence": 3,
+        "target": "action_proposal",
+        "seconds": 120,
+        "max_len": 8192,
+        "exit_code": 0,
+        "result": "clean_bounded_run",
+        "executions": 2368058,
+        "exec_per_sec": 19570,
+        "peak_rss_mb": 500,
+        "new_units_added": 5850,
+        "coverage_edges": 1773,
+        "coverage_features": 15092,
+        "log": "deploy/wsl/fuzz/evidence/run-3-action_proposal-120s.log"
+      }
+    ],
+    "aggregate": {
+      "executions": 3812717,
+      "fuzz_seconds": 243,
+      "mean_exec_per_sec": 15690,
+      "coverage_edges_final": {
+        "action_proposal": 1773,
+        "policy_toml": 3563
+      },
+      "coverage_features_final": {
+        "action_proposal": 15092,
+        "policy_toml": 22346
+      },
+      "peak_rss_mb": 568
+    }
+  },
+  "findings": {
+    "crashes": 0,
+    "timeouts": 0,
+    "leaks": 0,
+    "oom": 0,
+    "libfuzzer_artifacts": 0,
+    "asan_or_lsan_errors_in_logs": 0,
+    "uncaught_panics_observed": 0,
+    "note": "Absence of findings in a 246 s bounded campaign is not evidence of absence. No minimization/fixing was needed; there was nothing to preserve."
+  },
+  "repo_hygiene": {
+    "repo_write_guard": "unchanged",
+    "guard_scope": "SHA-256 over every file under fuzz/ except fuzz/target/ and fuzz/artifacts/, compared before and after the campaign",
+    "fuzz_sources_targets_corpus_lock_modified": false,
+    "cargo_fuzz_artifacts_dir_created_in_repo": false,
+    "cargo_target_dir_honored_outside_repo": true,
+    "reason_for_direct_binary_execution": "cargo fuzz run creates <repo>/fuzz/artifacts/<target>/ inside the checkout (observed in a probe); the harness runs the exact cargo-fuzz-built libFuzzer binary instead, with an explicit artifact prefix under WSL home, so the repository stays byte-identical",
+    "rust_source_or_workspace_manifest_modified": false
+  },
+  "commands": [
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc '<env probe + repo fuzz dir listing>'",
+      "exit_code": 0,
+      "result": "Ubuntu 24.04.5 LTS, kernel 6.18.58.1-microsoft-standard-WSL2, 28 vCPU/15 GiB, rustc 1.99.0, 2 committed fuzz targets, 3 committed corpus seeds, no dictionaries/seeds dirs"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -u root -- bash -lc 'apt-get update -qq && apt-get install -y --no-install-recommends g++ libc6-dev'",
+      "exit_code": 0,
+      "result": "g++ 13.3.0-6ubuntu2~24.04.2 installed (required by libfuzzer-sys' cc build)"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc 'rustup toolchain install nightly-2026-12-12 --profile minimal'",
+      "exit_code": 0,
+      "result": "rustc 1.102.0-nightly (cb1dc3302 2026-12-11) / cargo 1.102.0-nightly (7eba9fe95 2026-12-11) installed"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc 'cargo +nightly-2026-12-12 install cargo-fuzz --version 0.13.2 --locked'",
+      "exit_code": 0,
+      "result": "cargo-fuzz 0.13.2 installed at /home/axiom/.cargo/bin/cargo-fuzz (matches E0.6 ledger pin)"
+    },
+    {
+      "command": "cargo +nightly-2026-12-12 fuzz build (first attempt, before g++)",
+      "exit_code": 1,
+      "result": "error occurred in cc-rs: failed to find tool \"c++\": No such file or directory (os error 2) - environment prerequisite, resolved by installing g++; recorded in evidence/setup-prerequisite.log"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc \"AXIOM_FUZZ_PLAN='action_proposal=60 policy_toml=60 action_proposal=120' bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/fuzz/run-fuzz.sh\"",
+      "exit_code": 0,
+      "result": "3/3 bounded runs clean: 3,812,717 executions, 0 crashes, repo write guard unchanged, no leftover processes"
+    },
+    {
+      "command": "python3 -m json.tool deploy/wsl/fuzz/evidence/summary.json; grep -Ei 'AddressSanitizer|LeakSanitizer|deadly signal|== ERROR|artifact written' deploy/wsl/fuzz/evidence/run-*.log",
+      "exit_code": 0,
+      "result": "summary JSON valid; no sanitizer/libFuzzer error lines in any run log"
+    },
+    {
+      "command": "wsl.exe --terminate Ubuntu-24.04; wsl.exe -l --running",
+      "exit_code": 0,
+      "result": "\"There are no running distributions.\" - no fuzz processes or WSL distro left running; distro remains registered for reproducibility"
+    }
+  ],
+  "evidence_files": [
+    "deploy/wsl/fuzz/README.md",
+    "deploy/wsl/fuzz/run-fuzz.sh",
+    "deploy/wsl/fuzz/evidence/summary.log",
+    "deploy/wsl/fuzz/evidence/summary.json",
+    "deploy/wsl/fuzz/evidence/tooling.log",
+    "deploy/wsl/fuzz/evidence/build.log",
+    "deploy/wsl/fuzz/evidence/run-1-action_proposal-60s.log",
+    "deploy/wsl/fuzz/evidence/run-2-policy_toml-60s.log",
+    "deploy/wsl/fuzz/evidence/run-3-action_proposal-120s.log",
+    "deploy/wsl/fuzz/evidence/binary-facts.log",
+    "deploy/wsl/fuzz/evidence/corpus-facts.log",
+    "deploy/wsl/fuzz/evidence/setup-prerequisite.log",
+    "deploy/wsl/fuzz/evidence/host-facts.log",
+    "deploy/wsl/fuzz/evidence/final-state.log"
+  ],
+  "gate_integration": {
+    "current_windows_gate": "scripts/verify.ps1 fuzz-smoke = BLOCKED (hardcoded Windows-GNU reason, E8.2); this run cannot change it (scripts/ and EVIDENCE.md are outside this subagent's write scope)",
+    "current_linux_gate": "scripts/verify.sh calls 'cargo +nightly fuzz run action_proposal -- -max_total_time=30' when cargo-fuzz exists; in this distro the 'nightly' alias is not installed (only the pinned nightly-2026-12-12), and cargo fuzz run writes fuzz/artifacts/ into the checkout",
+    "recommended_invocation": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/fuzz/run-fuzz.sh",
+    "recommended_gate_plan": "AXIOM_FUZZ_PLAN='action_proposal=30 policy_toml=30' for a quick gate (60 s fuzz wall time) or the default 'action_proposal=60 policy_toml=60' (120 s); extended evidence plan 60/60/120 reproduced the campaign above",
+    "exit_code_mapping": {
+      "0": "PASS: all bounded runs completed with no crash/timeout/leak/OOM",
+      "1": "FAIL: a crash/timeout/leak/OOM was found; artifact preserved under deploy/wsl/fuzz/evidence/crashes/",
+      "2": "BLOCKED/tooling failure: pinned toolchain or cargo-fuzz missing/mismatched, build failure, or repo write guard tripped"
+    },
+    "prerequisite_for_gate": "run the one-time setup in deploy/wsl/fuzz/README.md (root apt g++ libc6-dev, rustup toolchain install nightly-2026-12-12, cargo install cargo-fuzz 0.13.2 --locked), then check readiness with: wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc 'export PATH=$HOME/.cargo/bin:$PATH; rustup toolchain list | grep -q nightly-2026-12-12 && command -v cargo-fuzz'",
+    "windows_fuzz_smoke_gate_covered_by_this_run": "PARTIAL: the Linux execution evidence now exists and a wired WSL2 gate can report PASS(WSL2); the Windows-GNU host path itself remains BLOCKED and must not be claimed as capable. The lead decides whether to rewire verify.ps1 (mirroring the os-isolation pattern) and update EVIDENCE.md E8.2/E8.3 plus reports/gates.json.",
+    "suggested_evidence_rows": "E8.2 remains true (Windows-GNU host limitation); E8.3 can be superseded by a new row, e.g. 'E8.6: bounded coverage-guided fuzz campaign executed on Linux x86_64 (WSL2 Ubuntu 24.04): 3,812,717 executions / 246 s / 0 crashes; WSL2-not-bare-metal and bounded-time disclosed' with evidence deploy/wsl/fuzz/ and reports/fuzzing.*"
+  },
+  "limitations": [
+    "Bounded campaign, not a proof of absence: 246 s / 3,812,717 executions over two targets is a smoke-scale campaign; no long-running or CI fuzzing, no OSS-Fuzz-style continuous fuzzing",
+    "WSL2 virtualized kernel 6.18.58.1-microsoft-standard-WSL2, not bare-metal Ubuntu 24.04; hardware/kernel differences from a reference CI Linux host are not characterized",
+    "AddressSanitizer only: no UBSan/MSan/TSan, no cargo-careful; std is not ASan-instrumented (cargo-fuzz default, no --build-std)",
+    "Coverage counters cov/ft are libFuzzer edge/feature counters, not source-line coverage; cargo fuzz coverage / llvm-cov was not run",
+    "Bounded input sizes: -max_len 8 KiB (action_proposal) / 16 KiB (policy_toml); the policy_toml harness' own >256 KiB early return and the real 1 MiB load_str limit are not reached by fuzzed inputs",
+    "Corpus provenance: starts from the 3 committed seeds, then fuzzer-generated units stay in /home/axiom/axiom-fuzz-work/corpus (not committed, regenerable, not deduplicated/merged across runs); no dictionary files exist in the repo so -dict was not used",
+    "Single libFuzzer worker per run (28 vCPU available but resource-modest by design); not -fork/-jobs parallel fuzzing",
+    "Fuzzing is randomized: versions/commands/time bounds are pinned but execution counts and corpus differ across re-runs; results are statistical",
+    "Scope is only the two committed parser boundaries (axiom-core action JSON, axiom-policy TOML); no other crate, broker, gateway, network or model path was fuzzed",
+    "The Windows-GNU host remains unable to run libFuzzer/ASan; this run does not change that host fact and does not verify MSVC",
+    "The committed fuzz targets were not modified or improved; any target/harness bug that was not triggered by these runs is out of scope"
+  ],
+  "cleanup": {
+    "wsl_distro": "Ubuntu-24.04 terminated; wsl.exe -l --running reports 'There are no running distributions.'",
+    "fuzz_processes_remaining": 0,
+    "retained_for_reproducibility": "distro registered; nightly-2026-12-12 toolchain, cargo-fuzz 0.13.2, g++ 13.3.0, generated corpus (11,236 units, 45 MB in ~/axiom-fuzz-work) and build cache (330 MB in ~/axiom-fuzz-target) kept",
+    "repo_changes_by_this_subagent": "only deploy/wsl/fuzz/** and reports/fuzzing.json, reports/fuzzing.md (no fuzz/, crates/, scripts/, Cargo.*, EVIDENCE.md or git operations)",
+    "elevation_used": "only the one-time root apt install of g++/libc6-dev; all fuzzing executed as non-root axiom"
+  }
+}

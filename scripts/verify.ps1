@@ -350,21 +350,36 @@ else {
         -UnverifiedReason $(if (-not (Test-Path (Join-Path $Root 'scripts/os_isolation_test.sh'))) { 'isolation test harness not implemented yet (Phase 4)' } else { $null })
 }
 
-$fuzzTool = & $Tool 'cargo-fuzz'
-$fuzzBlocked = $null
 if (-not (Test-Path (Join-Path $Root 'fuzz/Cargo.toml'))) {
-    $fuzzBlocked = 'fuzz targets not implemented'
+    Invoke-Gate -Id 'fuzz-smoke' -Name 'Parser fuzzing (coverage-guided)' -Command 'cargo +nightly fuzz run action_proposal -- -max_total_time=30' `
+        -BlockedReason 'fuzz targets not implemented'
 }
 elseif ($IsWindowsHost) {
-    # Exact host limitation: libfuzzer-sys on Windows targets MSVC (uses
-    # MSVC-only __pragma shims) and rustc ASan is unsupported for
-    # x86_64-pc-windows-gnu; this host has no MSVC linker. Targets are
-    # committed and runnable on Linux/MSVC; see fuzz/README.md.
-    $fuzzBlocked = 'cargo-fuzz runtime unavailable on this host: libfuzzer-sys requires MSVC on Windows and ASan is unsupported for x86_64-pc-windows-gnu (no MSVC linker installed); targets committed and runnable on Linux/MSVC (fuzz/README.md)'
+    # Native Windows-GNU cannot build libFuzzer/ASan (no MSVC linker); prefer
+    # the pinned WSL2 Ubuntu Linux fuzz toolchain when it is set up.
+    $wslFuzzWrapper = Join-Path $Root 'deploy/wsl/fuzz/run-fuzz.sh'
+    $wslFuzzReady = $false
+    if (Test-Path $wslFuzzWrapper) {
+        & wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc 'test -x "$HOME/.cargo/bin/cargo-fuzz" && test -d "$HOME/.rustup/toolchains/nightly-2026-12-12-x86_64-unknown-linux-gnu"' 2>$null | Out-Null
+        $wslFuzzReady = ($LASTEXITCODE -eq 0)
+    }
+    if ($wslFuzzReady) {
+        $wslDrive = $Root.Substring(0, 1).ToLowerInvariant()
+        $wslRoot = '/mnt/' + $wslDrive + ($Root.Substring(2) -replace '\\', '/')
+        $script:WslFuzzPath = $wslRoot + '/deploy/wsl/fuzz/run-fuzz.sh'
+        Invoke-Gate -Id 'fuzz-smoke' -Name 'Parser fuzzing (coverage-guided, WSL2 Ubuntu 24.04 + ASan)' `
+            -Command ('wsl.exe -d Ubuntu-24.04 -u axiom -- env "AXIOM_FUZZ_PLAN=action_proposal=30 policy_toml=30" "AXIOM_FUZZ_EVIDENCE_DIR=/home/axiom/axiom-fuzz-work/gate-evidence" bash ' + $script:WslFuzzPath) `
+            -Action { & wsl.exe -d Ubuntu-24.04 -u axiom -- env 'AXIOM_FUZZ_PLAN=action_proposal=30 policy_toml=30' 'AXIOM_FUZZ_EVIDENCE_DIR=/home/axiom/axiom-fuzz-work/gate-evidence' bash $script:WslFuzzPath }
+    }
+    else {
+        Invoke-Gate -Id 'fuzz-smoke' -Name 'Parser fuzzing (coverage-guided)' -Command 'cargo +nightly fuzz run action_proposal -- -max_total_time=30' `
+            -BlockedReason 'libFuzzer/ASan cannot build natively on this Windows-GNU host (no MSVC linker); WSL2 Ubuntu Linux fuzz toolchain not set up (see deploy/wsl/fuzz/README.md)'
+    }
 }
-Invoke-Gate -Id 'fuzz-smoke' -Name 'Parser fuzzing (coverage-guided)' -Command 'cargo +nightly fuzz run action_proposal -- -max_total_time=30' `
-    -Action { cargo fuzz list } `
-    -BlockedReason $fuzzBlocked
+else {
+    Invoke-Gate -Id 'fuzz-smoke' -Name 'Parser fuzzing (coverage-guided)' -Command 'cargo +nightly fuzz run action_proposal -- -max_total_time=30' `
+        -Action { cargo fuzz list }
+}
 
 Invoke-Gate -Id 'parser-robustness' -Name 'Randomized parser robustness (proptest, 5000 cases)' `
     -Command 'PROPTEST_CASES=5000 cargo test -p axiom-core -p axiom-policy --test properties --locked' `
@@ -394,6 +409,21 @@ Invoke-Gate -Id 'benchmark-ci' -Name 'Repeated-trial benchmarks with 95% confide
     -Action { python scripts/benchmark_ci.py } `
     -UnverifiedReason $(if (-not (Test-Path $benchCiScript)) { 'benchmark CI script missing' } else { $null }) `
     -BlockedReason $(if ((Test-Path $benchCiScript) -and (-not (Test-Path $releaseBinary))) { 'release binary not built (release-build gate)' } elseif ((Test-Path $benchCiScript) -and (-not $pythonTool)) { 'python interpreter unavailable' } else { $null })
+
+$gpuScript = Join-Path $Root 'benchmarks/gpu/run_gpu_validation.ps1'
+$gpuServer = Join-Path $Root 'benchmarks/local_qwen/.cache/llama.cpp-b13171-cuda/extracted/llama-server.exe'
+$gpuModel = Join-Path $Root 'benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf'
+$gpuReady = (Test-Path $gpuScript) -and (Test-Path $gpuServer) -and (Test-Path $gpuModel) -and [bool](& $Tool 'nvidia-smi')
+if ($gpuReady) {
+    Invoke-Gate -Id 'gpu-validation' -Name 'Real CUDA GPU inference validation (RTX 4070 SUPER, llama.cpp CUDA + AXIOM)' `
+        -Command 'benchmarks/gpu/run_gpu_validation.ps1 -SkipDownload -DirectRounds 1 -StrictTrials 1 -JsonOut .tmp/gpu_gate.json -MdOut .tmp/gpu_gate.md' `
+        -Action { & $PowerShellHost -NoProfile -ExecutionPolicy Bypass -File $gpuScript -SkipDownload -DirectRounds 1 -StrictTrials 1 -JsonOut .tmp/gpu_gate.json -MdOut .tmp/gpu_gate.md }
+}
+else {
+    Invoke-Gate -Id 'gpu-validation' -Name 'Real CUDA GPU inference validation (RTX 4070 SUPER, llama.cpp CUDA + AXIOM)' `
+        -Command 'benchmarks/gpu/run_gpu_validation.ps1 -SkipDownload -DirectRounds 1 -StrictTrials 1' `
+        -BlockedReason 'CUDA GPU validation prerequisites not present on this host: needs NVIDIA CUDA driver + nvidia-smi, the official llama.cpp CUDA release cache and the pinned Qwen GGUF (see benchmarks/gpu/README.md)'
+}
 
 $benchScript = Join-Path $Root 'scripts/run_benchmarks.ps1'
 Invoke-Gate -Id 'benchmarks' -Name 'Benchmark suite (kernel + gateway fixture microbenchmarks)' `

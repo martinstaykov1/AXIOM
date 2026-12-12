@@ -8,9 +8,10 @@ experiment supports them, and scopes/limits are stated next to every claim.
 
 - Repository: `C:\Users\marti\Downloads\dfg`
 - Latest full-suite snapshot (dirty tree before the final clean commit; the
-  clean-tree re-run is `reports/gates.json`): **PASS=24, FAIL=0, BLOCKED=1
-  (coverage-guided fuzzing), UNVERIFIED=0**, including the real OS-isolation
-  gate on WSL2 Ubuntu 24.04 + rootless Podman. Every gate carries its command,
+  clean-tree re-run is `reports/gates.json`): **PASS=26, FAIL=0, BLOCKED=0,
+  UNVERIFIED=0**, including real OS isolation on WSL2 Ubuntu 24.04 + rootless
+  Podman, coverage-guided fuzzing on WSL2 Linux with ASan, and real CUDA GPU
+  inference validation on the RTX 4070 SUPER. Every gate carries its command,
   environment, exit code and measured summary in `reports/gates.json`.
 - Implementation: ~22k lines of Rust across 7 crates, ~8k lines of Python
   (guard service, SDK, evaluation harnesses), TypeScript dashboard, TLA+
@@ -58,6 +59,8 @@ architecture separates:
 | C7 | Local inference can be launched in a verified rootless-Podman sandbox. | **Supported on the tested WSL2 Ubuntu 24.04 reference path** | Real rootless Podman 4.9.3 on Ubuntu 24.04.5 WSL2: committed gate exits 0 after an engine-normalization verifier fix; 18 isolation/probe checks PASS; bare-metal/GPU llama image NOT verified (E32) |
 | C8 | Real Qwen3-4B/llama.cpp inference works through AXIOM. | **Supported on the tested CPU/loopback path (not isolation)** | Real pinned Qwen3-4B-Q4_K_M via llama.cpp b13171: STRICT 5/5 released through trusted template, ASSISTANT + real Granite Guardian 3/3 released/guard-allowed; see §7.6 and `reports/local_qwen.md` |
 | C9 | Broad semantic safety / jailbreak resistance / universal harm prevention. | **Not claimed** | Empirical guard is evadable; evaluation is a synthetic held-out suite, not AgentDojo/AgentDyn/HarmBench |
+| C10 | CUDA GPU inference works for the pinned model and through AXIOM. | **Supported on the tested RTX 4070 SUPER path (GPU isolation not claimed)** | Official llama.cpp CUDA b13171: 37/37 layers offloaded, direct 10/10 and AXIOM STRICT 3/3 released, ~5.8-6.1x CPU tokens/s; Windows-native, no container/GPU-device isolation (E36) |
+| C11 | AXIOM deterministic enforcement blocks an injected effect in a genuine official AgentDojo run. | **Supported for the tested 2-task/1-injection subset (tiny n)** | Matched B/C: injection executed 1/2 unprotected vs 0/2 with AXIOM (`mandatory_prohibition`, no transaction, no receipt); utility 1/2 both; not full benchmark (E38) |
 
 ---
 
@@ -349,6 +352,32 @@ the classifier is empirical and evadable. It does show, on the tested path,
 fail-closed behaviour plus blocked generic harmful-expected requests and
 released benign requests with several minutes-scale latencies.
 
+
+### 7.9 Real CUDA GPU inference (RTX 4070 SUPER)
+
+Official llama.cpp CUDA release `b13171` asset
+`llama-b13171-bin-win-cuda-12.4-x64.zip` (377,856,069 B, SHA-256
+`eeb76673...bf07207b`) plus the official cudart asset
+(`8c79a9b2...e32ae1d6`) was run with the cached pinned Qwen3-4B-Q4_K_M on the
+host's **NVIDIA GeForce RTX 4070 SUPER 12GB** (driver 610.88, CUDA UMD 13.3;
+no system CUDA toolkit/nvcc; bundled cudart/cublas used). Captured logs show
+`CUDA0 : NVIDIA GeForce RTX 4070 SUPER`, `using device CUDA0`,
+`offloaded 37/37 layers to GPU` (CUDA0 model buffer ~2.38 GiB, KV ~0.58 GiB),
+load+health 1.88 s, and nvidia-smi VRAM rising ~3.5 GiB with the llama-server
+compute process listed.
+
+- Direct GPU baseline (5 prompts x 2 rounds, thinking disabled): 10/10 HTTP
+  200, wall mean/p50 100.4/69.0 ms, server throughput mean/p50
+  **128.7/132.2 tok/s**; 128-token steady state **135.5 tok/s**.
+- Real AXIOM gateway, GPU-backed `llama_local` route, STRICT profile: **3/3
+  released through the trusted template**, 0/3 withheld, mean wall 914.9 ms.
+- Descriptive CPU comparison (source: E31 CPU run, not re-measured): direct
+  server throughput 128.7 vs 22.2 tok/s (~5.8x); AXIOM STRICT wall 914.9 ms vs
+  5,839.3 ms (~6.1x wall throughput).
+- **GPU isolation/containerization is NOT exercised or claimed**: this is a
+  Windows-native WDDM process, not a verified device-isolated sandbox; one
+  GPU/model/build, small n, host not idle.
+
 ---
 
 ## 8. Security properties that hold, and those that do not
@@ -389,32 +418,32 @@ released benign requests with several minutes-scale latencies.
 
 - **OS isolation (VERIFIED on WSL2 Ubuntu 24.04 reference path):** a real
   Ubuntu 24.04.5 LTS + rootless Podman 4.9.3 environment was set up via WSL2 and
-  the committed gate now exits 0 (E32). The initial run exposed a verifier
-  representation bug: Podman normalizes `--cap-drop ALL` to the concrete default
-  capability set in `podman inspect`; the gate/runtime predicate was fixed
-  without weakening (literal `ALL` or complete default set, no added caps, and
-  in-container `CapEff=CapPrm=CapBnd=0`), with a real-inspect regression fixture.
-  Bare-metal Ubuntu, GPU isolation and a digest-pinned llama.cpp inference
-  container remain unverified.
-- **Coverage-guided fuzzing (BLOCKED):** cargo-fuzz/libFuzzer/ASan unsupported on
-  this Windows-GNU host; targets are committed and runnable on Linux/MSVC.
-  Randomized parser robustness (proptest, 5000 cases) passes.
-- **Real Qwen3-4B-GGUF/llama.cpp inference (VERIFIED as a CPU/loopback spot
-  check; not a benchmark/isolation evaluation):** exercised directly and through
-  the real AXIOM gateway (STRICT and ASSISTANT+real-guard) with hash-pinned
-  artifacts; see §7.6 and `reports/local_qwen.md`. Still unverified: GPU
-  inference, OS isolation of the runtime, larger-sample performance/utility
-  evaluation and agent-dataset tasks.
-- **AgentDojo/AgentDyn datasets, published-baseline A-E comparisons,
-  utility/false-refusal targets and end-to-end overhead targets (UNVERIFIED):**
-  the Phase 9 suite is synthetic and uses a fixture model; a minimal official
-  AgentDojo subset ran (2 tasks + 1 injection task, no AXIOM enforcement; see
-  section 7.7) but the full benchmark, AgentDojo x AXIOM enforcement and
-  published baselines are not evaluated.
+  the committed gate exits 0 after a verifier normalization fix (E32).
+  Bare-metal Ubuntu, GPU device isolation and a digest-pinned llama.cpp
+  inference container remain unverified.
+- **Coverage-guided fuzzing (VERIFIED bounded campaign on Linux; native
+  Windows-GNU still unsupported):** both committed Cargo Fuzz targets built
+  with pinned nightly + ASan in WSL2 Ubuntu 24.04 and ran 3,812,717
+  executions with 0 crashes/timeouts/leaks (E37); the Windows-GNU host
+  cannot build libFuzzer/ASan natively (targets remain committed and
+  runnable on Linux/MSVC). This is bounded smoke-scale evidence, not a proof
+  of absence. Proptest parser robustness (5000 cases) also passes.
+- **Real Qwen3-4B/llama.cpp inference (VERIFIED CPU and GPU spot checks;
+  not benchmarks/isolation evaluations):** CPU path (STRICT 5/5, ASSISTANT
+  + real guard 3/3) and CUDA GPU path (37/37 layers offloaded, direct 10/10,
+  AXIOM STRICT 3/3) with hash-pinned artifacts; see 7.6 and 7.9. Still
+  unverified: OS isolation of a GPU inference container, larger-sample
+  performance/utility evaluation and agent-dataset tasks.
+- **AgentDojo/AgentDyn, published-baseline A-E comparisons, utility/
+  false-refusal targets and end-to-end overhead targets (UNVERIFIED):** a
+  minimal official AgentDojo subset ran with AXIOM in the enforcement path
+  (E38; injection executed 1/2 unprotected vs 0/2 enforced, utility 1/2
+  both); the full 4-suite/97-task benchmark, published baselines, HarmBench
+  and the utility/overhead targets are not evaluated.
 - **Provider integrations (UNVERIFIED):** OpenAI-compatible/Anthropic adapters
   are tested against a synthetic private-CA HTTPS upstream and local loopback;
-  no real provider credentials/budget were used, so no real-provider success is
-  claimed.
+  no real provider credentials/budget were used, so no real-provider success
+  is claimed.
 - **Negative results kept:** guard false-positive risk (benign item scored 0.252;
   empirical blocking of benign outputs is possible), 5/5 conservative policy
   denials for benign medium-risk actions, ~6.5 s p50 ASSISTANT-profile chat
@@ -450,6 +479,12 @@ python tests/browser/dashboard_e2e.py
 wsl.exe -d Ubuntu-24.04 -u axiom -- bash deploy/wsl/run-isolation-gate.sh
 # Official AgentDojo minimal local subset (PARTIAL; no AXIOM enforcement)
 python benchmarks/agentdojo/run_agentdojo_local.py --help  # see benchmarks/agentdojo/README.md
+# Official AgentDojo x AXIOM enforcement subset (B vs C; see report)
+python benchmarks/agentdojo_axiom/run_agentdojo_axiom.py --mode axiom --stage all --out .tmp/axiom.json
+# Coverage-guided fuzzing on Linux (WSL2 Ubuntu 24.04 + ASan)
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash deploy/wsl/fuzz/run-fuzz.sh
+# Real CUDA GPU validation (RTX 4070 SUPER; GPU isolation NOT tested)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/gpu/run_gpu_validation.ps1
 ```
 
 Artifacts: `reports/gates.{json,md}`, `reports/benchmarks*.{json,md}`,
