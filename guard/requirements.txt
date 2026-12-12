@@ -14,7 +14,7 @@
 
 torch==2.14.1+cpu
 transformers==5.20.1
-numpy==2.5.4
+numpy==2.5.5
 
 # Used by the documented pinned-weight fetch (huggingface_hub.snapshot_download);
 # also a transformers dependency.
