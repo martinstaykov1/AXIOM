@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Martin Staykov" }]
 requires-python = ">=3.12"
-dependencies = ["httpx==0.28.1"]
+dependencies = ["httpx==0.29.0"]
 
 [project.urls]
 Homepage = "https://github.com/martinstaykov1/AXIOM"
