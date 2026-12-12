@@ -1,7 +1,7 @@
 
 ==============NVSMI LOG==============
 
-Timestamp                                              : Sat Dec 12 06:47:00 2026
+Timestamp                                              : Sat Dec 12 06:54:02 2026
 Driver Version                                         : 610.88 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]
 CUDA Version                                           : 13.3 [Deprecated; will be removed in CUDA 14.0. Use CUDA UMD Version instead]
 KMD Version                                            : 610.88
@@ -88,7 +88,7 @@ GPU 00000000:01:00.0
         Replays Since Reset                            : 0
         Replay Number Rollovers                        : 0
         Tx Throughput                                  : 0 KB/s
-        Rx Throughput                                  : 0 KB/s
+        Rx Throughput                                  : 48 KB/s
         Atomic Caps Outbound                           : N/A
         Atomic Caps Inbound                            : N/A
     Fan Speed                                          : 0 %
@@ -195,8 +195,8 @@ GPU 00000000:01:00.0
         Memory Current Temp                            : N/A
         Memory Max Operating Temp                      : N/A
     GPU Power Readings
-        Average Power Draw                             : 40.93 W
-        Instantaneous Power Draw                       : 38.19 W
+        Average Power Draw                             : 40.25 W
+        Instantaneous Power Draw                       : 37.93 W
         GPU Ceiling Power Limit
             Current Power Limit                        : 220.00 W
             Requested Power Limit                      : 220.00 W
@@ -289,6 +289,12 @@ GPU 00000000:01:00.0
         Process ID                        : 5788
             Type                          : C+G
             Name                          : C:\Windows\System32\ApplicationFrameHost.exe
+            Used GPU Memory               : Not available in WDDM driver model
+        GPU instance ID                   : N/A
+        Compute instance ID               : N/A
+        Process ID                        : 7224
+            Type                          : C
+            Name                          : C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe
             Used GPU Memory               : Not available in WDDM driver model
         GPU instance ID                   : N/A
         Compute instance ID               : N/A
@@ -397,12 +403,6 @@ GPU 00000000:01:00.0
         Process ID                        : 27300
             Type                          : C+G
             Name                          : C:\Program Files\WindowsApps\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_modules\@oai\sky\bin\windows\swift\x64\codex-computer-use-swift.exe
-            Used GPU Memory               : Not available in WDDM driver model
-        GPU instance ID                   : N/A
-        Compute instance ID               : N/A
-        Process ID                        : 30212
-            Type                          : C
-            Name                          : C:\Users\marti\Downloads\dfg\benchmarks\local_qwen\.cache\llama.cpp-b13171-cuda\extracted\llama-server.exe
             Used GPU Memory               : Not available in WDDM driver model
         GPU instance ID                   : N/A
         Compute instance ID               : N/A

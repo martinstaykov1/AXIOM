@@ -1,4 +1,4 @@
-Sat Dec 12 06:47:00 2026       
+Sat Dec 12 06:54:02 2026       
 +-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 610.88                 KMD Version: 610.88        CUDA UMD Version: 13.3     |
 +-----------------------------------------+------------------------+----------------------+
@@ -19,6 +19,7 @@ Sat Dec 12 06:47:00 2026
 |    0   N/A  N/A            1708    C+G   ...m Files (x86)\Steam\steam.exe      N/A      |
 |    0   N/A  N/A            5184    C+G   ...s\Win64\EpicGamesLauncher.exe      N/A      |
 |    0   N/A  N/A            5788    C+G   ...em32\ApplicationFrameHost.exe      N/A      |
+|    0   N/A  N/A            7224      C   ...da\extracted\llama-server.exe      N/A      |
 |    0   N/A  N/A            8664    C+G   ...indows\System32\ShellHost.exe      N/A      |
 |    0   N/A  N/A            8788    C+G   C:\Windows\explorer.exe               N/A      |
 |    0   N/A  N/A            9284    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
@@ -36,7 +37,6 @@ Sat Dec 12 06:47:00 2026
 |    0   N/A  N/A           22808    C+G   ...ayRenderer-Win64-Shipping.exe      N/A      |
 |    0   N/A  N/A           24732    C+G   ...26wp6bftszj\TranslucentTB.exe      N/A      |
 |    0   N/A  N/A           27300    C+G   ...\codex-computer-use-swift.exe      N/A      |
-|    0   N/A  N/A           30212      C   ...da\extracted\llama-server.exe      N/A      |
 |    0   N/A  N/A           30432    C+G   ... Harness\DeepSeek Harness.exe      N/A      |
 |    0   N/A  N/A           30472    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
 +-----------------------------------------------------------------------------------------+

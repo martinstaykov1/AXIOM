@@ -1,5 +1,5 @@
 {
-    "generated_utc":  "2026-12-12T03:46:59Z",
+    "generated_utc":  "2026-12-12T03:54:01Z",
     "label":  "windows-gpu",
     "repo_root":  "C:\\Users\\marti\\Downloads\\dfg",
     "scope":  "Windows-native CUDA GPU, loopback only. GPU isolation/containerization not exercised and not claimed. Small-sample spot check.",
@@ -59,7 +59,7 @@
                                      ],
                          "command_text":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171-cuda\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 -t 8 --no-webui -lv 4 --host 127.0.0.1 --port 18300",
                          "url":  "http://127.0.0.1:18300",
-                         "pid":  30212,
+                         "pid":  7224,
                          "context":  4096,
                          "threads":  8,
                          "n_gpu_layers":  99,
@@ -75,7 +75,7 @@
                         "python":  "Python 3.12.10",
                         "computer":  "M1",
                         "processor":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
-                        "date_local":  "2026-12-12T06:46:59.6292290+03:00"
+                        "date_local":  "2026-12-12T06:54:01.5802163+03:00"
                     },
     "commands":  [
                      "powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/gpu/run_gpu_validation.ps1 -Port 18300 -Context 4096 -Threads 8 -NGpuLayers 99 -DirectRounds 1 -StrictTrials 1 -MaxTokens 32 -LongMaxTokens 128 -Label windows-gpu",

@@ -1,2 +1,2 @@
 name, driver_version, memory.total [MiB], memory.used [MiB], memory.free [MiB], utilization.gpu [%], temperature.gpu, power.draw [W]
-NVIDIA GeForce RTX 4070 SUPER, 610.88, 12282 MiB, 1064 MiB, 10936 MiB, 20 %, 36, 10.29 W
+NVIDIA GeForce RTX 4070 SUPER, 610.88, 12282 MiB, 1064 MiB, 10936 MiB, 0 %, 35, 8.07 W
