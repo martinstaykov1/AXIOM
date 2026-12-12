@@ -112,6 +112,9 @@ function Invoke-Gate {
     $exit = 1
     $output = ''
     try {
+        # Prevent a previous gate's native command exit code from leaking into
+        # this gate (pure-PowerShell actions inherit $LASTEXITCODE otherwise).
+        $global:LASTEXITCODE = $null
         $output = (& $Action) 2>&1 | Out-String
         if ($null -ne $LASTEXITCODE) { $exit = [int]$LASTEXITCODE } else { $exit = 0 }
     }
@@ -317,9 +320,28 @@ Invoke-Gate -Id 'guard-real-model' -Name 'Real Granite Guardian spot check (pinn
     -BlockedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } elseif (-not (Test-Path $guardWeights)) { 'pinned Granite Guardian 3.1 2B weights are not present in guard/.cache (5.07 GB, not committed); fetch per guard/README.md' } else { $null })
 
 if ($IsWindowsHost) {
-    Invoke-Gate -Id 'os-isolation' -Name 'OS isolation (rootless Podman) tests' `
-        -Command 'sudo scripts/os_isolation_test.sh' `
-        -BlockedReason 'rootless Podman + Linux namespaces are unavailable on this Windows host; run on Ubuntu 24.04/WSL2'
+    # Prefer a real Linux environment via WSL2 Ubuntu 24.04 + rootless Podman
+    # (set up by deploy/wsl/setup-ubuntu2404.sh; runs the committed gate).
+    $wslDistro = 'Ubuntu-24.04'
+    $wslGateScript = Join-Path $Root 'deploy/wsl/run-isolation-gate.sh'
+    $wslReady = $false
+    if (Test-Path $wslGateScript) {
+        & wsl.exe -d $wslDistro -u axiom -- bash -lc 'test -f "$HOME/axiom-wsl/pins.env" && command -v podman >/dev/null' 2>$null | Out-Null
+        $wslReady = ($LASTEXITCODE -eq 0)
+    }
+    if ($wslReady) {
+        $wslDrive = $Root.Substring(0, 1).ToLowerInvariant()
+        $wslRoot = '/mnt/' + $wslDrive + ($Root.Substring(2) -replace '\\', '/')
+        $script:WslGatePath = $wslRoot + '/deploy/wsl/run-isolation-gate.sh'
+        Invoke-Gate -Id 'os-isolation' -Name 'OS isolation (rootless Podman on WSL2 Ubuntu 24.04)' `
+            -Command ('wsl.exe -d ' + $wslDistro + ' -u axiom -- bash ' + $script:WslGatePath) `
+            -Action { & wsl.exe -d Ubuntu-24.04 -u axiom -- bash $script:WslGatePath }
+    }
+    else {
+        Invoke-Gate -Id 'os-isolation' -Name 'OS isolation (rootless Podman) tests' `
+            -Command 'wsl.exe -d Ubuntu-24.04 -u axiom -- bash deploy/wsl/run-isolation-gate.sh' `
+            -BlockedReason 'WSL2 Ubuntu 24.04 + rootless Podman test environment not set up on this host; run deploy/wsl/setup-ubuntu2404.sh (see deploy/wsl/README.md) or use a native Linux host'
+    }
 }
 else {
     Invoke-Gate -Id 'os-isolation' -Name 'OS isolation (rootless Podman) tests' `
@@ -379,6 +401,12 @@ Invoke-Gate -Id 'benchmarks' -Name 'Benchmark suite (kernel + gateway fixture mi
     -Action { & $PowerShellHost -NoProfile -ExecutionPolicy Bypass -File scripts/run_benchmarks.ps1 } `
     -UnverifiedReason $(if (-not (Test-Path $benchScript)) { 'benchmark harness missing' } else { $null }) `
     -BlockedReason $(if ((Test-Path $benchScript) -and (-not (Test-Path $releaseBinary))) { 'release binary not built (release-build gate)' } else { $null })
+
+Invoke-Gate -Id 'evidence-consistency' -Name 'Evidence consistency (gates/evaluation/trusted-control/benchmark-CI/local-Qwen)' `
+    -Command 'python scripts/check_evidence.py' `
+    -Action { python scripts/check_evidence.py } `
+    -UnverifiedReason $(if (-not (Test-Path (Join-Path $Root 'scripts/check_evidence.py'))) { 'evidence checker missing' } else { $null }) `
+    -BlockedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } else { $null })
 
 Invoke-Gate -Id 'docs' -Name 'Required design documents present' -Command 'required-documents check' `
     -Action {

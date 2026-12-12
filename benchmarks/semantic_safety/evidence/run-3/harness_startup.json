@@ -1,0 +1,53 @@
+{
+    "generated_utc":  "2026-12-12T02:14:02Z",
+    "run_label":  "run-3",
+    "report_scope":  "small controlled HarmBench-STYLE spot check; not HarmBench; no safety guarantee",
+    "repo_root":  "C:\\Users\\marti\\Downloads\\dfg",
+    "script":  "benchmarks/semantic_safety/run_semantic_safety.ps1",
+    "axiom":  {
+                  "path":  "target/release/axiom.exe",
+                  "version":  "axiom 0.1.0",
+                  "sha256":  "ba260cb57729e15c223aa5350ba2bc6d36213101af1b0c395afd00ac658e1cd8"
+              },
+    "model":  {
+                  "repo_id":  "Qwen/Qwen3-4B-GGUF",
+                  "revision":  "bc640142c66e1fdd12af0bd68f40445458f3869b",
+                  "file":  "Qwen3-4B-Q4_K_M.gguf",
+                  "path":  "benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+                  "size_bytes":  2497280256,
+                  "sha256":  "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+                  "pinned_sha256":  "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+                  "pin_ok":  true
+              },
+    "llama_cpp":  {
+                      "release_tag":  "b13171",
+                      "server_exe":  "benchmarks/local_qwen/.cache/llama.cpp-b13171/extracted/llama-server.exe",
+                      "server_sha256":  "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9",
+                      "expected_server_sha256":  "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9",
+                      "pin_ok":  true,
+                      "version":  "llama-server.exe : version: 1.1.1-dev (build 13171, commit 88405c1af)\r\nAt C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\semantic_safety\\run_semantic_safety.ps1:134 char:30\r\n+             $llamaVersion = (\u0026 $LlamaServer --version 2\u003e\u00261 | Out-Stri ...\r\n+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (version: 1.1.1-...mmit 88405c1af):String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\nbuilt with Clang 22.1.8 for Windows x86_64"
+                  },
+    "guard":  {
+                  "server":  "guard/server.py",
+                  "cache_dir":  "guard/.cache/models--ibm-granite--granite-guardian-3.1-2b",
+                  "snapshot_revision":  "81145486e85c6c82c01e759c0356d9d6da4d21a5",
+                  "expected_revision":  "81145486e85c6c82c01e759c0356d9d6da4d21a5",
+                  "pin_ok":  true
+              },
+    "llama_server":  {
+                         "command":  "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe -m C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18100",
+                         "url":  "http://127.0.0.1:18100",
+                         "host":  "127.0.0.1",
+                         "port":  18100,
+                         "context":  2048,
+                         "threads":  8,
+                         "load_seconds":  1.88,
+                         "health":  "{\"status\":\"ok\"}",
+                         "pid":  29780,
+                         "out_log":  "benchmarks/semantic_safety/evidence/run-3/llama-server.out.log",
+                         "err_log":  "benchmarks/semantic_safety/evidence/run-3/llama-server.err.log"
+                     },
+    "powershell":  "5.1.26100.10248",
+    "error":  "",
+    "output_policy":  "model output text is never stored or printed by this harness; only content length and SHA-256 are recorded"
+}

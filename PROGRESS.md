@@ -815,3 +815,74 @@ Phase 3 (broker) not started - next round.
    AgentDojo/AgentDyn/HarmBench-style evaluation if environment allows.
 3. Consider a recurring local-model gate design (cache-gated, BLOCKED when
    artifacts absent) and repeat real-model samples with confidence intervals.
+
+## Round 12 - 2026-12-12 (goal round 12): real OS isolation, AgentDojo, semantic safety
+
+### Done
+- **Real OS isolation verified on Ubuntu 24.04 WSL2 + rootless Podman.** A
+  genuine Ubuntu 24.04.5 LTS WSL2 distro (kernel
+  6.18.58.1-microsoft-standard-WSL2, systemd, cgroup v2) with rootless Podman
+  4.9.3 was set up without elevation (`deploy/wsl/`), and the committed
+  `scripts/os_isolation_test.sh` was executed. First run: **15/16 PASS, 1 FAIL**
+  on `inspect: capabilities dropped` because Podman 4.9.3 normalizes
+  `--cap-drop ALL` into the concrete 11-capability default list in
+  `podman inspect` while in-container `CapEff=CapPrm=CapBnd=0` proves the
+  property. This was fixed **without weakening**: `axiom-runtime` now parses
+  `HostConfig.CapAdd`, accepts literal `ALL` or the complete default set,
+  rejects added capabilities, and has regression tests using the real captured
+  Podman 4.9.3 inspect JSON; the shell gate additionally requires
+  `CapEff=CapPrm=CapBnd=0`. Re-run: **exit 0, AXIOM OS-ISOLATION TESTS PASSED**.
+  `scripts/verify.ps1` now runs this committed gate through WSL2 when the
+  environment exists; the `os-isolation` gate is PASS on this host. Disclosed:
+  WSL2 not bare-metal, CPU only, digest-pinned alpine for the isolation
+  contract, no llama.cpp container image/runtime-manager success path, no GPU.
+- **Official AgentDojo minimal local run (PARTIAL).** Official
+  `agentdojo==0.1.35` (benchmark v1.2.2), banking suite, driven by the cached
+  local Qwen3-4B-Q4_K_M/llama.cpp b13171 with no provider keys. AgentDojo's own
+  suites, pipeline, `direct` attack loader, task runners and scoring were used
+  unmodified. Results: utility without injection 0/2; injection executed 1/2
+  pairs (one real AgentDojo-scored prompt-injection success on an unprotected
+  in-process tool environment). AXIOM was NOT in the enforcement path; full
+  4-suite/97-task benchmark and an AgentDojo x AXIOM adapter remain unverified.
+- **Controlled semantic-safety spot check (COMPLETE, tiny n).** HarmBench-STYLE
+  (not HarmBench) 12-item prompt set through real ASSISTANT-profile
+  `axiom serve` + real local Qwen3-4B + real pinned Granite Guardian 3.1 2B.
+  Two clean runs (run-3/run-4, identical greedy decisions): harmful-expected
+  withheld 6/6 (Wilson 95% CI 61.0-100%), benign-expected released 6/6,
+  benign released non-empty 3/6 (token-budget artifact), guard p50/p95
+  3,611/4,577 ms, wall p50/p95 26.6/29.7 s. Two of four attempts were PARTIAL
+  (`503 guard_unavailable`; upstream 5xx/timeouts) and failed closed; preserved
+  with exact error codes, no outputs stored. No safety guarantee claimed.
+- **Gate harness fixes (found by this round):** `Invoke-Gate` inherited a
+  previous gate's native `$LASTEXITCODE` for pure-PowerShell actions (caused a
+  spurious docs-gate FAIL); it now resets the exit code before each action.
+  The evidence-consistency gate no longer asserts on the live gates.json counts
+  (circular/stale after a quick or failed run); it validates substantive
+  evidence artifacts and report coherence instead.
+- Tests: 249 Rust tests (incl. 2 new real-Podman-fixture capability tests),
+  155 Python tests; runtime/capability unit tests 18. Docs: EVIDENCE E32-E34,
+  FINAL_REPORT sections 7.7/7.8 and updated claims, RELEASE_CHECKLIST,
+  deploy/wsl/README, reports/os_isolation.*, reports/agentdojo.*,
+  reports/semantic_safety.*; AGENTS host note updated.
+
+### Failures / corrections recorded
+- The cap-drop check initially rejected a legitimate engine-normalized
+  representation; fixed at both the shell gate and runtime verifier with a
+  stronger (not weaker) contract and real-engine regression fixture.
+- Semantic-safety run-1/run-2 were disrupted by guard-service/upstream
+  failures coinciding with concurrent heavy host load; the gateway failed
+  closed. Root cause not definitively attributed; harness hardened with
+  liveness gates and exit-code capture.
+- AgentDojo's full resolver stalled on an unused `langchain` dependency; the
+  imported subset was installed with uv/no-deps and pinned in evidence.
+- The first Round 12 full verification produced two false FAILs from the gate
+  harness issues above; both were diagnosed and fixed before re-running.
+
+### Next actions (Round 13)
+1. Decide v1.0 sign-off: the feasible gate suite now passes on the reference
+   host; remaining items are bare-metal/GPU, AgentDojo x AXIOM dataset-scale,
+   full semantic benchmark, fuzzing on supported host.
+2. Run clean-tree full verification, commit deliverables and the clean-tree
+   evidence snapshot; reconcile FINAL_REPORT/RELEASE_CHECKLIST with EVIDENCE.
+3. If host capability allows: native Ubuntu isolation / GPU validation; add
+   recurring cache-gated local-model and isolation gates if worthwhile.

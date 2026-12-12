@@ -10,13 +10,14 @@
 > Current status: **Phases 0-3 DONE; formal verification DONE for the bounded
 > design; Phases 4-8 DONE; Phase 9 CORE DONE; trusted-control channel DONE
 > (explicit operator opt-in, audited, authority unchanged; probe 19/19).**
-> 247 Rust tests, 155 Python tests, dashboard browser E2E 31/31, full gate suite
-> PASS=21 FAIL=0 BLOCKED=2 UNVERIFIED=0. The previously disclosed conservative
-> availability cost is now addressable by an explicit trust decision rather
-> than by weakening the default. The empirical guard still adds ~6.5 s p50 chat
-> latency on CPU. Next: Phase 10 performance engineering (repeated trials/CI,
-> durability floor) + final scientific report; real-model/AgentDojo/HarmBench
-> validation remains UNVERIFIED/BLOCKED absent a Linux/weights environment.
+> 249 Rust tests, 155 Python tests, dashboard browser E2E 31/31; full gate
+> suite includes the real OS-isolation gate on WSL2 Ubuntu 24.04 + rootless
+> Podman (after a verifier-normalization fix) and the real local
+> Qwen3-4B/llama.cpp path; only coverage-guided fuzzing remains BLOCKED on this
+> host. A minimal official AgentDojo subset ran (PARTIAL, no AXIOM enforcement).
+> The guarded ASSISTANT profile still costs ~1.4-2.2 s per classifier call
+> (~6.5 s p50 chat). Next: bare-metal/GPU and AgentDojo-x-AXIOM dataset-scale
+> evaluation, fuzzing on a supported host, and v1.0 sign-off.
 
 ## Global targets (hypotheses, not claims)
 

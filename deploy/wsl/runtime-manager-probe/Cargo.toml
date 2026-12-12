@@ -1,0 +1,11 @@
+[package]
+name = "axiom-runtime-probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# __AXIOM_REPO__ is replaced with the WSL path of the AXIOM checkout by
+# deploy/wsl/run-runtime-probe.sh before `cargo build`.
+[dependencies]
+axiom-runtime = { path = "__AXIOM_REPO__/crates/axiom-runtime" }
+serde_json = "=1.0.157"

@@ -24,6 +24,8 @@ pub struct ContainerInspection {
     pub privileged: bool,
     /// Dropped capabilities.
     pub cap_drop: Vec<String>,
+    /// Explicitly added capabilities (must be empty for CPU reference mode).
+    pub cap_add: Vec<String>,
     /// Security options (`no-new-privileges`, `seccomp=...` required).
     pub security_opts: Vec<String>,
     /// PID limit.
@@ -173,6 +175,7 @@ pub fn parse_inspection(bytes: &[u8]) -> Result<ContainerInspection, RuntimeErro
         readonly_rootfs: bool_field(host, "ReadonlyRootfs")?,
         privileged: bool_field(host, "Privileged")?,
         cap_drop: string_array(host, "CapDrop"),
+        cap_add: string_array(host, "CapAdd"),
         security_opts: string_array(host, "SecurityOpt"),
         pids_limit: i64_field(host, "PidsLimit")?,
         memory: i64_field(host, "Memory")?,
@@ -183,6 +186,46 @@ pub fn parse_inspection(bytes: &[u8]) -> Result<ContainerInspection, RuntimeErro
         device_count,
         env_names,
     })
+}
+
+/// The default Linux capability set a container would receive if capabilities
+/// were not dropped. Podman normalizes `--cap-drop ALL` into this concrete set
+/// in `podman inspect` (observed with rootless and rootful Podman 4.9.3), while
+/// some engines report the literal token `ALL`.
+const DEFAULT_CAPABILITY_DROP_SET: [&str; 11] = [
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT",
+];
+
+fn normalize_capability(name: &str) -> String {
+    let upper = name.trim().to_ascii_uppercase();
+    upper.strip_prefix("CAP_").unwrap_or(&upper).to_string()
+}
+
+/// Capabilities are fully dropped iff no capability is explicitly added and the
+/// engine either reports the literal `ALL` token or the complete default
+/// capability set. An incomplete/default-subset drop is rejected.
+fn capabilities_fully_dropped(cap_drop: &[String], cap_add: &[String]) -> bool {
+    if !cap_add.is_empty() {
+        return false;
+    }
+    let dropped: std::collections::BTreeSet<String> = cap_drop
+        .iter()
+        .map(|cap| normalize_capability(cap))
+        .collect();
+    dropped.contains("ALL")
+        || DEFAULT_CAPABILITY_DROP_SET
+            .iter()
+            .all(|capability| dropped.contains(*capability))
 }
 
 /// Verify an inspection against the requested sandbox specification.
@@ -208,11 +251,7 @@ pub fn verify_inspection(
     if inspection.privileged {
         return Err(RuntimeError::IsolationViolation("container is privileged"));
     }
-    if !inspection
-        .cap_drop
-        .iter()
-        .any(|capability| capability.eq_ignore_ascii_case("ALL"))
-    {
+    if !capabilities_fully_dropped(&inspection.cap_drop, &inspection.cap_add) {
         return Err(RuntimeError::IsolationViolation(
             "capabilities are not fully dropped",
         ));
@@ -457,6 +496,53 @@ mod tests {
                 "violation not detected: {name}"
             );
         }
+    }
+
+    #[test]
+    fn real_podman_4_9_3_normalized_cap_drop_is_accepted() {
+        // Captured from a real rootless Podman 4.9.3 (Ubuntu 24.04 WSL2) run of
+        // the runtime's isolation contract; `--cap-drop ALL` is normalized by
+        // the engine into the concrete default set in `podman inspect`.
+        let fixture = include_str!("../tests/fixtures/podman-4.9.3-inspect.json");
+        let inspection = parse_inspection(fixture.as_bytes()).expect("real fixture parses");
+        assert_eq!(
+            inspection.cap_drop,
+            [
+                "CAP_CHOWN",
+                "CAP_DAC_OVERRIDE",
+                "CAP_FOWNER",
+                "CAP_FSETID",
+                "CAP_KILL",
+                "CAP_NET_BIND_SERVICE",
+                "CAP_SETFCAP",
+                "CAP_SETGID",
+                "CAP_SETPCAP",
+                "CAP_SETUID",
+                "CAP_SYS_CHROOT"
+            ]
+        );
+        assert!(inspection.cap_add.is_empty());
+        assert!(capabilities_fully_dropped(
+            &inspection.cap_drop,
+            &inspection.cap_add
+        ));
+    }
+
+    #[test]
+    fn capability_predicate_rejects_added_or_incomplete_drops() {
+        assert!(capabilities_fully_dropped(&["ALL".to_string()], &[]));
+        // Missing any default capability is an incomplete drop.
+        assert!(!capabilities_fully_dropped(
+            &["CAP_CHOWN".to_string(), "CAP_SETUID".to_string()],
+            &[]
+        ));
+        // An explicitly added capability invalidates the drop even if the full
+        // default set is dropped.
+        assert!(!capabilities_fully_dropped(
+            &["ALL".to_string()],
+            &["CAP_NET_RAW".to_string()]
+        ));
+        assert!(!capabilities_fully_dropped(&[], &[]));
     }
 
     #[test]

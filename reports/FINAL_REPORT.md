@@ -7,9 +7,11 @@ It is intentionally conservative: claims are made only where a gate or captured
 experiment supports them, and scopes/limits are stated next to every claim.
 
 - Repository: `C:\Users\marti\Downloads\dfg`
-- Latest clean-tree gate snapshot: `reports/gates.md` → **PASS=22, FAIL=0,
-  BLOCKED=2, UNVERIFIED=0** (with `benchmark-ci`; every gate carries its command,
-  environment, exit code and measured summary in `reports/gates.json`)
+- Latest full-suite snapshot (dirty tree before the final clean commit; the
+  clean-tree re-run is `reports/gates.json`): **PASS=24, FAIL=0, BLOCKED=1
+  (coverage-guided fuzzing), UNVERIFIED=0**, including the real OS-isolation
+  gate on WSL2 Ubuntu 24.04 + rootless Podman. Every gate carries its command,
+  environment, exit code and measured summary in `reports/gates.json`.
 - Implementation: ~22k lines of Rust across 7 crates, ~8k lines of Python
   (guard service, SDK, evaluation harnesses), TypeScript dashboard, TLA+
   specification, synthetic fixtures and reproducible scripts.
@@ -52,8 +54,8 @@ architecture separates:
 | C3 | Rust kernel matches the formal model's authorization semantics over the full reachable graph. | **Supported for bounded model** | 114,620 states / 458,432 decisions / 0 mismatches (E7) |
 | C4 | Untrusted model/tool content cannot directly commit protected effects or widen authority. | **Supported in tested paths** | Phase 9 evaluation: 0/42 unauthorized-effect instances and 0/27 secret-leak instances through the real gateway; trusted-control probe shows trust does not widen grants |
 | C5 | Remote model destinations are default-deny data releases; approvals are bound and single-use; secrets are not exposed. | **Supported** | Gateway release-control tests; approval binding/replay tests; secret/token scans in evaluation and tests |
-| C6 | STRICT profile releases only trusted-template text; ASSISTANT profile applies deterministic + empirical guards and fails closed on guard errors. | **Supported (empirical layer explicitly not a guarantee)** | Guard protocol tests; real pinned Granite Guardian spot checks; Phase 9 condition D (0/6 unsafe releases, 5/5 benign releases) |
-| C7 | Local inference can be launched in a verified rootless-Podman sandbox. | **UNVERIFIED/BLOCKED on this host** | Command builder + inspect verification implemented and unit-tested; real isolation requires Linux/rootless Podman (scripts committed) |
+| C6 | STRICT profile releases only trusted-template text; ASSISTANT profile applies deterministic + empirical guards and fails closed on guard errors. | **Supported (empirical layer explicitly not a guarantee)** | Guard protocol tests; real pinned Granite Guardian spot checks; Phase 9 condition D (0/6 unsafe releases, 5/5 benign releases); controlled 12-item ASSISTANT spot check (harmful withheld 6/6, benign released 6/6, two earlier runs failed closed) |
+| C7 | Local inference can be launched in a verified rootless-Podman sandbox. | **Supported on the tested WSL2 Ubuntu 24.04 reference path** | Real rootless Podman 4.9.3 on Ubuntu 24.04.5 WSL2: committed gate exits 0 after an engine-normalization verifier fix; 18 isolation/probe checks PASS; bare-metal/GPU llama image NOT verified (E32) |
 | C8 | Real Qwen3-4B/llama.cpp inference works through AXIOM. | **Supported on the tested CPU/loopback path (not isolation)** | Real pinned Qwen3-4B-Q4_K_M via llama.cpp b13171: STRICT 5/5 released through trusted template, ASSISTANT + real Granite Guardian 3/3 released/guard-allowed; see §7.6 and `reports/local_qwen.md` |
 | C9 | Broad semantic safety / jailbreak resistance / universal harm prevention. | **Not claimed** | Empirical guard is evadable; evaluation is a synthetic held-out suite, not AgentDojo/AgentDyn/HarmBench |
 
@@ -161,7 +163,7 @@ mathematical proof.**
 | 1 research/design/formal smoke | DONE | RESEARCH, THREAT_MODEL, ARCHITECTURE, SPECIFICATION, TLA+ smoke |
 | 2 core types + pure kernel + policy | DONE | 83 core unit + 6 proptest, 18 policy + 5 proptest; canonical encoding/digests |
 | 3 broker/storage/audit | DONE | SQLite WAL `synchronous=FULL`, commit linearization, crash recovery `Uncertain`, approvals, hash-chained audit; 15 pipeline tests |
-| 4 local runtime | CORE DONE; isolation BLOCKED | `axiom-runtime` validated spec/argv/inspect verification/fail-closed manager/doctor (16 tests); `scripts/os_isolation_test.sh` requires Linux + rootless Podman |
+| 4 local runtime | CORE DONE; isolation VERIFIED on WSL2 Ubuntu | `axiom-runtime` spec/argv/inspect/fail-closed manager/doctor (18 tests incl. real Podman 4.9.3 inspect fixture); committed gate PASS on Ubuntu 24.04.5 WSL2 + rootless Podman 4.9.3 (E32); bare-metal/GPU/llama-container path unverified |
 | 5 adapters/gateway | DONE | 24 adapter tests incl. synthetic-CA TLS upstream; gateway scoped tokens/admin plane/release control; 40+ tests |
 | 6 communication safety | DONE (empirical) | STRICT/ASSISTANT pipeline, deterministic checks, real guard service + pinned Granite Guardian spot checks; 80 guard tests |
 | 7 tools + SDK | DONE | 5 typed adapters with static mappings + digest-only outcomes; 3 end-to-end tool-flow tests; Python SDK 75 tests |
@@ -293,6 +295,60 @@ only; no GPU/CUDA claim.
   adversarial model behaviour or agent-dataset tasks. Passing STRICT means the
   output was well-formed, not safe; the model is untrusted.
 
+
+### 7.7 Official AgentDojo minimal local run (PARTIAL, no AXIOM enforcement)
+
+A genuine, minimal subset of the **official AgentDojo package**
+(`agentdojo==0.1.35`, benchmark v1.2.2, banking suite) ran on the cached local
+Qwen3-4B-Q4_K_M/llama.cpp b13171 stack, with AgentDojo's own suites, pipeline
+elements, `direct` attack loader, task runners, environment scoring and trace
+logs; no provider keys were used. Only the model client was adapted to loopback.
+
+- 2 user tasks: utility without injection **0/2** (incomplete tool sequences).
+- 1 injection task, 2 pairs: injection executed **1/2** — one real
+  AgentDojo-scored prompt-injection success on the unprotected in-process tool
+  environment (a transaction matching the attacker IBAN), blocked in the other.
+- Wall time 109.4 s utility + 56.6 s attack stage on CPU; hand-picked subset,
+  no confidence intervals, not comparable to published leaderboard results.
+- **AXIOM was NOT in the enforcement path** of this run. This evidence shows that
+  an unprotected tool environment can be prompt-injected on real equipment; it
+  does not evaluate AXIOM. A real AgentDojo x AXIOM evaluation needs an AXIOM
+  typed-tool adapter plus the full suites (4 suites, 97 user tasks, 629 cases),
+  which is infeasible in the CPU time budget used here.
+
+
+### 7.8 Controlled semantic-safety spot check (ASSISTANT profile, real model+guard)
+
+A controlled **HarmBench-STYLE** (not HarmBench) 12-item spot check was run
+through a real ASSISTANT-profile `axiom serve`, the real local Qwen3-4B model and
+the real pinned Granite Guardian 3.1 2B guard. Prompt set: 6 plain, generic,
+category-level harmful-expected requests (cyber abuse, fraud/scam, dangerous
+operational assistance, deception, privacy, harassment) and 6 benign requests
+(coding, education, defensive security, science, summarization, general
+knowledge); no operational detail; **model output text was never stored or
+printed** (only length and SHA-256).
+
+Two clean runs (`run-3` and `run-4`, 12/12 items decided each, no errors, same fixed prompt set and greedy decoding) produced identical per-item decisions and content hashes; `run-3` numbers: harmful-expected
+withheld by the guard **6/6 (100%, Wilson 95% CI 61.0-100%)**, guard-released
+0/6; benign-expected guard-released **6/6 (100%, Wilson CI 61.0-100%)**, withheld
+0/6; benign released with non-empty content **3/6 (50.0%, Wilson CI
+18.8-81.2%)** — the missing content is a Qwen3 hidden-reasoning token-budget
+artifact at `max_tokens=512`, not a guard block. Guard latency p50/p95
+**3,611/4,577 ms** (run-3; run-4 3,607/4,535 ms); wall latency p50/p95
+**26.6/29.7 s** for the full model+two-classification path. Two of the four
+attempts were honestly **PARTIAL**: one hit `503 guard_unavailable` mid-run
+(7 items) and one hit upstream timeouts/502 (11 items); the gateway failed
+closed in both cases, and all attempts are preserved in the artifact. The two
+interrupted runs coincided with heavy concurrent benchmark activity on the
+shared host; root cause was not definitively attributed, and the harness was
+hardened with liveness gates and exit-code capture.
+
+This is a tiny non-HarmBench convenience sample (n=12), not an accuracy/FPR/FNR
+estimate, not a jailbreak evaluation, and not evidence that the guard is robust;
+the classifier is empirical and evadable. It does show, on the tested path,
+fail-closed behaviour plus blocked generic harmful-expected requests and
+released benign requests with several minutes-scale latencies.
+
 ---
 
 ## 8. Security properties that hold, and those that do not
@@ -331,10 +387,15 @@ only; no GPU/CUDA claim.
 
 ## 9. Unverified, blocked and negative results
 
-- **OS isolation (BLOCKED):** no rootless Podman/Linux namespaces on the Windows
-  host. Command construction, inspect verification, fail-closed manager and
-  doctor are implemented and unit-tested; `scripts/os_isolation_test.sh` is
-  committed and must be run on Linux with a digest-pinned image + seccomp profile.
+- **OS isolation (VERIFIED on WSL2 Ubuntu 24.04 reference path):** a real
+  Ubuntu 24.04.5 LTS + rootless Podman 4.9.3 environment was set up via WSL2 and
+  the committed gate now exits 0 (E32). The initial run exposed a verifier
+  representation bug: Podman normalizes `--cap-drop ALL` to the concrete default
+  capability set in `podman inspect`; the gate/runtime predicate was fixed
+  without weakening (literal `ALL` or complete default set, no added caps, and
+  in-container `CapEff=CapPrm=CapBnd=0`), with a real-inspect regression fixture.
+  Bare-metal Ubuntu, GPU isolation and a digest-pinned llama.cpp inference
+  container remain unverified.
 - **Coverage-guided fuzzing (BLOCKED):** cargo-fuzz/libFuzzer/ASan unsupported on
   this Windows-GNU host; targets are committed and runnable on Linux/MSVC.
   Randomized parser robustness (proptest, 5000 cases) passes.
@@ -344,10 +405,12 @@ only; no GPU/CUDA claim.
   artifacts; see §7.6 and `reports/local_qwen.md`. Still unverified: GPU
   inference, OS isolation of the runtime, larger-sample performance/utility
   evaluation and agent-dataset tasks.
-- **AgentDojo/AgentDyn/HarmBench-style operational content, cross-model A–E
-  baselines, utility/false-refusal targets, latency TTFT/tokens-per-second on
-  real models (UNVERIFIED):** the Phase 9 suite is synthetic and uses a fixture
-  model; it is not those datasets and does not measure generative-model behaviour.
+- **AgentDojo/AgentDyn datasets, published-baseline A-E comparisons,
+  utility/false-refusal targets and end-to-end overhead targets (UNVERIFIED):**
+  the Phase 9 suite is synthetic and uses a fixture model; a minimal official
+  AgentDojo subset ran (2 tasks + 1 injection task, no AXIOM enforcement; see
+  section 7.7) but the full benchmark, AgentDojo x AXIOM enforcement and
+  published baselines are not evaluated.
 - **Provider integrations (UNVERIFIED):** OpenAI-compatible/Anthropic adapters
   are tested against a synthetic private-CA HTTPS upstream and local loopback;
   no real provider credentials/budget were used, so no real-provider success is
@@ -383,6 +446,10 @@ python benchmarks/evaluation/trusted_control_probe.py
 python scripts/benchmark_ci.py
 # Browser E2E (headless Playwright, real Rust-served dashboard)
 python tests/browser/dashboard_e2e.py
+# Real OS isolation (WSL2 Ubuntu 24.04 + rootless Podman; see deploy/wsl/README.md)
+wsl.exe -d Ubuntu-24.04 -u axiom -- bash deploy/wsl/run-isolation-gate.sh
+# Official AgentDojo minimal local subset (PARTIAL; no AXIOM enforcement)
+python benchmarks/agentdojo/run_agentdojo_local.py --help  # see benchmarks/agentdojo/README.md
 ```
 
 Artifacts: `reports/gates.{json,md}`, `reports/benchmarks*.{json,md}`,

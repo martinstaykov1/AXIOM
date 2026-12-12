@@ -103,11 +103,29 @@ except Exception as exc:  # noqa: BLE001 - reporting only
 host = container.get("HostConfig", {})
 config = container.get("Config", {})
 failures = []
+
+def _cap(name):
+    value = str(name).strip().upper()
+    return value[4:] if value.startswith("CAP_") else value
+
+# Podman normalizes `--cap-drop ALL` into the concrete default-capability set
+# in `podman inspect` (observed with Podman 4.9.3, rootless and rootful), while
+# older/other engines may report the literal token `ALL`. Accept either form
+# only when the full default set is dropped AND no capabilities are added; the
+# in-container probe additionally requires CapEff=CapPrm=CapBnd=0.
+DEFAULT_CAP_DROP = frozenset({
+    "CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID", "KILL", "NET_BIND_SERVICE",
+    "SETFCAP", "SETGID", "SETPCAP", "SETUID", "SYS_CHROOT",
+})
+_dropped = {_cap(c) for c in host.get("CapDrop") or []}
+_added = {_cap(c) for c in host.get("CapAdd") or []}
+_caps_ok = not _added and ("ALL" in _dropped or DEFAULT_CAP_DROP.issubset(_dropped))
 checks = {
     "network mode none": host.get("NetworkMode") == "none",
     "read-only rootfs": host.get("ReadonlyRootfs") is True,
     "not privileged": host.get("Privileged") is False,
-    "capabilities dropped": any(str(c).upper() == "ALL" for c in host.get("CapDrop") or []),
+    "capabilities dropped": _caps_ok,
+    "no capabilities added": not _added,
     "no-new-privileges": any("no-new-privileges" in str(o).lower() for o in host.get("SecurityOpt") or []),
     "seccomp applied": any(str(o).lower().startswith("seccomp=") for o in host.get("SecurityOpt") or []),
     "pids limit": host.get("PidsLimit") == int(pids),
@@ -150,7 +168,11 @@ uid="$(id -u)"; [ "$uid" -ne 0 ] || { echo "uid-is-root"; exit 1; }
 [ ! -e /dev/kvm ] && [ ! -e /dev/mem ] || { echo "device-present"; exit 1; }
 if grep -qE "^Seccomp:.*[[:space:]]2$" /proc/self/status 2>/dev/null; then :; else [ "$(grep \"^Seccomp:\" /proc/self/status 2>/dev/null | awk \"{print \\$2}\")" = "2" ] || { echo "seccomp-not-active"; exit 1; }; fi
 CAPEFF="$(grep "^CapEff:" /proc/self/status | awk "{print \$2}")"
+CAPPRM="$(grep "^CapPrm:" /proc/self/status | awk "{print \$2}")"
+CAPBND="$(grep "^CapBnd:" /proc/self/status | awk "{print \$2}")"
 [ "$CAPEFF" = "0000000000000000" ] || { echo "capabilities-present"; exit 1; }
+[ "$CAPPRM" = "0000000000000000" ] || { echo "capabilities-permitted-present"; exit 1; }
+[ "$CAPBND" = "0000000000000000" ] || { echo "capabilities-bounding-present"; exit 1; }
 echo "probes-ok"'
 PROBE_OUT="$(podman exec "$CONTAINER_NAME" sh -c "$PROBE_SCRIPT" 2>&1 || true)"
 if [[ "$PROBE_OUT" == *"probes-ok"* ]]; then

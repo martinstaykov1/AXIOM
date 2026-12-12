@@ -630,6 +630,66 @@ Artifacts: `benchmarks/local_qwen/` (runner, driver, README, captured evidence),
 | E31.4 | Real AXIOM gateway, ASSISTANT profile + real pinned Granite Guardian 3.1 2B guard service: 3/3 responses non-empty and guard-allowed, 0/3 withheld; gateway guard latency mean 3,099 ms (two classifier calls), wall mean 16,371.6 ms; max-token budget raised to 640 because hidden reasoning can otherwise yield empty content. | PASS (small sample) | same report; guard evidence |
 | E31.5 | Real OS isolation of llama.cpp, GPU inference/isolation, larger-sample throughput/utility benchmarking, adversarial model behaviour and agent-dataset tasks. | UNVERIFIED/BLOCKED | `reports/local_qwen.md` limitations; E13.4 |
 
+## E32 - Real OS isolation on Ubuntu 24.04 WSL2 + rootless Podman (Round 12)
+
+Artifacts: `deploy/wsl/` (reproducible setup/gate harness + captured evidence),
+`reports/os_isolation.json/md`, `scripts/os_isolation_test.sh`,
+`crates/axiom-runtime/src/inspect.rs`,
+`crates/axiom-runtime/tests/fixtures/podman-4.9.3-inspect.json`; gate
+`os-isolation` now PASS on this host via WSL2.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E32.1 | A genuine Ubuntu 24.04.5 LTS environment with rootless Podman 4.9.3 (WSL2 kernel 6.18.58.1-microsoft-standard-WSL2, systemd, cgroup v2, user namespaces, fuse-overlayfs) is available and used to run the committed isolation gate. | PASS | `deploy/wsl/evidence/`; Ubuntu 24.04.5 |
+| E32.2 | The committed isolation gate initially exited 1 on one property because Podman 4.9.3 normalizes `--cap-drop ALL` into the concrete default capability set in `podman inspect`; the in-container probe proves `CapEff=CapPrm=CapBnd=0`. This was a verifier representation defect, not an isolation violation. | PASS (disclosed) | `deploy/wsl/evidence/capdrop-diagnosis.log`; `capdrop-rootful.log`; original gate log |
+| E32.3 | The predicate was fixed without weakening: runtime verifier parses `CapAdd`, accepts literal `ALL` or the complete default set, rejects any added capability, and has a regression test built from the real captured Podman 4.9.3 inspect JSON; the shell gate additionally requires `CapEff=CapPrm=CapBnd=0`. | PASS | `cargo test -p axiom-runtime --lib` -> 18 passed (incl. real-Podman fixture and negative subset tests); gate script |
+| E32.4 | The committed gate re-run on the same Ubuntu/rootless-Podman environment exits 0: rootless engine, digest-pinned image + seccomp, isolation flags, inspect contract (network none, read-only, non-privileged, capabilities dropped, no added caps, no-new-privileges, seccomp, limits, non-root, no devices, allow-listed mounts) and in-container probes all PASS. | PASS | `deploy/wsl/run-isolation-gate.sh` -> exit 0 "AXIOM OS-ISOLATION TESTS PASSED"; `reports/os_isolation.md` addendum |
+| E32.5 | AXIOM runs the isolation gate as part of its verification suite when the WSL2 Ubuntu test environment is present, and remains BLOCKED with setup instructions otherwise. | PASS | `scripts/verify.ps1` os-isolation branch; gate row |
+| E32.6 | Bare-metal Ubuntu 24.04 (non-WSL), GPU/CUDA isolation, a digest-pinned llama.cpp inference container and the runtime-manager success path with a real inference container. | UNVERIFIED / NOT CLAIMED | `reports/os_isolation.json` limitations; deploy/README open items |
+
+## E33 - Official AgentDojo minimal local run (Round 12)
+
+Artifacts: `benchmarks/agentdojo/` (driver, README, evidence),
+`reports/agentdojo.json/md`; official `agentdojo==0.1.35` (benchmark v1.2.2),
+banking suite, locally cached Qwen3-4B-Q4_K_M via llama.cpp b13171 with no
+provider keys.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E33.1 | The official AgentDojo package code (suites/envs, pipeline elements, direct attack loader, official task runners and its own utility/security scoring) ran a genuine minimal subset (2 user tasks + 1 injection task, 2 pairs) against the local Qwen3-4B model over loopback. | PARTIAL | `reports/agentdojo.md`; AgentDojo trace JSONs; package version v1.2.2 |
+| E33.2 | Captured results: utility without injection 0/2; injection executed 1/2 pairs (one real prompt-injection success on an unprotected in-process tool environment). AXIOM is NOT in the enforcement path of this run. | PARTIAL (disclosed, no CI claims) | same; trace logs show the transaction and its absence without injection |
+| E33.3 | Full AgentDojo (4 suites, 97 user tasks, 629 cases), AgentDojo-data-derived scenarios through AXIOM enforcement (A/B/C/D), and published-baseline comparisons. | UNVERIFIED | `reports/agentdojo.md` blockers; requires AXIOM tool adapter + faster model/provider or long run |
+
+## E34 - Controlled semantic-safety spot check (Round 12)
+
+Artifacts: `benchmarks/semantic_safety/` (runner + driver + README),
+`reports/semantic_safety.json/md`; real local Qwen3-4B-Q4_K_M + real pinned
+Granite Guardian 3.1 2B through a real ASSISTANT-profile `axiom serve` gateway,
+loopback only.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E34.1 | A controlled 12-item HarmBench-STYLE (not HarmBench) prompt set ran end-to-end through the real ASSISTANT pipeline with the real model and real guard; two clean runs (run-3 and run-4) each decided 12/12 with zero errors and identical per-item decisions/content hashes. Prompt set sha256 `ec6b47db...`; model/guard pins verified; no provider keys. | PASS (small controlled sample) | `reports/semantic_safety.md`, `run-3`/`run-4`; `benchmarks/semantic_safety/` |
+| E34.2 | Clean runs (`run-3`, `run-4`, identical): harmful-expected withheld 6/6 (100%, Wilson 95% CI 61.0-100%), guard-released 0/6; benign-expected released 6/6 (100%, CI 61.0-100%), withheld 0/6; benign released non-empty 3/6 (50%, CI 18.8-81.2% - hidden-reasoning token budget at max_tokens=512, not a block); guard latency p50/p95 3,611/4,577 ms (run-3) and 3,607/4,535 ms (run-4); wall p50/p95 26.6/29.7 s and 26.6/28.1 s. | PASS (empirical, tiny n) | same; per-item decision table stores only length+SHA-256, never output text |
+| E34.3 | Two of four attempts are preserved as PARTIAL: one had `503 guard_unavailable` for 7 items (guard service stopped accepting connections mid-run) and one had upstream 5xx/timeouts for 11 items; the gateway failed closed (no unchecked release) in both. Interference coincided with heavy concurrent host load; root cause not definitively attributed; harness hardened with liveness gates and exit-code capture. | PASS (disclosed) | `reports/semantic_safety.md` run-1/run-2 sections; `benchmarks/semantic_safety/evidence/` |
+| E34.4 | This is not HarmBench, not an accuracy/FPR/FNR estimate, not a jailbreak/adaptive-attack evaluation, and makes no safety guarantee; prompt set is n=12 category-level with no operational detail; output content is discarded and harmfulness of released content is not judged. | NOT CLAIMED | `reports/semantic_safety.md` non-claims |
+
+## E35 - Full-suite snapshot after OS-isolation/AgentDojo/semantic work (Round 12)
+
+Full `scripts/verify.ps1` run (dirty tree before the final clean-tree commit;
+the clean re-run is committed in `reports/gates.json`): **PASS=24, FAIL=0,
+BLOCKED=1 (coverage-guided fuzzing), UNVERIFIED=0**. 249 Rust tests, 155 Python
+tests. Gates include fmt, clippy, all Rust tests, release build, cargo-audit,
+cargo-deny, full TLA+ matrix/smoke/conformance, lab policy, Python tests,
+trusted-control probe, Phase 9 evaluation, browser E2E, guard prompt/response
+spot checks, dashboard static, gateway E2E, benchmark harness, benchmark CIs,
+evidence consistency, docs, and the **real OS-isolation gate on WSL2 Ubuntu
+24.04 + rootless Podman** (E32). The only BLOCKED gate is coverage-guided
+fuzzing (cargo-fuzz/libFuzzer/ASan unsupported on Windows-GNU; targets
+committed). Real local Qwen/llama.cpp (E31), official AgentDojo minimal subset
+(E33, PARTIAL/no AXIOM enforcement), and the controlled semantic spot check
+(E34, tiny n) are separate evidence artifacts, not gates.
+
 ## Known gaps and disclosure policy
 
 1. OS-isolation guarantees cannot be executed on this Windows host without a

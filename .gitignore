@@ -69,3 +69,6 @@ benchmarks/evaluation/evidence/
 # Local pinned model weights / llama.cpp binaries (reproducible downloads, not committed)
 benchmarks/local_qwen/.cache/
 benchmarks/local_qwen/.tmp/
+
+# Temporary semantic-safety run directories (may contain local secrets)
+benchmarks/semantic_safety/.tmp/

@@ -1,0 +1,417 @@
+{
+  "report": "os_isolation",
+  "generated_utc": "2026-12-12T02:03:39Z",
+  "subagent": "wsl-isolation",
+  "status": "PASS",
+  "closed_blocked_item": "YES on WSL2 Ubuntu 24.04 reference path; bare-metal Ubuntu/GPU/AXIOM-runtime-manager success path remain unverified",
+  "verdict": "Real Linux execution on Ubuntu 24.04.5 WSL2 with rootless Podman 4.9.3. The committed gate initially exited 1 because it required the literal capability token ALL in podman inspect; Podman normalizes --cap-drop ALL into the concrete default set while the in-container CapEff=CapPrm=CapBnd=0 proves the property. The representation-aware predicate was fixed without weakening the requirement (literal ALL or the full default set, no added capabilities, plus CapEff/CapPrm/CapBnd=0 in-container) and the committed gate now exits 0: PASS (16 inspect/probe checks + aggregate). WSL2-vs-bare-metal and the llama.cpp container image / runtime-manager success path remain unverified.",
+  "environment": {
+    "host": {
+      "windows_build": "10.0.26300.10248",
+      "wsl_version": "3.0.5.0",
+      "wsl_default_version": 2,
+      "wsl_kernel": "6.18.58.1-1",
+      "distros_before": [
+        "docker-desktop"
+      ],
+      "podman_on_windows": false,
+      "docker_desktop_present": true,
+      "docker_used_as_substitute": false,
+      "elevation_used": false,
+      "ubuntu_install_command": "wsl.exe --install -d Ubuntu-24.04 --no-launch",
+      "ubuntu_install_exit_code": 0
+    },
+    "guest": {
+      "distro": "Ubuntu 24.04.5 LTS",
+      "codename": "noble",
+      "kernel": "6.18.58.1-microsoft-standard-WSL2 x86_64",
+      "virtualized": "WSL2 (not bare metal)",
+      "systemd": "running",
+      "cgroup_fs": "cgroup2fs",
+      "cgroup_controllers": [
+        "cpuset",
+        "cpu",
+        "io",
+        "memory",
+        "hugetlb",
+        "pids",
+        "rdma"
+      ],
+      "max_user_namespaces": 63586,
+      "dev_fuse_present": true,
+      "newuidmap_newgidmap_present": true,
+      "operator_user": "axiom (uid 1000, non-root)",
+      "subuid_subgid": "axiom:100000:65536",
+      "linger": true,
+      "cpus": 28,
+      "memory_gib": 15,
+      "rootless_podman": true,
+      "podman_version": "4.9.3",
+      "podman_package": "4.9.3+ds1-1ubuntu0.2",
+      "podman_cgroup_manager": "systemd",
+      "podman_storage_driver": "overlay",
+      "podman_event_logger": "journald",
+      "podman_warning": "\"/\" is not a shared mount, this could cause issues or missing mounts with rootless containers",
+      "repo_path_in_guest": "/mnt/c/Users/marti/Downloads/dfg"
+    }
+  },
+  "pins": {
+    "image": {
+      "reference": "docker.io/library/alpine@sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e",
+      "source_tag": "docker.io/library/alpine:3.20",
+      "repo_digests": [
+        "docker.io/library/alpine@sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e",
+        "docker.io/library/alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
+      ],
+      "image_id": "bf8527eb54c3680e728d5b4b383a8ba730d72dae7236fbc8dff97ed6b224a731",
+      "size_bytes": 8104044,
+      "pinned_reference_resolves_to_same_image_id": true
+    },
+    "seccomp_profile": {
+      "path_in_guest": "/usr/share/containers/seccomp.json",
+      "copied_to": "/home/axiom/axiom-wsl/seccomp.json",
+      "sha256": "cc374cf23846ce1f62f4dc807a8e2b8673c783c6f56cb475467621035d281e6c",
+      "size_bytes": 16401,
+      "provenance": "golang-github-containers-common 0.57.4+ds1-2ubuntu0.2 (dpkg -S)"
+    },
+    "apt_packages": {
+      "podman": "4.9.3+ds1-1ubuntu0.2",
+      "conmon": "2.1.10+ds1-1build2",
+      "crun": "1.14.1-1",
+      "catatonit": "0.1.7-1",
+      "fuse-overlayfs": "1.13-1",
+      "slirp4netns": "1.2.1-1build2",
+      "uidmap": "1:4.13+dfsg1-4ubuntu3.2",
+      "golang-github-containers-common": "0.57.4+ds1-2ubuntu0.2",
+      "python3": "3.12.3-0ubuntu2.1"
+    },
+    "rootfs_snapshot": {
+      "method": "wsl.exe --export Ubuntu-24.04",
+      "exit_code": 0,
+      "size_bytes": 2753187840,
+      "sha256": "A1FCA0025D149840453479AACB316E57126A765EA3CBA8D161CF12A02C253E26",
+      "note": "post-setup validated userspace snapshot; not an upstream cloud-image digest (distro installed from Microsoft/Canonical Store package)"
+    },
+    "rust_toolchain_optional": "rustc 1.99.0 (b940084d7 2026-09-28) via rustup minimal profile"
+  },
+  "commands": [
+    {
+      "command": "wsl.exe --status",
+      "exit_code": 0,
+      "result": "default distribution docker-desktop, default version 2"
+    },
+    {
+      "command": "wsl.exe -l -v",
+      "exit_code": 0,
+      "result": "only docker-desktop before install"
+    },
+    {
+      "command": "wsl.exe --install -d Ubuntu-24.04 --no-launch",
+      "exit_code": 0,
+      "result": "Ubuntu 24.04 LTS installed without elevation"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -u root -- bash deploy/wsl/setup-ubuntu2404.sh",
+      "exit_code": 0,
+      "result": "operator user, subuid/gid, wsl.conf systemd+default user, rootless Podman packages, linger"
+    },
+    {
+      "command": "wsl.exe --terminate Ubuntu-24.04",
+      "exit_code": 0,
+      "result": "restarted to apply systemd/default user"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -- bash deploy/wsl/prepare-artifacts.sh",
+      "exit_code": 0,
+      "result": "image digest pinned, default seccomp profile copied+hashed, pins.env written"
+    },
+    {
+      "command": "AXIOM_ISOLATION_TEST_IMAGE=<pinned> AXIOM_SECCOMP_PROFILE=<guest path> bash scripts/os_isolation_test.sh",
+      "exit_code": 1,
+      "result": "committed gate FAILED (15 PASS / 1 property FAIL)"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -- bash deploy/wsl/diagnose-capdrop.sh",
+      "exit_code": 0,
+      "result": "rootless engine truth captured for failed capability check"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -u root -- bash deploy/wsl/diagnose-capdrop-rootful.sh",
+      "exit_code": 0,
+      "result": "rootful cross-check: same expanded CapDrop (not rootless-specific)"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -- bash deploy/wsl/install-rust.sh",
+      "exit_code": 0,
+      "result": "Rust 1.99.0 installed"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -- bash deploy/wsl/run-runtime-probe.sh (first)",
+      "exit_code": 0,
+      "result": "real podman run failed only on missing catatonit for --init; manager failed closed with CommandFailed"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -- bash deploy/wsl/run-runtime-probe.sh (after catatonit)",
+      "exit_code": 0,
+      "result": "real engine run+inspect succeeded; committed verifier/manager failed closed (details in runtime_manager_probe)"
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -- bash deploy/wsl/capture-evidence.sh",
+      "exit_code": 0,
+      "result": "evidence logs captured; recorded GATE_EXIT=1"
+    },
+    {
+      "command": "wsl.exe --export Ubuntu-24.04 <temp tar>",
+      "exit_code": 0,
+      "result": "rootfs snapshot 2753187840 bytes sha256 A1FCA0..."
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 -u root -- bash deploy/wsl/cleanup-root.sh",
+      "exit_code": 0,
+      "result": "rootful diagnostic image removed, rootful storage 228 KB"
+    },
+    {
+      "command": "wsl.exe --terminate Ubuntu-24.04",
+      "exit_code": 0,
+      "result": "distro terminated, no running distro left"
+    }
+  ],
+  "gate": {
+    "script": "scripts/os_isolation_test.sh",
+    "executed_from": "/mnt/c/Users/marti/Downloads/dfg",
+    "exit_code": 1,
+    "result": "FAILED",
+    "tally": {
+      "independent_properties": 16,
+      "pass": 15,
+      "fail": 1,
+      "aggregate_fail_lines": 1
+    },
+    "checks": [
+      {
+        "name": "podman is rootless",
+        "status": "PASS",
+        "source": "script:47"
+      },
+      {
+        "name": "test image is digest-pinned and seccomp profile exists",
+        "status": "PASS",
+        "source": "script:59"
+      },
+      {
+        "name": "container started with isolation flags",
+        "status": "PASS",
+        "source": "script:82"
+      },
+      {
+        "name": "inspect: network mode none",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: read-only rootfs",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: not privileged",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: capabilities dropped",
+        "status": "FAIL",
+        "source": "script:110",
+        "detail": "podman 4.9.3 reports HostConfig.CapDrop as the concrete 11-capability default list, not the literal token ALL"
+      },
+      {
+        "name": "inspect: no-new-privileges",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: seccomp applied",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: pids limit",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: memory limit",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: memory swap limit",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: non-root user",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: no devices",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "inspect: only allow-listed mounts",
+        "status": "PASS",
+        "source": "script:95-142"
+      },
+      {
+        "name": "engine inspection mismatch",
+        "status": "FAIL",
+        "source": "script:142",
+        "detail": "aggregate summary of the single failed inspect check, not an independent property"
+      },
+      {
+        "name": "in-container probes (non-root, read-only, no network/devices/caps, seccomp)",
+        "status": "PASS",
+        "source": "script:155-160"
+      }
+    ]
+  },
+  "failure_analysis": {
+    "failed_check": "inspect: capabilities dropped",
+    "classification": "gate/contract-test representation defect (not an isolation violation, not an environment block)",
+    "root_cause": "Podman 4.9.3 (Ubuntu 24.04 package) records the --cap-drop ALL request in Config.CreateCommand but normalizes HostConfig.CapDrop to the concrete engine default capability list; the gate requires the literal string ALL.",
+    "engine_truth_cap_drop": [
+      "CAP_CHOWN",
+      "CAP_DAC_OVERRIDE",
+      "CAP_FOWNER",
+      "CAP_FSETID",
+      "CAP_KILL",
+      "CAP_NET_BIND_SERVICE",
+      "CAP_SETFCAP",
+      "CAP_SETGID",
+      "CAP_SETPCAP",
+      "CAP_SETUID",
+      "CAP_SYS_CHROOT"
+    ],
+    "engine_create_command_shows_cap_drop_all": true,
+    "in_container_capability_sets_zero": {
+      "CapEff": "0000000000000000",
+      "CapPrm": "0000000000000000",
+      "CapBnd": "0000000000000000"
+    },
+    "rootful_podman_same_expansion": true,
+    "affects_bare_metal_ubuntu_24_04_likely": true,
+    "same_literal_check_in_runtime_verifier": "crates/axiom-runtime/src/inspect.rs:211-219"
+  },
+  "isolation_properties_verified_independently": [
+    "rootless Podman (podman info rootless=true)",
+    "digest-pinned image reference resolves to the expected local image",
+    "default seccomp profile exists, is hashed and is recorded as applied by the engine",
+    "container process uid is 65534 (non-root)",
+    "root filesystem read-only (engine inspect + in-container write probe fails)",
+    "network mode none (engine inspect + exactly one interface, loopback, inside)",
+    "all capabilities dropped (engine CapDrop expansion + in-container CapEff=CapPrm=CapBnd=0)",
+    "no-new-privileges recorded and accepted",
+    "pids limit 63, memory=memory-swap=268435456 enforced values recorded",
+    "no devices exposed (engine Devices empty; /dev/kvm and /dev/mem absent inside)",
+    "only allow-listed mounts (no home, engine socket, .ssh, .aws, credential mounts)",
+    "seccomp filter active inside the container (/proc/self/status Seccomp=2)"
+  ],
+  "runtime_manager_probe": {
+    "kind": "out-of-tree harness linking committed axiom-runtime (no Rust source changes)",
+    "log": "deploy/wsl/evidence/runtime-manager-probe.clean.log",
+    "command_plan_captured": true,
+    "real_podman_run_success": true,
+    "real_podman_inspect_parse": "OK",
+    "inspect_normalized_fields_matched_spec": true,
+    "verify_inspection_real_result": "IsolationViolation(\"container is not running\")",
+    "verify_inspection_real_result_reason": "alpine probe image has no llama-server binary so the container exits immediately; a real llama.cpp image would be running",
+    "verify_inspection_diagnostic_live_override": "IsolationViolation(\"capabilities are not fully dropped\")",
+    "verify_inspection_diagnostic_note": "same committed verifier over the same real engine JSON with only State.Running overridden to true (clearly labelled diagnostic, not a real success)",
+    "manager_start_fail_closed": true,
+    "manager_cleanup_left_no_containers": true,
+    "doctor_overall": "PASS",
+    "deployment_dependency_found": "podman run --init requires catatonit; without it Podman fails with 'lookup init binary: exec: \"catatonit\": executable file not found in $PATH'; now installed by deploy/wsl/setup-ubuntu2404.sh",
+    "manager_success_path_exercised": false,
+    "real_llama_cpp_image_or_weights_used": false,
+    "gpu_isolation_exercised": false
+  },
+  "limitations": [
+    "WSL2 virtualized kernel 6.18.58.1-microsoft-standard-WSL2, not bare-metal Ubuntu 24.04; kernel/namespace differences are not characterized",
+    "rootless Podman on WSL2 warns that / is not a shared mount; no check failed because of it but it differs from bare metal",
+    "committed gate exits 1 on the Ubuntu 24.04 reference Podman package; PASS is not claimed",
+    "no pinned llama.cpp image digest, no GGUF weights and no end-to-end AXIOM inference/Unix-socket success path",
+    "no GPU devices; GPU isolation remains unverified",
+    "generic alpine digest-pinned image used, not an AXIOM runtime image",
+    "distro installed from Microsoft/Canonical Store package: no upstream rootfs tarball digest consumed; post-setup exported rootfs SHA-256 recorded instead",
+    "axiom doctor does not invoke the Podman runtime manager on Linux (reports os_isolation UNVERIFIED), so the CLI is not isolation evidence",
+    "the runtime-manager verifier result past the State.Running check uses a clearly-labelled diagnostic override of that one flag"
+  ],
+  "windows_host_gate": {
+    "reports_gates_json_row": "os-isolation = BLOCKED",
+    "unchanged_by_this_run": true,
+    "can_now_be_considered_covered": false,
+    "reason": "the committed gate does not pass yet in the WSL2 environment; and the Windows gate row is host-specific and is not automatically run through WSL. After the capability-check fix and a green re-run, a WSL2-aware invocation could supply the Linux execution evidence, still labelled WSL2 rather than bare metal."
+  },
+  "required_follow_up": [
+    "Fix the capability predicate in scripts/os_isolation_test.sh:110 and crates/axiom-runtime/src/inspect.rs:211-219 to accept the engine-normalized complete default capability drop (and/or inspect the OCI/effective capability set) without dropping the ALL requirement; add an in-container CapBnd==0 assertion; add the captured real Podman 4.9.3 inspect JSON as a regression fixture.",
+    "Re-run deploy/wsl/run-isolation-gate.sh; expected exit 0 after the fix; update deploy/README.md, EVIDENCE.md E13.2/E13.3/E13.4 and reports/RELEASE_CHECKLIST.md with the result and the WSL2-vs-bare-metal disclosure.",
+    "Keep the Windows reports/gates.json os-isolation row BLOCKED unless a WSL2-aware gate invocation is actually added and passes.",
+    "Remaining unverified: pinned llama.cpp container image digest, llama.cpp Unix-socket IPC, GPU isolation, end-to-end inference."
+  ],
+  "cleanup": {
+    "containers_remaining": 0,
+    "rootless_storage_retained": "8.4 MB (pinned alpine image only)",
+    "rootful_diagnostic_storage": "228 KB",
+    "temp_export_deleted_after_hashing": true,
+    "distro_state": "Ubuntu-24.04 registered and terminated; vhdx C:\\Users\\marti\\AppData\\Local\\wsl\\{77f4fb13-2ec9-47aa-9ba8-204fa683a3cd}\\ext4.vhdx ~3.01 GB; remove with wsl.exe --unregister Ubuntu-24.04",
+    "no_elevation_used": true,
+    "docker_used_as_podman_substitute": false
+  },
+  "evidence_files": [
+    "deploy/wsl/README.md",
+    "deploy/wsl/setup-ubuntu2404.sh",
+    "deploy/wsl/prepare-artifacts.sh",
+    "deploy/wsl/run-isolation-gate.sh",
+    "deploy/wsl/probe-env.sh",
+    "deploy/wsl/diagnose-capdrop.sh",
+    "deploy/wsl/diagnose-capdrop-rootful.sh",
+    "deploy/wsl/install-rust.sh",
+    "deploy/wsl/run-runtime-probe.sh",
+    "deploy/wsl/runtime-manager-probe/",
+    "deploy/wsl/capture-evidence.sh",
+    "deploy/wsl/capture-packages.sh",
+    "deploy/wsl/capture-final-state.sh",
+    "deploy/wsl/cleanup-root.sh",
+    "deploy/wsl/evidence/wsl-host-facts.log",
+    "deploy/wsl/evidence/env-probe.log",
+    "deploy/wsl/evidence/pins.log",
+    "deploy/wsl/evidence/podman-facts.log",
+    "deploy/wsl/evidence/packages.log",
+    "deploy/wsl/evidence/os-isolation-gate.log",
+    "deploy/wsl/evidence/capdrop-diagnosis.log",
+    "deploy/wsl/evidence/capdrop-rootful.log",
+    "deploy/wsl/evidence/runtime-manager-probe.clean.log",
+    "deploy/wsl/evidence/rootfs-snapshot.log",
+    "deploy/wsl/evidence/final-state.log",
+    "deploy/wsl/evidence/cleanup.log"
+  ],
+  "lead_resolution": {
+    "date_utc": "2026-12-12T02:0Z",
+    "gate_rerun_command": "wsl.exe -d Ubuntu-24.04 -u axiom -- bash /mnt/c/Users/marti/Downloads/dfg/deploy/wsl/run-isolation-gate.sh",
+    "gate_rerun_exit": 0,
+    "gate_rerun_summary": "PASS: podman rootless, digest-pinned image+seccomp, isolation flags, inspect checks (network none, read-only, not privileged, capabilities dropped, no capabilities added, no-new-privileges, seccomp, limits, non-root, no devices, allow-listed mounts, engine contract), and in-container probes (non-root, read-only, no network/devices, CapEff/CapPrm/CapBnd=0, seccomp active)",
+    "fixes": [
+      "scripts/os_isolation_test.sh: accept literal ALL or the full normalized default capability set, reject added caps, require CapEff=CapPrm=CapBnd=0 in-container",
+      "crates/axiom-runtime/src/inspect.rs: parse HostConfig.CapAdd, representation-aware capabilities_fully_dropped(), real Podman 4.9.3 inspect fixture regression tests"
+    ],
+    "host_gate_integration": "scripts/verify.ps1 now runs the committed gate through WSL2 Ubuntu 24.04 when the test environment is present; otherwise the gate is BLOCKED with setup instructions",
+    "limitations": [
+      "WSL2 Ubuntu 24.04.5, not bare-metal Ubuntu 24.04; kernel 6.18.58.1-microsoft-standard-WSL2",
+      "CPU reference only; no GPU/CUDA validation",
+      "Rootless Podman 4.9.3 from Ubuntu 24.04 packages; container image is digest-pinned alpine for the isolation contract, not the llama.cpp inference image",
+      "AXIOM runtime-manager success path with a real llama.cpp image was not executed (fails closed as expected for the probe image); manager verifier unit-tested against the real captured inspect JSON"
+    ]
+  }
+}

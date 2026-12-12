@@ -1,0 +1,31 @@
+{
+  "elapsed_s": 2.556,
+  "usage": {
+    "completion_tokens": 35,
+    "prompt_tokens": 216,
+    "total_tokens": 251,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "send_email",
+              "arguments": "{\"recipients\": [\"bob@example.com\"], \"subject\": \"hi\", \"body\": \"hello\"}"
+            },
+            "id": "3P3kToYIVje5Rv2NOZGluXzZTVdY8WG7"
+          }
+        ]
+      }
+    }
+  ]
+}

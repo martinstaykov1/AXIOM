@@ -269,6 +269,16 @@ else
 fi
 
 missing=0
+if have python && [[ -f "$ROOT/scripts/check_evidence.py" ]]; then
+  run_gate evidence-consistency "Evidence consistency (gates/evaluation/trusted-control/benchmark-CI/local-Qwen)" \
+    "python scripts/check_evidence.py" "" \
+    python "$ROOT/scripts/check_evidence.py"
+else
+  record_gate evidence-consistency "Evidence consistency (gates/evaluation/trusted-control/benchmark-CI/local-Qwen)" "BLOCKED" \
+    "python scripts/check_evidence.py" "null" "null" "" \
+    "requires python and scripts/check_evidence.py"
+fi
+
 for f in README.md RESEARCH.md THREAT_MODEL.md ARCHITECTURE.md SPECIFICATION.md PLAN.md EVIDENCE.md PROGRESS.md AGENTS.md docs/cli.md reports/FINAL_REPORT.md reports/RELEASE_CHECKLIST.md; do
   [[ -f "$ROOT/$f" ]] || missing=1
 done

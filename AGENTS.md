@@ -102,9 +102,14 @@ These are development-host facts, not product requirements:
    when upstream fixes its cfg gating.
 5. **Java/TLC temp.** The bundled JDK cannot write to system `%TEMP%` in this
    environment; formal launchers redirect `java.io.tmpdir` into `.tools/tmp`.
-6. **No Podman/Docker engine/Ubuntu WSL distro** on this host: OS-isolation
-   gates are `BLOCKED`, never faked. Docker is not accepted as a Podman
-   substitute.
+6. **OS isolation runs through WSL2 Ubuntu 24.04 + rootless Podman.** An
+   Ubuntu 24.04.5 WSL2 distro with rootless Podman 4.9.3 is installed and set up
+   by `deploy/wsl/setup-ubuntu2404.sh`; `scripts/verify.ps1` runs the committed
+   gate through `wsl.exe` when present and reports BLOCKED with setup
+   instructions otherwise. Docker is not accepted as a Podman substitute, and
+   WSL2-vs-bare-metal/GPU claims are never made without execution. The WSL2
+   kernel warning about "/" not being a shared mount appears on stderr but does
+   not affect the gate (exit 0).
 7. **cargo-deny needs a workspace CARGO_HOME.** The default user CARGO_HOME is
    read-only for cargo-deny's advisory database under the host execution
    sandbox; `scripts/verify.*` run this gate with `CARGO_HOME=<repo>/.cargo-home`

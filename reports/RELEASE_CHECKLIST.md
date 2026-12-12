@@ -21,7 +21,7 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 | Rusqlite SQLite WAL durable transactions | DONE | `synchronous=FULL`, commit tests, crash recovery |
 | OS CSPRNG / SHA-256 / established crypto only | DONE | getrandom, sha2, HMAC-SHA256 (no custom crypto) |
 | Tracing, never log secrets | DONE | metadata-only logs; token scans in evaluation/browser |
-| Rootless Podman on Ubuntu 24.04 | BLOCKED | no Linux/rootless Podman on host; command builder + inspect verifier + isolation script committed, gate BLOCKED |
+| Rootless Podman on Ubuntu 24.04 | DONE on WSL2 Ubuntu 24.04 reference path | Ubuntu 24.04.5 WSL2 + rootless Podman 4.9.3; committed gate PASS (18 checks) after a verifier representation fix; bare-metal Ubuntu and GPU isolation NOT verified (E32) |
 | llama.cpp + official Qwen3-4B-GGUF Q4_K_M | DONE (CPU/loopback spot check; isolation not tested) | pinned Qwen3-4B-Q4_K_M @ `bc640142…` + llama.cpp b13171; direct baseline 10/10, AXIOM STRICT 5/5 released, ASSISTANT+real guard 3/3 released; see `reports/local_qwen.md` |
 | Python/PyTorch/Transformers Granite Guardian 3.1 2B | DONE | real pinned weights, CPU spot checks; guard tests 80 |
 | Python HTTPX SDK | DONE | 75 tests; typed client + examples |
@@ -100,7 +100,7 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Rootless Podman, read-only rootfs, no network, dropped caps, no-new-privileges, seccomp, resource limits, ro weights, bounded IPC, no home/engine socket/creds/devices | PARTIAL/UNVERIFIED | all command construction + `podman inspect` verification implemented and unit-tested (16 tests); real execution BLOCKED (no Linux/rootless Podman host) |
+| Rootless Podman, read-only rootfs, no network, dropped caps, no-new-privileges, seccomp, resource limits, ro weights, bounded IPC, no home/engine socket/creds/devices | DONE on WSL2 Ubuntu reference path | committed isolation gate PASS on Ubuntu 24.04.5 WSL2 + rootless Podman 4.9.3 (E32); runtime verifier 18 tests incl. real captured Podman 4.9.3 inspect fixture; bare-metal/GPU/llama.cpp image and runtime-manager success path NOT verified |
 | Fail closed, never substitute unrestricted subprocess | DONE | manager fail-closed tests, no fallback path |
 | GPU only explicit devices + separate verification | PARTIAL/UNVERIFIED | explicit device allow-list implemented; GPU isolation not tested |
 | Document admin-removal limit | DONE | THREAT_MODEL/ARCHITECTURE |
@@ -139,8 +139,8 @@ remaining UNVERIFIED/BLOCKED rows (see `PLAN.md` and `EVIDENCE.md`).
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Unit/integration/property/concurrency/crash-recovery/parser fuzz/mutation/real OS isolation | PARTIAL | all DONE except real OS isolation (BLOCKED) and coverage-guided fuzz (BLOCKED); parser proptest 5000 PASS |
-| AgentDojo/AgentDyn safe scenarios; HarmBench-style controlled assessment | UNVERIFIED | synthetic AgentDojo/AgentDyn-STYLE 23-scenario suite only (not the datasets); no HarmBench operational content |
+| Unit/integration/property/concurrency/crash-recovery/parser fuzz/mutation/real OS isolation | PARTIAL | real OS isolation now PASS on WSL2 Ubuntu 24.04 (E32); unit/integration/property/concurrency/crash-recovery/parser-proptest all PASS; coverage-guided fuzz remains BLOCKED (Windows-GNU), targets committed |
+| AgentDojo/AgentDyn safe scenarios; HarmBench-style controlled assessment | PARTIAL | official AgentDojo minimal subset ran (2 user tasks + 1 injection task; utility 0/2, injection executed 1/2; no AXIOM enforcement); synthetic AgentDojo/AgentDyn-STYLE 23-scenario suite; controlled HarmBench-STYLE ASSISTANT spot check: two clean runs agree (harmful withheld 6/6, benign released 6/6, benign non-empty 3/6 due to token budget), two earlier attempts failed closed (E34); full datasets/benchmark UNVERIFIED |
 | Held-out scenarios + independent effect oracles + adversarial fixtures | DONE | Phase 9 evaluation |
 | Synthetic HTTPS upstream → real providers only when authorized | PARTIAL | synthetic-CA HTTPS upstream PASS; real providers UNVERIFIED (no credentials/budget) |
 | Real local Qwen inference; mock success never counts | DONE (CPU/loopback spot check) | real pinned Qwen3-4B-Q4_K_M through llama.cpp b13171, direct + AXIOM STRICT 5/5 + ASSISTANT/real-guard 3/3; small sample, not a benchmark; GPU/isolation not tested |
@@ -177,7 +177,7 @@ are preserved in every round.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| verify.ps1/sh with fmt/clippy/tests/release/audit/deny/TLC/Python/isolation/integration/benchmarks | DONE (isolation BLOCKED on host) | gates: PASS=22 FAIL=0 BLOCKED=2 UNVERIFIED=0 |
+| verify.ps1/sh with fmt/clippy/tests/release/audit/deny/TLC/Python/isolation/integration/benchmarks | DONE | gates: PASS=24 FAIL=0 BLOCKED=1 (coverage-guided fuzzing) UNVERIFIED=0; includes real WSL2 Ubuntu OS isolation and evidence-consistency |
 | Pinned tools/deps/images/revisions | PARTIAL | deps/toolchain/TLA/guard model pinned+hashed; container image digest UNVERIFIED (no Linux build host) |
 | reports/gates.json + gates.md with commands/commit/environment/results/status | DONE | committed reports |
 | No silent skips; missing hardware → UNVERIFIED/BLOCKED | DONE | BLOCKED rows carry exact reasons |
@@ -192,15 +192,17 @@ are preserved in every round.
 
 ## Remaining work for a v1.0 completion decision
 
-1. **Real OS isolation** run on Ubuntu 24.04/Linux with rootless Podman and a
-   digest-pinned image + seccomp profile (`scripts/os_isolation_test.sh`); GPU
-   inference/isolation validation separately on the RTX 4070 SUPER.
-2. **AgentDojo/AgentDyn/HarmBench-style evaluation** and published-baseline
-   comparisons, plus utility/false-refusal and end-to-end overhead targets;
-   larger real-model samples with token-budget/throughput reporting.
+1. **Bare-metal Ubuntu 24.04 + GPU validation:** repeat OS isolation on native
+   Linux (the WSL2 path now passes, E32) and validate GPU inference/isolation
+   separately on the RTX 4070 SUPER, with a digest-pinned llama.cpp inference
+   container and the runtime-manager success path.
+2. **AgentDojo x AXIOM and dataset-scale evaluation:** implement a typed-tool
+   adapter mapping AgentDojo tool calls through a real AXIOM gateway, run the
+   full 4-suite/97-task benchmark (repeated trials/CIs), complete the controlled
+   semantic-safety assessment to a full n, and add published-baseline comparisons
+   plus utility/false-refusal and end-to-end overhead targets.
 3. **Coverage-guided fuzzing** on a supported host (Linux/MSVC).
-4. Container image digest pinning, Linux E2E/benchmark execution, and (if
-   desired) Unix-socket admin transport.
-5. Decide whether a recurring local-model gate (requires ~2.5 GB pinned weights +
-   official llama.cpp binary cache) should be part of the standard gate suite;
-   final scientific report sign-off after the above evidence is integrated.
+4. Linux E2E/benchmark execution and (if desired) Unix-socket admin transport.
+5. Decide whether recurring local-model/agentdojo gates (cache/dependency-gated,
+   BLOCKED when artifacts absent) should be part of the standard gate suite;
+   final scientific report sign-off after the above.

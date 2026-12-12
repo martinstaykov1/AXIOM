@@ -1,0 +1,5 @@
+# Local virtualenv for the AgentDojo experiment (reproducible re-install, not committed)
+.venv/
+# Scratch: downloaded wheel, extracted sdist, runs/logs (regenerable)
+.tmp/
+__pycache__/
