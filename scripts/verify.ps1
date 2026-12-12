@@ -426,8 +426,18 @@ else {
 }
 
 $gpuIsoScript = Join-Path $Root 'deploy/wsl/gpu/run-gpu-isolation.sh'
+$gpuIsoClean = Join-Path $Root 'deploy/wsl/gpu/clean-stale-cdi.sh'
 $gpuIsoReady = $false
 if ((Test-Path $gpuIsoScript) -and $IsWindowsHost) {
+    if (Test-Path $gpuIsoClean) {
+        # A rootful nvidia-ctk/toolkit service can regenerate a hookful CDI spec
+        # in /var/run/cdi; it breaks read-only-rootfs containers. Remove only
+        # that generated hookful file as root before the gate (the gate still
+        # fails closed if it reappears or the pinned spec changes).
+        $wslDriveClean = $Root.Substring(0, 1).ToLowerInvariant()
+        $wslRootClean = '/mnt/' + $wslDriveClean + ($Root.Substring(2) -replace '\\', '/')
+        & wsl.exe -d Ubuntu-24.04 -u root -- bash ($wslRootClean + '/deploy/wsl/gpu/clean-stale-cdi.sh') 2>$null | Out-Null
+    }
     & wsl.exe -d Ubuntu-24.04 -u axiom -- bash -lc 'test -f "$HOME/axiom-gpu/pins.env" && command -v podman >/dev/null' 2>$null | Out-Null
     $gpuIsoReady = ($LASTEXITCODE -eq 0)
 }

@@ -263,8 +263,11 @@ hookful file as root before running the gate:
 wsl.exe -d Ubuntu-24.04 -u root -- bash -lc 'rm -f /var/run/cdi/nvidia.yaml'
 ```
 
-The gate now detects this condition up front and exits 2 (BLOCKED) with the
-same remediation message instead of failing mid-run. `/etc/cdi/nvidia.yaml`
-(the pinned hook-free spec used by the gate, SHA-256 in `pins.env`) is the
-source of truth; `/run` is tmpfs and may reset on distro restart.
+The gate detects this condition up front and exits 2 (BLOCKED) with the same
+remediation message instead of failing mid-run. `scripts/verify.ps1` runs the
+committed `clean-stale-cdi.sh` helper as WSL root before the gate to remove only
+a hookful `/var/run/cdi/nvidia.yaml` automatically (noting when it does so in
+the gate output is not required for correctness). `/etc/cdi/nvidia.yaml` (the
+pinned hook-free spec used by the gate, SHA-256 in `pins.env`) is the source of
+truth; `/run` is tmpfs and may reset on distro restart.
 
