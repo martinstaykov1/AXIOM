@@ -257,6 +257,7 @@ Invoke-Gate -Id 'python-tests' -Name 'Python tests (guard + SDK)' `
     } `
     -UnverifiedReason $(if (-not $pythonTool) { 'python interpreter unavailable' } elseif (-not $havePythonTests) { 'no Python tests implemented yet' } else { $null })
 
+$releaseBinary = Join-Path $Root 'target/release/axiom.exe'
 $browserScript = Join-Path $Root 'tests/browser/dashboard_e2e.py'
 $playwrightAvailable = $false
 if ($pythonTool) {
