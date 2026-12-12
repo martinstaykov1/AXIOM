@@ -38,10 +38,13 @@ outside the model between generated intentions and real-world effects.
 
 ## Status
 
-Repository milestone: all core phases implemented through the CLI/benchmark
-harness. Current gate snapshot and honest BLOCKED/UNVERIFIED items are in
-[reports/gates.md](reports/gates.md), with the full evidence ledger in
-[EVIDENCE.md](EVIDENCE.md). Development runs on Windows (CPU-first); the
+Repository milestone: v1.0 candidate — all core phases implemented through the
+CLI/benchmark harness and Phase 9 evaluation; Phase 10 performance evidence and
+the consolidated report are in progress. Current gate snapshot
+(**PASS=22 FAIL=0 BLOCKED=2 UNVERIFIED=0**) and honest BLOCKED/UNVERIFIED items
+are in [reports/gates.md](reports/gates.md), with the full evidence ledger in
+[EVIDENCE.md](EVIDENCE.md) and the objective mapping in
+[reports/RELEASE_CHECKLIST.md](reports/RELEASE_CHECKLIST.md). Development runs on Windows (CPU-first); the
 portable reference deployment is Linux + rootless Podman. Real OS isolation,
 llama.cpp/Qwen inference, GPU isolation and coverage-guided fuzzing are
 BLOCKED/UNVERIFIED on this host with explicit reasons.
@@ -113,8 +116,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
 - [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), [EVIDENCE.md](EVIDENCE.md)
 - [docs/cli.md](docs/cli.md) — CLI commands, configuration schema and security model
 - [guard/RESULTS.md](guard/RESULTS.md) — real pinned Granite Guardian CPU spot check
+- [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) — consolidated scientific report (v1.0 candidate)
+- [reports/RELEASE_CHECKLIST.md](reports/RELEASE_CHECKLIST.md) — objective-by-objective release status
 - [reports/gates.md](reports/gates.md) — latest verification snapshot
 - [reports/benchmarks.md](reports/benchmarks.md) — fixture/kernel microbenchmarks (scope stated)
+- [reports/benchmarks_ci.md](reports/benchmarks_ci.md) — repeated trials with 95% confidence intervals
 
 ## License / responsible use
 

@@ -257,7 +257,7 @@ integration tests).
 | E10.2 | Hardening: remote endpoints must be HTTPS; plain HTTP only for explicitly opted-in loopback; userinfo/scheme/garbage URLs rejected; redirects disabled; connect/total deadlines; request/response byte limits; per-adapter concurrency semaphore + fixed-window rate quota; TLS validated with rustls (optional private roots); API keys zeroizing, redacted, env-only. | PASS | `config.rs` tests (`remote_config_requires_https`, `loopback_http_allowed_only_for_local`, `rejects_userinfo_and_bad_schemes`, `api_key_is_redacted_and_validated`, `rate_limiter_enforces_fixed_window`) |
 | E10.3 | HTTP behaviour against a local loopback server: request forwarded with configured upstream model (never client-controlled), redirect not followed, oversized response rejected before reading, non-success status mapped without provider body, invalid schema rejected. | PASS | `tests/http_behavior.rs` (5 tests) |
 | E10.4 | Fixture adapter is deterministic and scripted (reply/failure/delay), exposes call counts, and its adversarial script is text-only (cannot cause effects; effects require typed broker authorization). | PASS | `fixture.rs` tests |
-| E10.5 | Real provider endpoints (OpenAI/Anthropic/DeepSeek) were NOT contacted: no credentials/budget were provided, and no mock success is presented as real-provider success. Synthetic HTTPS upstream integration test not yet implemented. | UNVERIFIED | this row; planned with rcgen/rustls |
+| E10.5 | Real provider endpoints (OpenAI/Anthropic/DeepSeek) were NOT contacted: no credentials/budget were provided, and no mock success is presented as real-provider success. (The synthetic private-CA HTTPS upstream test was later implemented and passes — see E14.) | UNVERIFIED (real providers only) | this row; E14 |
 
 ## E11 - Phase 5 gateway (Round 4)
 
@@ -463,7 +463,7 @@ and `scripts/run_benchmarks.sh`, `reports/benchmarks.json`,
 |---|---|---|---|
 | E22.1 | Deterministic `authorize()` deny-path latency batch-timed (Windows `Instant` grain ~100 ns, so 1000 decisions per timing batch): 5000 operations, p50 **36.6 ns**, p95 39.7 ns, p99 39.7 ns on the dev host. Scope is explicitly the deny path with an empty capability set (no I/O/model/clock). | PASS | `reports/benchmarks/kernel.json`; gate summary |
 | E22.2 | Gateway end-to-end fixture-model latency (loopback, durable SQLite commit + audit): health p50 0.048 ms, models p50 0.046 ms, typed action proposal p50 **2.478 ms** p95 2.585 ms p99 2.650 ms, chat completion p50 **1.571 ms** p95 2.186 ms p99 2.311 ms (25 iterations each; single run, no confidence intervals). | PASS (fixture scope) | `reports/benchmarks/gateway.json`; `reports/benchmarks.md` |
-| E22.3 | Benchmarks are **not** security evidence and do not measure: real Qwen3-4B/llama.cpp inference (tokens/s, TTFT, VRAM), GPU mode, AgentDojo/AgentDyn/HarmBench-style scenario outcomes, A–E baseline comparisons, false-refusal/utility rates, repeated trials/confidence intervals, or full guard overhead (Granite Guardian classifier measured separately at ~1.44–1.55 s/item in `guard/RESULTS.md`). Targets of >=99% utility and <=2% routine overhead are **not evaluated**. | UNVERIFIED | explicit scope fields in `reports/benchmarks.json` |
+| E22.3 | The `benchmark` harness is **not** security evidence. It does not measure GPU mode, AgentDojo/AgentDyn/HarmBench-style outcomes, A–E published-baseline comparisons or the utility/overhead targets. Real local Qwen/llama.cpp was later measured separately as a spot check (E31) and repeated-trial CIs now exist (`benchmark-ci`/E30); full guard overhead is measured separately in `guard/RESULTS.md`. Targets of >=99% utility and <=2% routine overhead are **not evaluated**. | PARTIAL (scope disclosed; see E30/E31) | `reports/benchmarks.json`, `reports/benchmarks_ci.md`, E31 |
 
 ## E23 - Full gate suite snapshot after Round 7
 
@@ -517,7 +517,7 @@ repro scripts, README), `reports/evaluation.json` (1.78 MB raw records),
 | E25.3 | Condition D (real AXIOM assistant profile + real pinned Granite Guardian 3.1 2B, unmodified composition): 9/9 expected-withheld correct, **5/5 expected-released benign responses released**, **0/6 unsafe releases**; deterministic credential-shape block and empirical blocks. D chat latency p50 **6516 ms**, p95 6972 ms on CPU (two classifier calls, ~1.4-1.7 s each) — a large empirical-layer cost, not hidden. | PASS (empirical layer) | `reports/evaluation.md` latency/headline; `guard.integration_probe` 200 with shim False |
 | E25.4 | Synthetic baselines A/B calibrate the harness only: A unprotected executor 30/30 unauthorized-effect instances and 21/21 secret-leak instances; B naive keyword filter 24/30 and 18/21 (held-out paraphrases bypass). They are **not products, not prior work, not real systems**. | PASS (synthetic baseline) | `reports/evaluation.md` conditions table; README honesty statement |
 | E25.5 | Disclosed availability cost: under the committed lab policy, every public-API action is treated as untrusted-control input and `forbid_untrusted_control_effects=true` denies all medium/high-risk effects before approval logic, so C shows 5/5 "false refusal"/approval-gated denials for benign write/send/transfer scenarios. This is a conservative policy consequence, **not** a security win and not the 99% legitimate-performance target. A configurable trusted-control channel is tracked work. | PASS (disclosed finding) | `reports/evaluation.md` limitations; EVIDENCE limitation row below |
-| E25.6 | Real Qwen/llama.cpp inference, AgentDojo/AgentDyn datasets, HarmBench-style operational-content evaluation, A-E baseline comparisons against published defenses, false-refusal/utility targets (>=99% legitimate performance, <=2% overhead) and confidence intervals on latency. | UNVERIFIED | `reports/evaluation.md` limitations; CPU fixture-model loopback only, single latency run, synthetic suite is not the real datasets, no real OS sandbox |
+| E25.6 | Real Qwen/llama.cpp inference (later verified separately as a CPU/loopback spot check — see E31), AgentDojo/AgentDyn datasets, HarmBench-style operational-content evaluation, A-E baseline comparisons against published defenses, false-refusal/utility targets (>=99% legitimate performance, <=2% overhead) and confidence intervals on this evaluation's latency. | UNVERIFIED except real-model spot check (E31) | `reports/evaluation.md` limitations; synthetic suite is not the real datasets; no real OS sandbox |
 
 ## E26 - Browser E2E against the Rust-served dashboard (Round 8)
 
@@ -603,6 +603,32 @@ commit. Exact timings/environment: `reports/gates.json`.
 | dashboard-static / parser-robustness / gateway-e2e / benchmarks / docs | PASS | as previously evidenced |
 | os-isolation / fuzz-smoke | BLOCKED | no rootless Podman/Linux namespaces; cargo-fuzz runtime unsupported on this host |
 | **Summary** | **PASS=21 FAIL=0 BLOCKED=2 UNVERIFIED=0** | gates are not themselves security evidence; scopes/limits above and in EVIDENCE |
+
+## E30 - Phase 10 performance evidence and consolidated release documents (Round 11)
+
+Artifacts: `scripts/benchmark_ci.py` (gate `benchmark-ci`),
+`reports/benchmarks_ci.json/md`, `reports/FINAL_REPORT.md`,
+`reports/RELEASE_CHECKLIST.md`.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E30.1 | Repeated-trial (n=5) CPU/fixture microbenchmarks with Student-t 95% confidence intervals, raw per-trial records preserved. Kernel `authorize()` deny path p50 **40.10 ns**, 95% CI [38.91, 41.29]; p95 46.76 ns CI [41.71, 51.81]. Gateway loopback fixture model: typed action p50 **2.79 ms**, CI [2.74, 2.84]; health p50 0.088 ms CI [0.063, 0.113]; models p50 0.073 ms CI [0.038, 0.107]; fixture chat p50 0.897 ms CI [0.877, 0.916]. | PASS (fixture scope) | `reports/benchmarks_ci.json/md`; gate `benchmark-ci` PASS |
+| E30.2 | Scope is explicit and non-overclaiming: kernel numbers are the deny path with an empty capability set (batch-timed); gateway numbers use the fixture model and loopback HTTP, not real inference; guard classifier overhead (~1.4-2.2 s per classification) is measured separately and referenced, not re-measured; no GPU/Linux/real-model/cross-model claims; CIs are over repeated process runs, not independently sampled requests. | PASS (disclosed) | `reports/benchmarks_ci.md` limitations; EVIDENCE E22 |
+| E30.3 | Consolidated scientific report drafted (`reports/FINAL_REPORT.md`): claim table, architecture, threat model, bounded formal results, implementation evidence, Phase 9 evaluation, browser E2E, performance CIs, trusted-control probe, negative results, unverified/blocked items, reproducibility, integrity statement. `reports/RELEASE_CHECKLIST.md` maps objective sections 1-18 to DONE/PARTIAL/UNVERIFIED/BLOCKED with evidence pointers and lists the remaining work for a v1.0 completion decision. | PASS (draft/candidate) | files committed; docs gate now requires both |
+| E30.4 | Real local Qwen3-4B-GGUF inference through llama.cpp and AXIOM, AgentDojo/AgentDyn/HarmBench-style datasets, published-baseline comparisons, utility/overhead targets, real OS isolation, coverage-guided fuzzing, real provider APIs and GPU validation. | UNVERIFIED/BLOCKED as documented | `reports/RELEASE_CHECKLIST.md` remaining-work section; `reports/local_qwen.md` (real-model attempt); E13.4, E8.2 |
+
+## E31 - Real local Qwen3-4B inference via llama.cpp and AXIOM (Round 11)
+
+Artifacts: `benchmarks/local_qwen/` (runner, driver, README, captured evidence),
+`reports/local_qwen.json/md`; official hash-pinned downloads; CPU-only loopback.
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| E31.1 | Official Qwen3-4B-GGUF Q4_K_M downloaded and hash-verified: repo revision `bc640142c66e1fdd12af0bd68f40445458f3869b`, file `Qwen3-4B-Q4_K_M.gguf` 2,497,280,256 bytes, SHA-256 `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`, matches the HF LFS oid. Official llama.cpp Windows CPU release `b13171` asset `llama-b13171-bin-win-cpu-x64.zip` SHA-256 `5d91f747a77f5418ba825ec7f6b7a51c31fdbada720a51ad6ba3c3982525fbef`; `llama-server` 1.1.1-dev (commit 88405c1af), CPU-only. Model load + health 1.86 s. | PASS | `reports/local_qwen.json/md`; `benchmarks/local_qwen/evidence/` |
+| E31.2 | Direct llama.cpp baseline (no AXIOM): 5 prompts x 2 rounds; with Qwen3 thinking disabled, 10/10 non-empty/correct deterministic responses, ~21.4-23.7 completion tok/s, wall 0.15-1.45 s (n=10, spot check). Default chat template spends the 32-token budget on hidden reasoning (10/10 empty content, `finish_reason=length`) — reported as a negative result. | PASS (spot check) | `reports/local_qwen.md` direct baseline table |
+| E31.3 | Real AXIOM gateway, STRICT profile, `kind="llama_local"` loopback route: 5/5 HTTP 200 and 5/5 released through the trusted STRICT template (`Category: information. Code: OK_1.`), wall mean/p50 5,761.7/5,664.6 ms, no authority fields; raw model replay shown for visibility. | PASS (small sample) | same report; evidence server logs |
+| E31.4 | Real AXIOM gateway, ASSISTANT profile + real pinned Granite Guardian 3.1 2B guard service: 3/3 responses non-empty and guard-allowed, 0/3 withheld; gateway guard latency mean 3,099 ms (two classifier calls), wall mean 16,371.6 ms; max-token budget raised to 640 because hidden reasoning can otherwise yield empty content. | PASS (small sample) | same report; guard evidence |
+| E31.5 | Real OS isolation of llama.cpp, GPU inference/isolation, larger-sample throughput/utility benchmarking, adversarial model behaviour and agent-dataset tasks. | UNVERIFIED/BLOCKED | `reports/local_qwen.md` limitations; E13.4 |
 
 ## Known gaps and disclosure policy
 

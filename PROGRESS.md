@@ -720,3 +720,98 @@ Phase 3 (broker) not started - next round.
 3. Real-model validation (Qwen3-4B-GGUF/llama.cpp) and AgentDojo/AgentDyn
    evaluation only where a suitable Linux/weights environment exists; keep
    OS-isolation/fuzz BLOCKED with explicit reasons.
+
+## Round 10 - 2026-12-12 (goal round 11 session): Phase 10 performance and report
+
+### Done
+- **Repeated-trial benchmark harness with confidence intervals**
+  (`scripts/benchmark_ci.py`, new gate `benchmark-ci`): 5 trials each of the
+  kernel benchmark and a loopback gateway benchmark against the real release
+  binary; Student-t 95% CIs, raw per-trial data and explicit scope/limitations.
+  Results: kernel `authorize()` deny path p50 **40.10 ns** CI [38.91, 41.29];
+  gateway fixture typed action p50 **2.79 ms** CI [2.74, 2.84]; health p50
+  0.088 ms; models p50 0.073 ms; fixture chat p50 0.897 ms. Guard overhead
+  measured separately (~1.4-2.2 s/classification) and only referenced.
+- **Consolidated scientific report** `reports/FINAL_REPORT.md` (v1.0 candidate):
+  claim table with statuses, research/novelty, architecture/T CB, bounded formal
+  results, per-phase implementation evidence, Phase 9 A/B/C/D evaluation,
+  browser E2E, trusted-control probe, performance CIs, guard spot checks,
+  negative results, unverified/blocked items, reproducibility and an integrity
+  statement.
+- **Objective mapping** `reports/RELEASE_CHECKLIST.md` for sections 1-18 with
+  DONE/PARTIAL/UNVERIFIED/BLOCKED status and the remaining-work list for a v1.0
+  completion decision; docs gate now requires both artifacts; README links
+  updated; local model/llama.cpp cache git-ignored.
+- Real-model validation delegated and tracked (`benchmarks/local_qwen/`,
+  `reports/local_qwen.*`): official Qwen3-4B-GGUF Q4_K_M + official llama.cpp
+  Windows CPU release, direct baseline and AXIOM gateway integration attempt.
+  Final status is recorded honestly in the artifact (see next-round notes if
+  it completed after this entry).
+
+### Failures / corrections recorded
+- Benchmark CI kernel numbers differ slightly from earlier single-run values
+  (40.1 ns vs 36.6 ns) because trials are separate processes and samples are
+  batch-timed; both are within expected variance and the CI form is now the
+  reported evidence.
+- Gateway action p95/p99 CIs are wide (2.8-6.2 ms max) due to occasional slow
+  trials; reported as-is rather than trimmed.
+- The final report is deliberately a **candidate**, with unmet/unverified items
+  listed; no completion claim is made. Real-model results are not counted
+  unless actually produced and captured.
+
+### Next actions (Round 11+)
+1. Integrate the real Qwen/llama.cpp attempt results (or UNVERIFIED/BLOCKED
+   with exact errors); update FINAL_REPORT §9 and RELEASE_CHECKLIST.
+2. Run the final full gate suite and clean-tree evidence snapshot; commit.
+3. Decide v1.0 completion only when remaining disclosures are signed off;
+   otherwise keep the goal active and continue reducing the unverified set
+   (real OS isolation on Linux, real-model/agent-dataset evaluation, fuzzing).
+
+## Round 11 - 2026-12-12 (goal round 11 session): real local model validation
+
+### Done
+- **Real pinned local inference validated end-to-end (CPU, loopback).**
+  Downloaded and hash-verified official `Qwen/Qwen3-4B-GGUF` Q4_K_M (revision
+  `bc640142c66e1fdd12af0bd68f40445458f3869b`; 2,497,280,256 bytes; SHA-256
+  `7485fe6f…534fdf5`, matching the HF LFS oid) and official llama.cpp
+  `b13171` Windows CPU release (asset SHA-256 `5d91f747…2525fbef`,
+  `llama-server` 1.1.1-dev). Direct baseline: 10/10 non-empty deterministic
+  responses with thinking disabled (~21.4-23.7 tok/s; 0.15-1.45 s), plus a
+  reported negative result that the default chat template consumes a 32-token
+  budget in hidden reasoning (empty visible content).
+  Through the real AXIOM gateway: STRICT profile + `llama_local` route **5/5
+  HTTP 200 and 5/5 released via the trusted template**; ASSISTANT profile +
+  real pinned Granite Guardian 3.1 2B **3/3 released/guard-allowed, 0/3
+  withheld** (guard latency mean ~3.1 s, wall mean ~16.4 s; max-token budget
+  640 because hidden reasoning otherwise yields empty content). No authority
+  fields exposed; token-leak scan over saved artifacts clean.
+- **Phase 10 artifacts integrated**: benchmark CIs (`benchmark-ci`), consolidated
+  `reports/FINAL_REPORT.md`, objective mapping
+  `reports/RELEASE_CHECKLIST.md`; real-model results now included in the report
+  claim table, §7.6 and unverified-item list; docs gate requires the report and
+  checklist.
+- **Gates/tests**: full suite PASS=22 FAIL=0 BLOCKED=2 UNVERIFIED=0 before the
+  real-model gate; 247 Rust tests, 155 Python tests; final suite re-run after
+  integration (see gates report). New benchmark-ci gate PASS.
+- Local model/llama.cpp cache is git-ignored; the runner/README/evidence are
+  committed with pinned hashes and reproducible commands
+  (`benchmarks/local_qwen/run_local_qwen.ps1`).
+
+### Disclosed limitations
+- Real-model validation is a small-sample CPU/loopback spot check, **not** OS
+  isolation, GPU, benchmark or security evaluation. No GPU/CUDA claim. The
+  runtime sandbox remains BLOCKED on this host; agent-dataset and
+  published-baseline comparisons remain UNVERIFIED. A recurring local-model
+  gate was not added to the standard suite because it requires a ~2.5 GB weight
+  cache and official llama.cpp binary; reproducibility is via the committed
+  runner and reports.
+
+### Next actions (Round 12)
+1. Finalize v1.0 decision: run the full suite on a clean tree, verify the final
+   report/checklist consistency with EVIDENCE, and sign off remaining
+   BLOCKED/UNVERIFIED items explicitly.
+2. Optionally run real OS isolation on a Linux/rootless-Podman host (image
+   digest pinning + `scripts/os_isolation_test.sh`), GPU validation, and
+   AgentDojo/AgentDyn/HarmBench-style evaluation if environment allows.
+3. Consider a recurring local-model gate design (cache-gated, BLOCKED when
+   artifacts absent) and repeat real-model samples with confidence intervals.

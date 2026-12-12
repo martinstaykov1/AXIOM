@@ -1,0 +1,4 @@
+# Downloaded model + llama.cpp binaries (multi-GB) and run scratch - never commit.
+.cache/
+.tmp/
+__pycache__/

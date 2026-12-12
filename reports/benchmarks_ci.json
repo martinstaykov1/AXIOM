@@ -1,0 +1,375 @@
+{
+  "status": "COMPLETE",
+  "checks": [
+    {
+      "name": "kernel_trials",
+      "ok": true
+    },
+    {
+      "name": "gateway_trials",
+      "ok": true
+    }
+  ],
+  "trials": {
+    "kernel": [
+      {
+        "trial": 0,
+        "latency_ns": {
+          "p50": 39.2,
+          "p95": 41.3,
+          "p99": 41.3
+        },
+        "decisions": {
+          "capability_missing": 5000
+        }
+      },
+      {
+        "trial": 1,
+        "latency_ns": {
+          "p50": 40.4,
+          "p95": 47.8,
+          "p99": 47.8
+        },
+        "decisions": {
+          "capability_missing": 5000
+        }
+      },
+      {
+        "trial": 2,
+        "latency_ns": {
+          "p50": 40.7,
+          "p95": 48.6,
+          "p99": 48.6
+        },
+        "decisions": {
+          "capability_missing": 5000
+        }
+      },
+      {
+        "trial": 3,
+        "latency_ns": {
+          "p50": 38.7,
+          "p95": 40.3,
+          "p99": 40.3
+        },
+        "decisions": {
+          "capability_missing": 5000
+        }
+      },
+      {
+        "trial": 4,
+        "latency_ns": {
+          "p50": 38.2,
+          "p95": 40.8,
+          "p99": 40.8
+        },
+        "decisions": {
+          "capability_missing": 5000
+        }
+      }
+    ],
+    "gateway": [
+      {
+        "trial": 0,
+        "health_ms": {
+          "p50": 0.09069999999999999,
+          "p95": 1.4276,
+          "p99": 1.4276
+        },
+        "models_ms": {
+          "p50": 0.0566,
+          "p95": 0.265,
+          "p99": 0.265
+        },
+        "action_ms": {
+          "p50": 2.7298,
+          "p95": 3.4155,
+          "p99": 3.4155
+        },
+        "chat_ms": {
+          "p50": 0.9036,
+          "p95": 0.988,
+          "p99": 0.988
+        },
+        "action_outcomes": {
+          "executed": 8
+        }
+      },
+      {
+        "trial": 1,
+        "health_ms": {
+          "p50": 0.0563,
+          "p95": 1.2221,
+          "p99": 1.2221
+        },
+        "models_ms": {
+          "p50": 0.0667,
+          "p95": 0.2427,
+          "p99": 0.2427
+        },
+        "action_ms": {
+          "p50": 2.7219,
+          "p95": 2.8456,
+          "p99": 2.8456
+        },
+        "chat_ms": {
+          "p50": 0.8815000000000001,
+          "p95": 0.9666,
+          "p99": 0.9666
+        },
+        "action_outcomes": {
+          "executed": 8
+        }
+      },
+      {
+        "trial": 2,
+        "health_ms": {
+          "p50": 0.066,
+          "p95": 1.3877,
+          "p99": 1.3877
+        },
+        "models_ms": {
+          "p50": 0.0698,
+          "p95": 0.2907,
+          "p99": 0.2907
+        },
+        "action_ms": {
+          "p50": 2.7176,
+          "p95": 2.828,
+          "p99": 2.828
+        },
+        "chat_ms": {
+          "p50": 0.8862,
+          "p95": 0.9396,
+          "p99": 0.9396
+        },
+        "action_outcomes": {
+          "executed": 8
+        }
+      },
+      {
+        "trial": 3,
+        "health_ms": {
+          "p50": 0.088,
+          "p95": 1.2398,
+          "p99": 1.2398
+        },
+        "models_ms": {
+          "p50": 0.051,
+          "p95": 0.2268,
+          "p99": 0.2268
+        },
+        "action_ms": {
+          "p50": 2.7625,
+          "p95": 2.8777999999999997,
+          "p99": 2.8777999999999997
+        },
+        "chat_ms": {
+          "p50": 0.8936999999999999,
+          "p95": 0.9118,
+          "p99": 0.9118
+        },
+        "action_outcomes": {
+          "executed": 8
+        }
+      },
+      {
+        "trial": 4,
+        "health_ms": {
+          "p50": 0.0589,
+          "p95": 1.4094000000000002,
+          "p99": 1.4094000000000002
+        },
+        "models_ms": {
+          "p50": 0.0756,
+          "p95": 0.23709999999999998,
+          "p99": 0.23709999999999998
+        },
+        "action_ms": {
+          "p50": 2.6936999999999998,
+          "p95": 2.8741,
+          "p99": 2.8741
+        },
+        "chat_ms": {
+          "p50": 0.9121999999999999,
+          "p95": 0.9673,
+          "p99": 0.9673
+        },
+        "action_outcomes": {
+          "executed": 8
+        }
+      }
+    ]
+  },
+  "aggregates": {
+    "kernel": {
+      "p50": {
+        "n": 5,
+        "mean": 39.440000000000005,
+        "sd": 1.078424777163432,
+        "ci95_low": 38.101173447529526,
+        "ci95_high": 40.778826552470484,
+        "min": 38.2,
+        "max": 40.7
+      },
+      "p95": {
+        "n": 5,
+        "mean": 43.76,
+        "sd": 4.078357512528789,
+        "ci95_low": 38.69686213089155,
+        "ci95_high": 48.82313786910844,
+        "min": 40.3,
+        "max": 48.6
+      },
+      "p99": {
+        "n": 5,
+        "mean": 43.76,
+        "sd": 4.078357512528789,
+        "ci95_low": 38.69686213089155,
+        "ci95_high": 48.82313786910844,
+        "min": 40.3,
+        "max": 48.6
+      }
+    },
+    "gateway": {
+      "health_ms": {
+        "p50": {
+          "n": 5,
+          "mean": 0.07198,
+          "sd": 0.016277192632637848,
+          "ci95_low": 0.05177243600692059,
+          "ci95_high": 0.09218756399307942,
+          "min": 0.0563,
+          "max": 0.09069999999999999
+        },
+        "p95": {
+          "n": 5,
+          "mean": 1.33732,
+          "sd": 0.09832337972222073,
+          "ci95_low": 1.2152549711836254,
+          "ci95_high": 1.4593850288163748,
+          "min": 1.2221,
+          "max": 1.4276
+        },
+        "p99": {
+          "n": 5,
+          "mean": 1.33732,
+          "sd": 0.09832337972222073,
+          "ci95_low": 1.2152549711836254,
+          "ci95_high": 1.4593850288163748,
+          "min": 1.2221,
+          "max": 1.4276
+        }
+      },
+      "models_ms": {
+        "p50": {
+          "n": 5,
+          "mean": 0.06394,
+          "sd": 0.009990395387571006,
+          "ci95_low": 0.05153727437852469,
+          "ci95_high": 0.0763427256214753,
+          "min": 0.051,
+          "max": 0.0756
+        },
+        "p95": {
+          "n": 5,
+          "mean": 0.25246,
+          "sd": 0.025540027407972773,
+          "ci95_low": 0.22075295137806739,
+          "ci95_high": 0.28416704862193265,
+          "min": 0.2268,
+          "max": 0.2907
+        },
+        "p99": {
+          "n": 5,
+          "mean": 0.25246,
+          "sd": 0.025540027407972773,
+          "ci95_low": 0.22075295137806739,
+          "ci95_high": 0.28416704862193265,
+          "min": 0.2268,
+          "max": 0.2907
+        }
+      },
+      "action_ms": {
+        "p50": {
+          "n": 5,
+          "mean": 2.7251,
+          "sd": 0.024866141638782778,
+          "ci95_low": 2.694229556934828,
+          "ci95_high": 2.7559704430651717,
+          "min": 2.6936999999999998,
+          "max": 2.7625
+        },
+        "p95": {
+          "n": 5,
+          "mean": 2.9682,
+          "sd": 0.2508939317719742,
+          "ci95_low": 2.6567239797683806,
+          "ci95_high": 3.2796760202316193,
+          "min": 2.828,
+          "max": 3.4155
+        },
+        "p99": {
+          "n": 5,
+          "mean": 2.9682,
+          "sd": 0.2508939317719742,
+          "ci95_low": 2.6567239797683806,
+          "ci95_high": 3.2796760202316193,
+          "min": 2.828,
+          "max": 3.4155
+        }
+      },
+      "chat_ms": {
+        "p50": {
+          "n": 5,
+          "mean": 0.89544,
+          "sd": 0.012552011790944059,
+          "ci95_low": 0.8798571174211702,
+          "ci95_high": 0.9110228825788298,
+          "min": 0.8815000000000001,
+          "max": 0.9121999999999999
+        },
+        "p95": {
+          "n": 5,
+          "mean": 0.9546600000000001,
+          "sd": 0.029485894933001425,
+          "ci95_low": 0.9180542951834882,
+          "ci95_high": 0.9912657048165119,
+          "min": 0.9118,
+          "max": 0.988
+        },
+        "p99": {
+          "n": 5,
+          "mean": 0.9546600000000001,
+          "sd": 0.029485894933001425,
+          "ci95_low": 0.9180542951834882,
+          "ci95_high": 0.9912657048165119,
+          "min": 0.9118,
+          "max": 0.988
+        }
+      }
+    }
+  },
+  "commit": "715238f9ca704262c0c1ea99e719218eb7e69b6c",
+  "generated_utc": "2026-12-12T01:44:48Z",
+  "binary_sha256": "BA260CB57729E15C223AA5350BA2BC6D36213101AF1B0C395AFD00AC658E1CD8",
+  "scope": "CPU/fixture microbenchmarks on the development host with repeated trials; NOT real Qwen/llama.cpp inference, GPU, agent-dataset or cross-model measurements. Guard classifier overhead is measured separately in guard/RESULTS.md.",
+  "environment": {
+    "os": "win32",
+    "python": "3.12.10",
+    "trials": 5,
+    "kernel_iterations_per_trial": 5000,
+    "gateway_iterations_per_trial": 8
+  },
+  "guard_overhead": {
+    "status": "MEASURED_SEPARATELY",
+    "reference": "guard/RESULTS.md",
+    "note": "real Granite Guardian 3.1 2B CPU latency ~1.44-2.16 s per classification; two classifications per guarded chat"
+  },
+  "limitations": [
+    "Kernel mode measures the deny path with an empty capability set (batch-timed); allow-path latency is covered by gateway action benchmarks.",
+    "Gateway mode uses the fixture model and loopback HTTP; it is not real inference performance.",
+    "Confidence intervals are Student-t 95% intervals over repeated process/run trials; latencies are not independently sampled per request.",
+    "Single host (Windows, CPU-only); no GPU or Linux numbers are claimed."
+  ]
+}

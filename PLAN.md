@@ -268,7 +268,19 @@ latency confidence intervals. Disclosed availability finding: the lab policy's
 untrusted-control rule denies benign medium-risk actions (5/5); configurable
 trusted-control channels are tracked work.
 
-## Phase 10 — Performance, release automation, scientific report
+## Phase 10
+
+**Status:** IN PROGRESS (Round 11): repeated-trial benchmark harness with
+Student-t 95% confidence intervals (`scripts/benchmark_ci.py`, gate
+`benchmark-ci`: kernel authorize deny path p50 40.1 ns CI [38.9, 41.3]; gateway
+fixture typed action p50 2.79 ms CI [2.74, 2.84]); consolidated
+`reports/FINAL_REPORT.md` and objective-by-objective
+`reports/RELEASE_CHECKLIST.md` drafted. Remaining for Phase 10 completion:
+integrate the real local Qwen/llama.cpp attempt (or record it UNVERIFIED),
+sign off disclosed limitations, and finalize the release decision. No claim of
+approximately zero full-system overhead; the empirical guard's ~1.4-2.2 s per
+classification cost is reported separately.
+ — Performance, release automation, scientific report
 
 **Deliverables:** benchmarks of kernel decision p50/p95/p99, TTFT/total latency,
 tokens/s, CPU/GPU/RAM/VRAM; guard overhead measured separately; `scripts/verify.sh`

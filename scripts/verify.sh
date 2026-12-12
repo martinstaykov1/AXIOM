@@ -249,6 +249,16 @@ else
     "requires a completed release build (target/release/axiom) and scripts/e2e_gateway.sh"
 fi
 
+if have python && [[ -x "$ROOT/target/release/axiom" && -f "$ROOT/scripts/benchmark_ci.py" ]]; then
+  run_gate benchmark-ci "Repeated-trial benchmarks with 95% confidence intervals" \
+    "python scripts/benchmark_ci.py" "" \
+    python "$ROOT/scripts/benchmark_ci.py"
+else
+  record_gate benchmark-ci "Repeated-trial benchmarks with 95% confidence intervals" "BLOCKED" \
+    "python scripts/benchmark_ci.py" "null" "null" "" \
+    "requires a completed release build and scripts/benchmark_ci.py"
+fi
+
 if [[ -x "$ROOT/target/release/axiom" && -f "$ROOT/scripts/run_benchmarks.sh" ]]; then
   run_gate benchmarks "Benchmark suite (kernel + gateway fixture microbenchmarks)" \
     "bash scripts/run_benchmarks.sh" "" bash "$ROOT/scripts/run_benchmarks.sh"
@@ -259,7 +269,7 @@ else
 fi
 
 missing=0
-for f in README.md RESEARCH.md THREAT_MODEL.md ARCHITECTURE.md SPECIFICATION.md PLAN.md EVIDENCE.md PROGRESS.md AGENTS.md docs/cli.md; do
+for f in README.md RESEARCH.md THREAT_MODEL.md ARCHITECTURE.md SPECIFICATION.md PLAN.md EVIDENCE.md PROGRESS.md AGENTS.md docs/cli.md reports/FINAL_REPORT.md reports/RELEASE_CHECKLIST.md; do
   [[ -f "$ROOT/$f" ]] || missing=1
 done
 if [[ $missing -eq 0 ]]; then

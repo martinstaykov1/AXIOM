@@ -66,3 +66,6 @@ Thumbs.db
 *.swp
 # Regenerable Phase 9 evaluation evidence logs (reports are committed)
 benchmarks/evaluation/evidence/
+# Local pinned model weights / llama.cpp binaries (reproducible downloads, not committed)
+benchmarks/local_qwen/.cache/
+benchmarks/local_qwen/.tmp/

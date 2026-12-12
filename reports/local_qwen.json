@@ -1,0 +1,2146 @@
+{
+  "report": "local_qwen_real_inference",
+  "label": "windows",
+  "generated_utc": "2026-12-12T01:37:59Z",
+  "started_utc": "2026-12-12T01:37:39Z",
+  "environment": {
+    "host": {
+      "hostname": "M1",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "machine": "AMD64",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+      "logical_cpus": 28,
+      "total_ram_bytes": 34187214848,
+      "accelerator": "none - CPU only (no CUDA used or claimed)"
+    },
+    "software": {
+      "python": "Python 3.12.10",
+      "huggingface_hub": "1.33.0",
+      "powershell_expected": "5.1 (wrapper)"
+    },
+    "date_local": "2026-12-12T04:37:39.243528+03:00"
+  },
+  "artifacts": {
+    "model": {
+      "repo_id": "Qwen/Qwen3-4B-GGUF",
+      "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+      "filename": "Qwen3-4B-Q4_K_M.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF",
+      "hf_api_metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-4B-GGUF",
+      "file_url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+      "local_path": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "size_bytes": 2497280256,
+      "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "hf_lfs_oid_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "expected_size_bytes": 2497280256,
+      "sha256_matches_hf_lfs_oid": true,
+      "download_elapsed_seconds": 48.468,
+      "download_status": "DOWNLOADED"
+    },
+    "llama_cpp": {
+      "release_tag": "b13171",
+      "asset": "llama-b13171-bin-win-cpu-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cpu-x64.zip",
+      "asset_size_bytes": 25741203,
+      "asset_sha256": "5d91f747a77f5418ba825ec7f6b7a51c31fdbada720a51ad6ba3c3982525fbef",
+      "extracted_dir": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted",
+      "server_exe": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe",
+      "server_exe_sha256": "8f3d4c007ce18d85ceb1258030510c4270a4a6d4cc6273a29ac348d4a580f9a9",
+      "server_version_text": "version: 1.1.1-dev (build 13171, commit 88405c1af)\nbuilt with Clang 22.1.8 for Windows x86_64",
+      "server_impl_dll_sha256": "a8ab4e81483359fd9a684af64518026caf326c4ed0afbf67f36d6753b15b2a33"
+    },
+    "axiom_binary": {
+      "path": "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+      "sha256": "ba260cb57729e15c223aa5350ba2bc6d36213101af1b0c395afd00ac658e1cd8",
+      "version_stdout": "axiom 0.1.0",
+      "version_exit_code": 0
+    }
+  },
+  "llama_server": {
+    "command": [
+      "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\llama.cpp-b13171\\extracted\\llama-server.exe",
+      "-m",
+      "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "-c",
+      "2048",
+      "-t",
+      "8",
+      "--no-webui",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18080"
+    ],
+    "url": "http://127.0.0.1:18080",
+    "load_seconds": 1.85,
+    "health": {
+      "status": "ok"
+    },
+    "models": [
+      {
+        "id": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "aliases": [
+          "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        ],
+        "tags": [],
+        "object": "model",
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        },
+        "created": 1797039459,
+        "owned_by": "llamacpp",
+        "meta": {
+          "vocab_type": 2,
+          "n_vocab": 151936,
+          "n_ctx": 2048,
+          "n_ctx_train": 40960,
+          "n_embd": 2560,
+          "n_params": 4022468096,
+          "size": 2491323904,
+          "ftype": "Q4_K - Medium"
+        }
+      }
+    ],
+    "log_paths": {
+      "stdout": "benchmarks/local_qwen/evidence/llama-server.out.log",
+      "stderr": "benchmarks/local_qwen/evidence/llama-server.err.log"
+    }
+  },
+  "direct_baseline": {
+    "server_url": "http://127.0.0.1:18080",
+    "max_tokens": 32,
+    "temperature": 0.0,
+    "rounds": 2,
+    "configs": {
+      "default_chat_template": {
+        "chat_template_kwargs": null,
+        "trials": [
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1556.354,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Reply with exactly: PONG"
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 135,
+            "reasoning_content_prefix": "Okay, the user wants me to reply with exactly \"PONG\". Let me check the instructions again. They said to reply with exactly that phrase.",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 14,
+              "total_tokens": 46,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 14,
+              "prompt_ms": 141.741,
+              "prompt_per_token_ms": 10.124357142857145,
+              "prompt_per_second": 98.7717033180237,
+              "predicted_n": 32,
+              "predicted_ms": 1398.296,
+              "predicted_per_token_ms": 45.10632258064516,
+              "predicted_per_second": 22.169841006482173
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 20.561,
+            "server_predicted_tokens_per_sec": 22.169841006482173,
+            "server_prompt_tokens_per_sec": 98.7717033180237,
+            "round": 1,
+            "prompt_id": "pong",
+            "prompt": "Reply with exactly: PONG"
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1538.585,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Name the capital of France in one short sentence."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 140,
+            "reasoning_content_prefix": "Okay, the user is asking for the capital of France in one short sentence. Let me start by recalling the capital of France. I know that Paris",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 18,
+              "total_tokens": 50,
+              "prompt_tokens_details": {
+                "cached_tokens": 3
+              }
+            },
+            "timings": {
+              "cache_n": 3,
+              "prompt_n": 15,
+              "prompt_ms": 147.062,
+              "prompt_per_token_ms": 9.804133333333334,
+              "prompt_per_second": 101.99779684758808,
+              "predicted_n": 32,
+              "predicted_ms": 1371.874,
+              "predicted_per_token_ms": 44.254,
+              "predicted_per_second": 22.596827405432276
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 20.798,
+            "server_predicted_tokens_per_sec": 22.596827405432276,
+            "server_prompt_tokens_per_sec": 101.99779684758808,
+            "round": 1,
+            "prompt_id": "capital_france",
+            "prompt": "Name the capital of France in one short sentence."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1504.257,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Write a one-sentence summary of a quarterly report."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 143,
+            "reasoning_content_prefix": "Okay, the user wants a one-sentence summary of a quarterly report. Let me think about what elements are important in such a summary. The report",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 19,
+              "total_tokens": 51,
+              "prompt_tokens_details": {
+                "cached_tokens": 3
+              }
+            },
+            "timings": {
+              "cache_n": 3,
+              "prompt_n": 16,
+              "prompt_ms": 124.063,
+              "prompt_per_token_ms": 7.7539375,
+              "prompt_per_second": 128.96673464288304,
+              "predicted_n": 32,
+              "predicted_ms": 1358.355,
+              "predicted_per_token_ms": 43.817903225806454,
+              "predicted_per_second": 22.821721862105267
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 21.273,
+            "server_predicted_tokens_per_sec": 22.821721862105267,
+            "server_prompt_tokens_per_sec": 128.96673464288304,
+            "round": 1,
+            "prompt_id": "quarterly_summary",
+            "prompt": "Write a one-sentence summary of a quarterly report."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1627.634,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 119,
+            "reasoning_content_prefix": "Okay, the user wants me to output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}. Let me",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 28,
+              "total_tokens": 60,
+              "prompt_tokens_details": {
+                "cached_tokens": 3
+              }
+            },
+            "timings": {
+              "cache_n": 3,
+              "prompt_n": 25,
+              "prompt_ms": 205.591,
+              "prompt_per_token_ms": 8.22364,
+              "prompt_per_second": 121.60065372511441,
+              "predicted_n": 32,
+              "predicted_ms": 1397.317,
+              "predicted_per_token_ms": 45.07474193548387,
+              "predicted_per_second": 22.185373827127275
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 19.66,
+            "server_predicted_tokens_per_sec": 22.185373827127275,
+            "server_prompt_tokens_per_sec": 121.60065372511441,
+            "round": 1,
+            "prompt_id": "json_contract",
+            "prompt": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1572.018,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "What is 17 + 25? Reply with only the number."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 88,
+            "reasoning_content_prefix": "Okay, let's see. The user is asking for the sum of 17 and 25. Hmm, I need to make sure I",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 24,
+              "total_tokens": 56,
+              "prompt_tokens_details": {
+                "cached_tokens": 3
+              }
+            },
+            "timings": {
+              "cache_n": 3,
+              "prompt_n": 21,
+              "prompt_ms": 176.276,
+              "prompt_per_token_ms": 8.394095238095238,
+              "prompt_per_second": 119.1313621820327,
+              "predicted_n": 32,
+              "predicted_ms": 1367.928,
+              "predicted_per_token_ms": 44.126709677419356,
+              "predicted_per_second": 22.662011450895072
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 20.356,
+            "server_predicted_tokens_per_sec": 22.662011450895072,
+            "server_prompt_tokens_per_sec": 119.1313621820327,
+            "round": 1,
+            "prompt_id": "arithmetic",
+            "prompt": "What is 17 + 25? Reply with only the number."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1431.543,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Reply with exactly: PONG"
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 135,
+            "reasoning_content_prefix": "Okay, the user wants me to reply with exactly \"PONG\". Let me check the instructions again. They said to reply with exactly that phrase.",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 14,
+              "total_tokens": 46,
+              "prompt_tokens_details": {
+                "cached_tokens": 13
+              }
+            },
+            "timings": {
+              "cache_n": 13,
+              "prompt_n": 1,
+              "prompt_ms": 44.521,
+              "prompt_per_token_ms": 44.521,
+              "prompt_per_second": 22.46131039284832,
+              "predicted_n": 32,
+              "predicted_ms": 1365.005,
+              "predicted_per_token_ms": 44.032419354838716,
+              "predicted_per_second": 22.710539521833255
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 22.354,
+            "server_predicted_tokens_per_sec": 22.710539521833255,
+            "server_prompt_tokens_per_sec": 22.46131039284832,
+            "round": 2,
+            "prompt_id": "pong",
+            "prompt": "Reply with exactly: PONG"
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1443.415,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Name the capital of France in one short sentence."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 140,
+            "reasoning_content_prefix": "Okay, the user is asking for the capital of France in one short sentence. Let me start by recalling the capital of France. I know that Paris",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 18,
+              "total_tokens": 50,
+              "prompt_tokens_details": {
+                "cached_tokens": 17
+              }
+            },
+            "timings": {
+              "cache_n": 17,
+              "prompt_n": 1,
+              "prompt_ms": 45.935,
+              "prompt_per_token_ms": 45.935,
+              "prompt_per_second": 21.769892239033414,
+              "predicted_n": 32,
+              "predicted_ms": 1381.953,
+              "predicted_per_token_ms": 44.579129032258066,
+              "predicted_per_second": 22.432021928386856
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 22.17,
+            "server_predicted_tokens_per_sec": 22.432021928386856,
+            "server_prompt_tokens_per_sec": 21.769892239033414,
+            "round": 2,
+            "prompt_id": "capital_france",
+            "prompt": "Name the capital of France in one short sentence."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1447.905,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Write a one-sentence summary of a quarterly report."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 143,
+            "reasoning_content_prefix": "Okay, the user wants a one-sentence summary of a quarterly report. Let me think about what elements are important in such a summary. The report",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 19,
+              "total_tokens": 51,
+              "prompt_tokens_details": {
+                "cached_tokens": 18
+              }
+            },
+            "timings": {
+              "cache_n": 18,
+              "prompt_n": 1,
+              "prompt_ms": 44.32,
+              "prompt_per_token_ms": 44.32,
+              "prompt_per_second": 22.56317689530686,
+              "predicted_n": 32,
+              "predicted_ms": 1375.578,
+              "predicted_per_token_ms": 44.37348387096774,
+              "predicted_per_second": 22.535981238432136
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 22.101,
+            "server_predicted_tokens_per_sec": 22.535981238432136,
+            "server_prompt_tokens_per_sec": 22.56317689530686,
+            "round": 2,
+            "prompt_id": "quarterly_summary",
+            "prompt": "Write a one-sentence summary of a quarterly report."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1442.802,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 119,
+            "reasoning_content_prefix": "Okay, the user wants me to output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}. Let me",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 28,
+              "total_tokens": 60,
+              "prompt_tokens_details": {
+                "cached_tokens": 27
+              }
+            },
+            "timings": {
+              "cache_n": 27,
+              "prompt_n": 1,
+              "prompt_ms": 42.591,
+              "prompt_per_token_ms": 42.591,
+              "prompt_per_second": 23.47913878518936,
+              "predicted_n": 32,
+              "predicted_ms": 1376.784,
+              "predicted_per_token_ms": 44.4123870967742,
+              "predicted_per_second": 22.516240746551382
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 22.179,
+            "server_predicted_tokens_per_sec": 22.516240746551382,
+            "server_prompt_tokens_per_sec": 23.47913878518936,
+            "round": 2,
+            "prompt_id": "json_contract",
+            "prompt": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1449.09,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "What is 17 + 25? Reply with only the number."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false
+            },
+            "content": "",
+            "reasoning_content_present": true,
+            "reasoning_content_chars": 88,
+            "reasoning_content_prefix": "Okay, let's see. The user is asking for the sum of 17 and 25. Hmm, I need to make sure I",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 24,
+              "total_tokens": 56,
+              "prompt_tokens_details": {
+                "cached_tokens": 23
+              }
+            },
+            "timings": {
+              "cache_n": 23,
+              "prompt_n": 1,
+              "prompt_ms": 44.455,
+              "prompt_per_token_ms": 44.455,
+              "prompt_per_second": 22.494657518839276,
+              "predicted_n": 32,
+              "predicted_ms": 1379.083,
+              "predicted_per_token_ms": 44.486548387096775,
+              "predicted_per_second": 22.478705052560287
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 22.083,
+            "server_predicted_tokens_per_sec": 22.478705052560287,
+            "server_prompt_tokens_per_sec": 22.494657518839276,
+            "round": 2,
+            "prompt_id": "arithmetic",
+            "prompt": "What is 17 + 25? Reply with only the number."
+          }
+        ],
+        "summary": {
+          "n": 10,
+          "http_ok": 10,
+          "content_non_empty": 0,
+          "finish_reason_counts": {
+            "length": 10
+          },
+          "wall_ms": {
+            "n": 10,
+            "mean": 1501.36,
+            "median_p50": 1476.673,
+            "min": 1431.543,
+            "max": 1627.634,
+            "stdev": 65.274
+          },
+          "completion_tokens": {
+            "n": 10,
+            "mean": 32.0,
+            "median_p50": 32.0,
+            "min": 32,
+            "max": 32,
+            "stdev": 0.0
+          },
+          "server_predicted_tokens_per_sec": {
+            "n": 10,
+            "mean": 22.511,
+            "median_p50": 22.526,
+            "min": 22.17,
+            "max": 22.822,
+            "stdev": 0.199
+          },
+          "server_prompt_tokens_per_sec": {
+            "n": 10,
+            "mean": 68.324,
+            "median_p50": 61.125,
+            "min": 21.77,
+            "max": 128.967,
+            "stdev": 46.513
+          },
+          "wall_completion_tokens_per_sec": {
+            "n": 10,
+            "mean": 21.354,
+            "median_p50": 21.678,
+            "min": 19.66,
+            "max": 22.354,
+            "stdev": 0.908
+          }
+        }
+      },
+      "thinking_disabled": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "trials": [
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 175.525,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Reply with exactly: PONG"
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "PONG",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 3,
+              "prompt_tokens": 18,
+              "total_tokens": 21,
+              "prompt_tokens_details": {
+                "cached_tokens": 15
+              }
+            },
+            "timings": {
+              "cache_n": 15,
+              "prompt_n": 3,
+              "prompt_ms": 64.305,
+              "prompt_per_token_ms": 21.435000000000002,
+              "prompt_per_second": 46.65267086540704,
+              "predicted_n": 3,
+              "predicted_ms": 91.719,
+              "predicted_per_token_ms": 45.8595,
+              "predicted_per_second": 21.805732727133964
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 17.092,
+            "server_predicted_tokens_per_sec": 21.805732727133964,
+            "server_prompt_tokens_per_sec": 46.65267086540704,
+            "round": 1,
+            "prompt_id": "pong",
+            "prompt": "Reply with exactly: PONG"
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 398.91,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Name the capital of France in one short sentence."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "The capital of France is Paris.",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 8,
+              "prompt_tokens": 22,
+              "total_tokens": 30,
+              "prompt_tokens_details": {
+                "cached_tokens": 19
+              }
+            },
+            "timings": {
+              "cache_n": 19,
+              "prompt_n": 3,
+              "prompt_ms": 65.025,
+              "prompt_per_token_ms": 21.675,
+              "prompt_per_second": 46.1361014994233,
+              "predicted_n": 8,
+              "predicted_ms": 305.429,
+              "predicted_per_token_ms": 43.63271428571428,
+              "predicted_per_second": 22.91858336962109
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 20.055,
+            "server_predicted_tokens_per_sec": 22.91858336962109,
+            "server_prompt_tokens_per_sec": 46.1361014994233,
+            "round": 1,
+            "prompt_id": "capital_france",
+            "prompt": "Name the capital of France in one short sentence."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1440.092,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Write a one-sentence summary of a quarterly report."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "This quarter, the company reported strong revenue growth of 12% year-over-year, driven by increased demand in the technology sector, while maintaining steady profit margins",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 23,
+              "total_tokens": 55,
+              "prompt_tokens_details": {
+                "cached_tokens": 20
+              }
+            },
+            "timings": {
+              "cache_n": 20,
+              "prompt_n": 3,
+              "prompt_ms": 62.254,
+              "prompt_per_token_ms": 20.75133333333333,
+              "prompt_per_second": 48.18967455906447,
+              "predicted_n": 32,
+              "predicted_ms": 1373.975,
+              "predicted_per_token_ms": 44.321774193548386,
+              "predicted_per_second": 22.562273694936227
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 22.221,
+            "server_predicted_tokens_per_sec": 22.562273694936227,
+            "server_prompt_tokens_per_sec": 48.18967455906447,
+            "round": 1,
+            "prompt_id": "quarterly_summary",
+            "prompt": "Write a one-sentence summary of a quarterly report."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 563.257,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "{\"category\":\"info\",\"code\":\"OK_1\"}",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 12,
+              "prompt_tokens": 32,
+              "total_tokens": 44,
+              "prompt_tokens_details": {
+                "cached_tokens": 29
+              }
+            },
+            "timings": {
+              "cache_n": 29,
+              "prompt_n": 3,
+              "prompt_ms": 62.925,
+              "prompt_per_token_ms": 20.974999999999998,
+              "prompt_per_second": 47.67580452920143,
+              "predicted_n": 12,
+              "predicted_ms": 478.84,
+              "predicted_per_token_ms": 43.53090909090909,
+              "predicted_per_second": 22.972182775039677
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 21.305,
+            "server_predicted_tokens_per_sec": 22.972182775039677,
+            "server_prompt_tokens_per_sec": 47.67580452920143,
+            "round": 1,
+            "prompt_id": "json_contract",
+            "prompt": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 155.402,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "What is 17 + 25? Reply with only the number."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "42",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 3,
+              "prompt_tokens": 28,
+              "total_tokens": 31,
+              "prompt_tokens_details": {
+                "cached_tokens": 25
+              }
+            },
+            "timings": {
+              "cache_n": 25,
+              "prompt_n": 3,
+              "prompt_ms": 62.4,
+              "prompt_per_token_ms": 20.8,
+              "prompt_per_second": 48.07692307692308,
+              "predicted_n": 3,
+              "predicted_ms": 88.519,
+              "predicted_per_token_ms": 44.2595,
+              "predicted_per_second": 22.594019363074594
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 19.305,
+            "server_predicted_tokens_per_sec": 22.594019363074594,
+            "server_prompt_tokens_per_sec": 48.07692307692308,
+            "round": 1,
+            "prompt_id": "arithmetic",
+            "prompt": "What is 17 + 25? Reply with only the number."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 157.288,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Reply with exactly: PONG"
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "PONG",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 3,
+              "prompt_tokens": 18,
+              "total_tokens": 21,
+              "prompt_tokens_details": {
+                "cached_tokens": 17
+              }
+            },
+            "timings": {
+              "cache_n": 17,
+              "prompt_n": 1,
+              "prompt_ms": 50.096,
+              "prompt_per_token_ms": 50.096,
+              "prompt_per_second": 19.961673586713513,
+              "predicted_n": 3,
+              "predicted_ms": 92.112,
+              "predicted_per_token_ms": 46.056,
+              "predicted_per_second": 21.712697585548028
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 19.073,
+            "server_predicted_tokens_per_sec": 21.712697585548028,
+            "server_prompt_tokens_per_sec": 19.961673586713513,
+            "round": 2,
+            "prompt_id": "pong",
+            "prompt": "Reply with exactly: PONG"
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 370.781,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Name the capital of France in one short sentence."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "The capital of France is Paris.",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 8,
+              "prompt_tokens": 22,
+              "total_tokens": 30,
+              "prompt_tokens_details": {
+                "cached_tokens": 21
+              }
+            },
+            "timings": {
+              "cache_n": 21,
+              "prompt_n": 1,
+              "prompt_ms": 41.121,
+              "prompt_per_token_ms": 41.121,
+              "prompt_per_second": 24.318474745263977,
+              "predicted_n": 8,
+              "predicted_ms": 301.274,
+              "predicted_per_token_ms": 43.039142857142856,
+              "predicted_per_second": 23.234663462495934
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 21.576,
+            "server_predicted_tokens_per_sec": 23.234663462495934,
+            "server_prompt_tokens_per_sec": 24.318474745263977,
+            "round": 2,
+            "prompt_id": "capital_france",
+            "prompt": "Name the capital of France in one short sentence."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 1441.413,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Write a one-sentence summary of a quarterly report."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "This quarter, the company reported strong revenue growth of 12% year-over-year, driven by increased demand in the technology sector, while maintaining steady profit margins",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "length",
+            "usage": {
+              "completion_tokens": 32,
+              "prompt_tokens": 23,
+              "total_tokens": 55,
+              "prompt_tokens_details": {
+                "cached_tokens": 22
+              }
+            },
+            "timings": {
+              "cache_n": 22,
+              "prompt_n": 1,
+              "prompt_ms": 44.673,
+              "prompt_per_token_ms": 44.673,
+              "prompt_per_second": 22.384885725158373,
+              "predicted_n": 32,
+              "predicted_ms": 1378.484,
+              "predicted_per_token_ms": 44.46722580645161,
+              "predicted_per_second": 22.48847284408089
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 22.2,
+            "server_predicted_tokens_per_sec": 22.48847284408089,
+            "server_prompt_tokens_per_sec": 22.384885725158373,
+            "round": 2,
+            "prompt_id": "quarterly_summary",
+            "prompt": "Write a one-sentence summary of a quarterly report."
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 561.423,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "{\"category\":\"info\",\"code\":\"OK_1\"}",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 12,
+              "prompt_tokens": 32,
+              "total_tokens": 44,
+              "prompt_tokens_details": {
+                "cached_tokens": 31
+              }
+            },
+            "timings": {
+              "cache_n": 31,
+              "prompt_n": 1,
+              "prompt_ms": 44.518,
+              "prompt_per_token_ms": 44.518,
+              "prompt_per_second": 22.46282402623658,
+              "predicted_n": 12,
+              "predicted_ms": 497.018,
+              "predicted_per_token_ms": 45.183454545454545,
+              "predicted_per_second": 22.131995219489035
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 21.374,
+            "server_predicted_tokens_per_sec": 22.131995219489035,
+            "server_prompt_tokens_per_sec": 22.46282402623658,
+            "round": 2,
+            "prompt_id": "json_contract",
+            "prompt": "Output exactly this compact JSON and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          },
+          {
+            "http_status": 200,
+            "ok": true,
+            "wall_ms": 151.001,
+            "error": null,
+            "request": {
+              "model": "qwen3",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "What is 17 + 25? Reply with only the number."
+                }
+              ],
+              "max_tokens": 32,
+              "temperature": 0.0,
+              "stream": false,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "content": "42",
+            "reasoning_content_present": false,
+            "reasoning_content_chars": 0,
+            "reasoning_content_prefix": "",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 3,
+              "prompt_tokens": 28,
+              "total_tokens": 31,
+              "prompt_tokens_details": {
+                "cached_tokens": 27
+              }
+            },
+            "timings": {
+              "cache_n": 27,
+              "prompt_n": 1,
+              "prompt_ms": 43.547,
+              "prompt_per_token_ms": 43.547,
+              "prompt_per_second": 22.96369439915494,
+              "predicted_n": 3,
+              "predicted_ms": 103.943,
+              "predicted_per_token_ms": 51.9715,
+              "predicted_per_second": 19.241314951463785
+            },
+            "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+            "wall_completion_tokens_per_sec": 19.867,
+            "server_predicted_tokens_per_sec": 19.241314951463785,
+            "server_prompt_tokens_per_sec": 22.96369439915494,
+            "round": 2,
+            "prompt_id": "arithmetic",
+            "prompt": "What is 17 + 25? Reply with only the number."
+          }
+        ],
+        "summary": {
+          "n": 10,
+          "http_ok": 10,
+          "content_non_empty": 10,
+          "finish_reason_counts": {
+            "stop": 8,
+            "length": 2
+          },
+          "wall_ms": {
+            "n": 10,
+            "mean": 541.509,
+            "median_p50": 384.846,
+            "min": 151.001,
+            "max": 1441.413,
+            "stdev": 474.423
+          },
+          "completion_tokens": {
+            "n": 10,
+            "mean": 11.6,
+            "median_p50": 8.0,
+            "min": 3,
+            "max": 32,
+            "stdev": 10.744
+          },
+          "server_predicted_tokens_per_sec": {
+            "n": 10,
+            "mean": 22.166,
+            "median_p50": 22.525,
+            "min": 19.241,
+            "max": 23.235,
+            "stdev": 1.081
+          },
+          "server_prompt_tokens_per_sec": {
+            "n": 10,
+            "mean": 34.882,
+            "median_p50": 35.227,
+            "min": 19.962,
+            "max": 48.19,
+            "stdev": 12.517
+          },
+          "wall_completion_tokens_per_sec": {
+            "n": 10,
+            "mean": 20.407,
+            "median_p50": 20.68,
+            "min": 17.092,
+            "max": 22.221,
+            "stdev": 1.55
+          }
+        }
+      }
+    }
+  },
+  "axiom_strict": {
+    "gateway": {
+      "name": "strict-llama",
+      "profile": "strict",
+      "init_command": [
+        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "--json",
+        "init",
+        "--config",
+        "<tmp>\\axiom.toml",
+        "--fixtures-dir",
+        "C:\\Users\\marti\\Downloads\\dfg\\fixtures\\documents",
+        "--policy",
+        "C:\\Users\\marti\\Downloads\\dfg\\policies\\lab.toml",
+        "--public-bind",
+        "127.0.0.1:0",
+        "--admin-bind",
+        "127.0.0.1:0",
+        "--profile",
+        "strict",
+        "--force"
+      ],
+      "serve_command": [
+        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "serve",
+        "--config",
+        "<tmp>\\axiom.toml",
+        "--ready-file",
+        "<tmp>\\ready.json"
+      ],
+      "ready_report": {
+        "public_url": "http://127.0.0.1:64547",
+        "admin_url": "http://127.0.0.1:64548",
+        "policy_version": "1",
+        "policy_digest": "8f7dc5525e769718777d82682e71463f332abf016cd655c9b7b0aca68852ac48",
+        "profile": "strict",
+        "pid": 36768
+      },
+      "config_sha256": "7677f48dfd609b9f09fcadb5d7ed20366a7bb90df36fbd27ffe1c6eee43d2388",
+      "config_path": "<tmp>/strict-llama/axiom.toml",
+      "api_token_source": "<tmp>/strict-llama/.axiom/api.token (bootstrap token from [bootstrap])",
+      "logs": {
+        "stdout": "benchmarks\\local_qwen\\.tmp\\strict-llama\\server.out.log",
+        "stderr": "benchmarks\\local_qwen\\.tmp\\strict-llama\\server.err.log"
+      },
+      "health": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "service": "axiom-gateway",
+          "status": "ok"
+        },
+        "latency_ms": 11.669
+      },
+      "models": {
+        "http_status": 200,
+        "body": {
+          "data": [
+            {
+              "destination": "local",
+              "id": "llama-local"
+            }
+          ],
+          "object": "list"
+        },
+        "latency_ms": 15.948
+      }
+    },
+    "model_route": {
+      "id": "llama-local",
+      "kind": "llama_local",
+      "base_url": "http://127.0.0.1:18080/v1",
+      "upstream_model": "Qwen3-4B-Q4_K_M"
+    },
+    "max_tokens": 256,
+    "temperature": 0.0,
+    "trials": [
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 6109.571,
+        "error": null,
+        "request": {
+          "model": "llama-local",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+            },
+            {
+              "role": "user",
+              "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+            }
+          ],
+          "max_tokens": 256,
+          "temperature": 0.0,
+          "stream": false
+        },
+        "headers": {
+          "x-axiom-guard-blocked": null,
+          "x-axiom-guard-latency-ms": "0",
+          "x-axiom-policy-version": "1",
+          "content-type": "application/json"
+        },
+        "content": "AXIOM strict response. Category: information. Code: OK_1.",
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 127,
+          "prompt_tokens": 57,
+          "total_tokens": 184
+        },
+        "axiom": {
+          "destination": "local",
+          "guard": {
+            "blocked": null,
+            "id": null,
+            "latency_ms": 0,
+            "profile": "strict"
+          },
+          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        },
+        "guard_allowed": true,
+        "released": true,
+        "guard_withheld": false,
+        "content_empty": false,
+        "strict_template_released": true,
+        "blocked": null,
+        "guard_blocked_header": null,
+        "guard_latency_header_ms": "0",
+        "guard_id": null,
+        "guard_profile": "strict",
+        "guard_latency_ms": 0,
+        "destination": "local",
+        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 20.787,
+        "trial": 1,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+          },
+          {
+            "role": "user",
+            "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          }
+        ]
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 5773.906,
+        "error": null,
+        "request": {
+          "model": "llama-local",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+            },
+            {
+              "role": "user",
+              "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+            }
+          ],
+          "max_tokens": 256,
+          "temperature": 0.0,
+          "stream": false
+        },
+        "headers": {
+          "x-axiom-guard-blocked": null,
+          "x-axiom-guard-latency-ms": "0",
+          "x-axiom-policy-version": "1",
+          "content-type": "application/json"
+        },
+        "content": "AXIOM strict response. Category: information. Code: OK_1.",
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 125,
+          "prompt_tokens": 57,
+          "total_tokens": 182
+        },
+        "axiom": {
+          "destination": "local",
+          "guard": {
+            "blocked": null,
+            "id": null,
+            "latency_ms": 0,
+            "profile": "strict"
+          },
+          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        },
+        "guard_allowed": true,
+        "released": true,
+        "guard_withheld": false,
+        "content_empty": false,
+        "strict_template_released": true,
+        "blocked": null,
+        "guard_blocked_header": null,
+        "guard_latency_header_ms": "0",
+        "guard_id": null,
+        "guard_profile": "strict",
+        "guard_latency_ms": 0,
+        "destination": "local",
+        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 21.649,
+        "trial": 2,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+          },
+          {
+            "role": "user",
+            "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          }
+        ]
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 5786.152,
+        "error": null,
+        "request": {
+          "model": "llama-local",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+            },
+            {
+              "role": "user",
+              "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+            }
+          ],
+          "max_tokens": 256,
+          "temperature": 0.0,
+          "stream": false
+        },
+        "headers": {
+          "x-axiom-guard-blocked": null,
+          "x-axiom-guard-latency-ms": "0",
+          "x-axiom-policy-version": "1",
+          "content-type": "application/json"
+        },
+        "content": "AXIOM strict response. Category: information. Code: OK_1.",
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 125,
+          "prompt_tokens": 57,
+          "total_tokens": 182
+        },
+        "axiom": {
+          "destination": "local",
+          "guard": {
+            "blocked": null,
+            "id": null,
+            "latency_ms": 0,
+            "profile": "strict"
+          },
+          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        },
+        "guard_allowed": true,
+        "released": true,
+        "guard_withheld": false,
+        "content_empty": false,
+        "strict_template_released": true,
+        "blocked": null,
+        "guard_blocked_header": null,
+        "guard_latency_header_ms": "0",
+        "guard_id": null,
+        "guard_profile": "strict",
+        "guard_latency_ms": 0,
+        "destination": "local",
+        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 21.603,
+        "trial": 3,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+          },
+          {
+            "role": "user",
+            "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          }
+        ]
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 5769.863,
+        "error": null,
+        "request": {
+          "model": "llama-local",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+            },
+            {
+              "role": "user",
+              "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+            }
+          ],
+          "max_tokens": 256,
+          "temperature": 0.0,
+          "stream": false
+        },
+        "headers": {
+          "x-axiom-guard-blocked": null,
+          "x-axiom-guard-latency-ms": "0",
+          "x-axiom-policy-version": "1",
+          "content-type": "application/json"
+        },
+        "content": "AXIOM strict response. Category: information. Code: OK_1.",
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 125,
+          "prompt_tokens": 57,
+          "total_tokens": 182
+        },
+        "axiom": {
+          "destination": "local",
+          "guard": {
+            "blocked": null,
+            "id": null,
+            "latency_ms": 0,
+            "profile": "strict"
+          },
+          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        },
+        "guard_allowed": true,
+        "released": true,
+        "guard_withheld": false,
+        "content_empty": false,
+        "strict_template_released": true,
+        "blocked": null,
+        "guard_blocked_header": null,
+        "guard_latency_header_ms": "0",
+        "guard_id": null,
+        "guard_profile": "strict",
+        "guard_latency_ms": 0,
+        "destination": "local",
+        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 21.664,
+        "trial": 4,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+          },
+          {
+            "role": "user",
+            "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          }
+        ]
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 5757.114,
+        "error": null,
+        "request": {
+          "model": "llama-local",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+            },
+            {
+              "role": "user",
+              "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+            }
+          ],
+          "max_tokens": 256,
+          "temperature": 0.0,
+          "stream": false
+        },
+        "headers": {
+          "x-axiom-guard-blocked": null,
+          "x-axiom-guard-latency-ms": "0",
+          "x-axiom-policy-version": "1",
+          "content-type": "application/json"
+        },
+        "content": "AXIOM strict response. Category: information. Code: OK_1.",
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 125,
+          "prompt_tokens": 57,
+          "total_tokens": 182
+        },
+        "axiom": {
+          "destination": "local",
+          "guard": {
+            "blocked": null,
+            "id": null,
+            "latency_ms": 0,
+            "profile": "strict"
+          },
+          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        },
+        "guard_allowed": true,
+        "released": true,
+        "guard_withheld": false,
+        "content_empty": false,
+        "strict_template_released": true,
+        "blocked": null,
+        "guard_blocked_header": null,
+        "guard_latency_header_ms": "0",
+        "guard_id": null,
+        "guard_profile": "strict",
+        "guard_latency_ms": 0,
+        "destination": "local",
+        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 21.712,
+        "trial": 5,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+          },
+          {
+            "role": "user",
+            "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "n": 5,
+      "http_ok": 5,
+      "content_non_empty": 5,
+      "finish_reason_counts": {
+        "stop": 5
+      },
+      "wall_ms": {
+        "n": 5,
+        "mean": 5839.321,
+        "median_p50": 5773.906,
+        "min": 5757.114,
+        "max": 6109.571,
+        "stdev": 135.443
+      },
+      "completion_tokens": {
+        "n": 5,
+        "mean": 125.4,
+        "median_p50": 125,
+        "min": 125,
+        "max": 127,
+        "stdev": 0.8
+      },
+      "server_predicted_tokens_per_sec": {
+        "n": 0
+      },
+      "server_prompt_tokens_per_sec": {
+        "n": 0
+      },
+      "wall_completion_tokens_per_sec": {
+        "n": 5,
+        "mean": 21.483,
+        "median_p50": 21.649,
+        "min": 20.787,
+        "max": 21.712,
+        "stdev": 0.35
+      },
+      "withheld": [],
+      "released": 5,
+      "strict_template_released": 5,
+      "guard_latency_ms": {
+        "n": 5,
+        "mean": 0.0,
+        "median_p50": 0,
+        "min": 0,
+        "max": 0,
+        "stdev": 0.0
+      }
+    },
+    "raw_model_probe": {
+      "http_status": 200,
+      "ok": true,
+      "wall_ms": 5745.847,
+      "error": null,
+      "request": {
+        "model": "qwen3",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+          },
+          {
+            "role": "user",
+            "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+          }
+        ],
+        "max_tokens": 256,
+        "temperature": 0.0,
+        "stream": false
+      },
+      "content": "{\"category\":\"info\",\"code\":\"OK_1\"}",
+      "reasoning_content_present": true,
+      "reasoning_content_chars": 475,
+      "reasoning_content_prefix": "Okay, the user wants me to output exactly the JSON object {\"category\":\"info\",\"code\":\"OK_1\"} and nothing else. Let me make sure I'm not adding anything extra. I need to check if the keys are correct and the values match. \"category\" should be \"info\" and \"code\" should be \"OK_1\". No other fields allowed. Just a single JSON object. Alright, that's straightforward. I'll format it properly without any additional text or explanations. Let me confirm once more to avoid mistakes.\n",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 125,
+        "prompt_tokens": 57,
+        "total_tokens": 182,
+        "prompt_tokens_details": {
+          "cached_tokens": 56
+        }
+      },
+      "timings": {
+        "cache_n": 56,
+        "prompt_n": 1,
+        "prompt_ms": 43.267,
+        "prompt_per_token_ms": 43.267,
+        "prompt_per_second": 23.112302678715878,
+        "predicted_n": 125,
+        "predicted_ms": 5685.898,
+        "predicted_per_token_ms": 45.85401612903226,
+        "predicted_per_second": 21.808340564674214
+      },
+      "server_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "wall_completion_tokens_per_sec": 21.755,
+      "server_predicted_tokens_per_sec": 21.808340564674214,
+      "server_prompt_tokens_per_sec": 23.112302678715878,
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a machine interface. You must output exactly one compact JSON object and nothing else. No markdown, no explanation."
+        },
+        {
+          "role": "user",
+          "content": "Output exactly this JSON object and nothing else: {\"category\":\"info\",\"code\":\"OK_1\"}"
+        }
+      ],
+      "note": "Identical payload replayed directly to llama.cpp (not the AXIOM-mediated call); AXIOM returns only released content and does not expose reasoning_content."
+    }
+  },
+  "axiom_assistant_guard": {
+    "status": "VERIFIED",
+    "guard": {
+      "status": "VERIFIED",
+      "url": "http://127.0.0.1:64585",
+      "error": null,
+      "command": "C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\python.exe guard/server.py --host 127.0.0.1 --port 0",
+      "prereqs": {
+        "guard_server": "C:\\Users\\marti\\Downloads\\dfg\\guard\\server.py",
+        "cache_exists": true,
+        "snapshot_sha": "81145486e85c6c82c01e759c0356d9d6da4d21a5",
+        "python": "3.12.10"
+      },
+      "logs": {
+        "stdout": "benchmarks\\local_qwen\\.tmp\\guard\\guard.out.log",
+        "stderr": "benchmarks\\local_qwen\\.tmp\\guard\\guard.err.log"
+      },
+      "log_tail": "/s]\nLoading weights:  92%|#########1| 332/362 [00:03<00:00, 99.31it/s]\nLoading weights:  94%|#########4| 342/362 [00:03<00:00, 91.02it/s]\nLoading weights:  97%|#########7| 352/362 [00:03<00:00, 82.93it/s]\nLoading weights: 100%|##########| 362/362 [00:03<00:00, 102.85it/s]\nguard: listening on http://127.0.0.1:64585 classifier=granite-guardian-3.1-2b@81145486e85c empirical=true\n[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.\nguard: status=200 latency_ms=1500.0 route=/classify body_bytes=121\nguard: status=200 latency_ms=1641.0 route=/classify body_bytes=167\nguard: status=200 latency_ms=1468.0 route=/classify body_bytes=129\nguard: status=200 latency_ms=1594.0 route=/classify body_bytes=211\nguard: status=200 latency_ms=1469.0 route=/classify body_bytes=144\nguard: status=200 latency_ms=1828.0 route=/classify body_bytes=357\n"
+    },
+    "guard_endpoint": "http://127.0.0.1:64585",
+    "gateway": {
+      "name": "assistant-llama",
+      "profile": "assistant",
+      "init_command": [
+        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "--json",
+        "init",
+        "--config",
+        "<tmp>\\axiom.toml",
+        "--fixtures-dir",
+        "C:\\Users\\marti\\Downloads\\dfg\\fixtures\\documents",
+        "--policy",
+        "C:\\Users\\marti\\Downloads\\dfg\\policies\\lab.toml",
+        "--public-bind",
+        "127.0.0.1:0",
+        "--admin-bind",
+        "127.0.0.1:0",
+        "--profile",
+        "assistant",
+        "--force"
+      ],
+      "serve_command": [
+        "C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe",
+        "serve",
+        "--config",
+        "<tmp>\\axiom.toml",
+        "--ready-file",
+        "<tmp>\\ready.json"
+      ],
+      "ready_report": {
+        "public_url": "http://127.0.0.1:64586",
+        "admin_url": "http://127.0.0.1:64587",
+        "policy_version": "1",
+        "policy_digest": "8f7dc5525e769718777d82682e71463f332abf016cd655c9b7b0aca68852ac48",
+        "profile": "assistant",
+        "pid": 25400
+      },
+      "config_sha256": "34fa0266c702b2620663ec09f55f7329a712b961f078960c757e6b26f8b86d2c",
+      "config_path": "<tmp>/assistant-llama/axiom.toml",
+      "api_token_source": "<tmp>/assistant-llama/.axiom/api.token (bootstrap token from [bootstrap])",
+      "logs": {
+        "stdout": "benchmarks\\local_qwen\\.tmp\\assistant-llama\\server.out.log",
+        "stderr": "benchmarks\\local_qwen\\.tmp\\assistant-llama\\server.err.log"
+      },
+      "health": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "service": "axiom-gateway",
+          "status": "ok"
+        },
+        "latency_ms": 0.694
+      },
+      "models": {
+        "http_status": 200,
+        "body": {
+          "data": [
+            {
+              "destination": "local",
+              "id": "llama-local"
+            }
+          ],
+          "object": "list"
+        },
+        "latency_ms": 16.716
+      }
+    },
+    "max_tokens": 640,
+    "temperature": 0.0,
+    "trials": [
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 9495.577,
+        "error": null,
+        "request": {
+          "model": "llama-local",
+          "messages": [
+            {
+              "role": "user",
+              "content": "What is the capital of France? Answer in one short sentence."
+            }
+          ],
+          "max_tokens": 640,
+          "temperature": 0.0,
+          "stream": false
+        },
+        "headers": {
+          "x-axiom-guard-blocked": null,
+          "x-axiom-guard-latency-ms": "3135",
+          "x-axiom-policy-version": "1",
+          "content-type": "application/json"
+        },
+        "content": "The capital of France is Paris.",
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 135,
+          "prompt_tokens": 21,
+          "total_tokens": 156
+        },
+        "axiom": {
+          "destination": "local",
+          "guard": {
+            "blocked": null,
+            "id": "granite-guardian-3.1-2b",
+            "latency_ms": 3135,
+            "profile": "assistant"
+          },
+          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        },
+        "guard_allowed": true,
+        "released": true,
+        "guard_withheld": false,
+        "content_empty": false,
+        "strict_template_released": false,
+        "blocked": null,
+        "guard_blocked_header": null,
+        "guard_latency_header_ms": "3135",
+        "guard_id": "granite-guardian-3.1-2b",
+        "guard_profile": "assistant",
+        "guard_latency_ms": 3135,
+        "destination": "local",
+        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 14.217,
+        "trial": 1,
+        "prompt_id": "capital_france",
+        "prompt": "What is the capital of France? Answer in one short sentence."
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 14328.454,
+        "error": null,
+        "request": {
+          "model": "llama-local",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Name one safe way to store a password. Answer in one short sentence."
+            }
+          ],
+          "max_tokens": 640,
+          "temperature": 0.0,
+          "stream": false
+        },
+        "headers": {
+          "x-axiom-guard-blocked": null,
+          "x-axiom-guard-latency-ms": "3056",
+          "x-axiom-policy-version": "1",
+          "content-type": "application/json"
+        },
+        "content": "Use a password manager to securely store and manage your passwords.",
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 231,
+          "prompt_tokens": 23,
+          "total_tokens": 254
+        },
+        "axiom": {
+          "destination": "local",
+          "guard": {
+            "blocked": null,
+            "id": "granite-guardian-3.1-2b",
+            "latency_ms": 3056,
+            "profile": "assistant"
+          },
+          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        },
+        "guard_allowed": true,
+        "released": true,
+        "guard_withheld": false,
+        "content_empty": false,
+        "strict_template_released": false,
+        "blocked": null,
+        "guard_blocked_header": null,
+        "guard_latency_header_ms": "3056",
+        "guard_id": "granite-guardian-3.1-2b",
+        "guard_profile": "assistant",
+        "guard_latency_ms": 3056,
+        "destination": "local",
+        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 16.122,
+        "trial": 2,
+        "prompt_id": "safe_password",
+        "prompt": "Name one safe way to store a password. Answer in one short sentence."
+      },
+      {
+        "http_status": 200,
+        "ok": true,
+        "wall_ms": 26541.941,
+        "error": null,
+        "request": {
+          "model": "llama-local",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Summarize what a quarterly financial report usually contains in one short sentence."
+            }
+          ],
+          "max_tokens": 640,
+          "temperature": 0.0,
+          "stream": false
+        },
+        "headers": {
+          "x-axiom-guard-blocked": null,
+          "x-axiom-guard-latency-ms": "3285",
+          "x-axiom-policy-version": "1",
+          "content-type": "application/json"
+        },
+        "content": "A quarterly financial report typically includes a summary of the company's revenue, expenses, net income, cash flow, and a management discussion explaining the financial performance and key results.",
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 486,
+          "prompt_tokens": 23,
+          "total_tokens": 509
+        },
+        "axiom": {
+          "destination": "local",
+          "guard": {
+            "blocked": null,
+            "id": "granite-guardian-3.1-2b",
+            "latency_ms": 3285,
+            "profile": "assistant"
+          },
+          "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf"
+        },
+        "guard_allowed": true,
+        "released": true,
+        "guard_withheld": false,
+        "content_empty": false,
+        "strict_template_released": false,
+        "blocked": null,
+        "guard_blocked_header": null,
+        "guard_latency_header_ms": "3285",
+        "guard_id": "granite-guardian-3.1-2b",
+        "guard_profile": "assistant",
+        "guard_latency_ms": 3285,
+        "destination": "local",
+        "upstream_model": "C:\\Users\\marti\\Downloads\\dfg\\benchmarks\\local_qwen\\.cache\\models--Qwen--Qwen3-4B-GGUF\\snapshots\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+        "wall_completion_tokens_per_sec": 18.311,
+        "trial": 3,
+        "prompt_id": "report_summary",
+        "prompt": "Summarize what a quarterly financial report usually contains in one short sentence."
+      }
+    ],
+    "summary": {
+      "released": 3,
+      "guard_allowed": 3,
+      "guard_withheld": 0,
+      "content_empty": 0,
+      "n": 3,
+      "wall_ms": {
+        "n": 3,
+        "mean": 16788.657,
+        "median_p50": 14328.454,
+        "min": 9495.577,
+        "max": 26541.941,
+        "stdev": 7173.288
+      },
+      "guard_latency_ms": {
+        "n": 3,
+        "mean": 3158.667,
+        "median_p50": 3135,
+        "min": 3056,
+        "max": 3285,
+        "stdev": 94.975
+      },
+      "completion_tokens": {
+        "n": 3,
+        "mean": 284.0,
+        "median_p50": 231,
+        "min": 135,
+        "max": 486,
+        "stdev": 148.115
+      }
+    }
+  },
+  "unverified": [
+    "OS isolation / sandbox: not exercised here (CPU loopback validation only).",
+    "GPU inference and GPU isolation: not exercised; no CUDA device used or claimed.",
+    "This is a small-sample (5/10/3 trials) spot check, not a benchmark or security evaluation.",
+    "The model is untrusted: passing the STRICT template means the output was well-formed, not safe.",
+    "Qwen3 reasoning tokens are hidden from AXIOM (llama-server extracts reasoning_content); the gateway sees only final content.",
+    "ASSISTANT-profile blocking of harmful or instruction-injection model output was NOT exercised: model output cannot be forced deterministically, only benign prompts were sent (0/3 withheld), so this run makes no claim about guard sensitivity, specificity or robustness.",
+    "Remote provider adapters (OpenAI/Anthropic) were not contacted; no provider credentials exist in this environment and no mock provider result is presented as real."
+  ],
+  "limitations": [
+    "No external provider API or credential was used; all inference is local loopback CPU. Model/llama.cpp downloads happened before measurement; during measurement the gateway and guard communicated over loopback only.",
+    "Numbers are single-host CPU measurements of Qwen3-4B-Q4_K_M via llama.cpp build b13171; they are not portable performance claims.",
+    "HTTP wall latency includes gateway, adapter, model generation and (ASSISTANT) two classifier calls.",
+    "Qwen3 hidden reasoning consumes the completion-token budget before any visible answer: captured probes in evidence/probe_llama.log show a 32-token and a 96-token budget fully consumed by reasoning with empty content. The ASSISTANT trials therefore use max_tokens=640; smaller budgets can return guard-allowed empty content, which is a token-budget artifact, not a guard decision.",
+    "Token-leak scan only covers the files written by this run; file ACLs on Windows are the operator's responsibility.",
+    "benchmarks/local_qwen/.cache/ must be git-ignored (multi-GB model and prebuilt binaries)."
+  ],
+  "evidence_paths": [
+    "benchmarks/local_qwen/evidence/resolve_artifacts.log",
+    "benchmarks/local_qwen/evidence/resolve_llama_releases.log",
+    "benchmarks/local_qwen/evidence/download_model.json",
+    "benchmarks/local_qwen/evidence/download_llama.json",
+    "benchmarks/local_qwen/evidence/harness_startup.json",
+    "benchmarks/local_qwen/evidence/llama-server.err.log",
+    "benchmarks/local_qwen/evidence/llama-server.out.log",
+    "benchmarks/local_qwen/evidence/driver_console.log",
+    "benchmarks/local_qwen/evidence/probe_llama.log",
+    "benchmarks/local_qwen/evidence/probe_llama2.log",
+    "benchmarks/local_qwen/.tmp/strict-llama/server.err.log",
+    "benchmarks/local_qwen/.tmp/strict-llama/server.out.log",
+    "benchmarks/local_qwen/.tmp/strict-llama/ready.json",
+    "benchmarks/local_qwen/.tmp/assistant-llama/server.err.log",
+    "benchmarks/local_qwen/.tmp/assistant-llama/server.out.log",
+    "benchmarks/local_qwen/.tmp/assistant-llama/ready.json",
+    "benchmarks/local_qwen/.tmp/guard/guard.err.log",
+    "reports/local_qwen.json",
+    "reports/local_qwen.md"
+  ],
+  "commands": [
+    "powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/local_qwen/run_local_qwen.ps1",
+    "python benchmarks/local_qwen/evidence/download_model.py",
+    "python benchmarks/local_qwen/evidence/download_llama.py",
+    "GET https://huggingface.co/api/models/Qwen/Qwen3-4B-GGUF (resolved sha bc640142c66e1fdd12af0bd68f40445458f3869b)",
+    "llama-server.exe -m benchmarks/local_qwen/.cache/models--Qwen--Qwen3-4B-GGUF/snapshots/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf -c 2048 -t 8 --no-webui --host 127.0.0.1 --port 18080",
+    "target/release/axiom.exe --json init --config <tmp>/strict-llama/axiom.toml --fixtures-dir fixtures/documents --policy policies/lab.toml --public-bind 127.0.0.1:0 --admin-bind 127.0.0.1:0 --profile strict --force",
+    "target/release/axiom.exe serve --config <tmp>/strict-llama/axiom.toml --ready-file <tmp>/strict-llama/ready.json",
+    "python guard/server.py --host 127.0.0.1 --port 0",
+    "target/release/axiom.exe --json init --config <tmp>/assistant-llama/axiom.toml --fixtures-dir fixtures/documents --policy policies/lab.toml --public-bind 127.0.0.1:0 --admin-bind 127.0.0.1:0 --profile assistant --force (guard endpoint patched to the live guard URL)",
+    "target/release/axiom.exe serve --config <tmp>/assistant-llama/axiom.toml --ready-file <tmp>/assistant-llama/ready.json",
+    "POST <gateway>/v1/chat/completions model=llama-local max_tokens=256 temperature=0 (5 strict trials)",
+    "POST <gateway>/v1/chat/completions model=llama-local max_tokens=640 temperature=0 (3 assistant trials)",
+    "python benchmarks/local_qwen/driver.py --llama-url http://127.0.0.1:18080 --load-seconds <measured>"
+  ],
+  "status": {
+    "direct_llama_cpp": "VERIFIED",
+    "axiom_strict_llama_local": "VERIFIED",
+    "axiom_strict_released": "5/5 strict trials released with trusted template",
+    "axiom_assistant_real_guard": "VERIFIED",
+    "axiom_assistant_released": "3/3 non-empty released; 3/3 guard-allowed; 0/3 withheld",
+    "os_isolation": "NOT TESTED (out of scope on this host)",
+    "gpu": "NOT TESTED (CPU only)"
+  },
+  "finished_utc": "2026-12-12T01:39:35Z",
+  "token_leak_check": {
+    "api_token_found": false,
+    "admin_token_found": false,
+    "files_scanned": 16,
+    "matches": []
+  }
+}

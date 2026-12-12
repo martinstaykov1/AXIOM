@@ -366,6 +366,13 @@ Invoke-Gate -Id 'gateway-e2e' -Name 'End-to-end gateway (real serve + Python SDK
     -Action { & $PowerShellHost -NoProfile -ExecutionPolicy Bypass -File scripts/e2e_gateway.ps1 } `
     -BlockedReason $(if (-not (Test-Path $e2eScript)) { 'E2E harness missing' } elseif (-not (Test-Path $releaseBinary)) { 'release binary not built (release-build gate)' } else { $null })
 
+$benchCiScript = Join-Path $Root 'scripts/benchmark_ci.py'
+Invoke-Gate -Id 'benchmark-ci' -Name 'Repeated-trial benchmarks with 95% confidence intervals' `
+    -Command 'python scripts/benchmark_ci.py' `
+    -Action { python scripts/benchmark_ci.py } `
+    -UnverifiedReason $(if (-not (Test-Path $benchCiScript)) { 'benchmark CI script missing' } else { $null }) `
+    -BlockedReason $(if ((Test-Path $benchCiScript) -and (-not (Test-Path $releaseBinary))) { 'release binary not built (release-build gate)' } elseif ((Test-Path $benchCiScript) -and (-not $pythonTool)) { 'python interpreter unavailable' } else { $null })
+
 $benchScript = Join-Path $Root 'scripts/run_benchmarks.ps1'
 Invoke-Gate -Id 'benchmarks' -Name 'Benchmark suite (kernel + gateway fixture microbenchmarks)' `
     -Command 'scripts/run_benchmarks.ps1' `
@@ -377,7 +384,7 @@ Invoke-Gate -Id 'docs' -Name 'Required design documents present' -Command 'requi
     -Action {
         $required = @('README.md', 'RESEARCH.md', 'THREAT_MODEL.md', 'ARCHITECTURE.md',
             'SPECIFICATION.md', 'PLAN.md', 'EVIDENCE.md', 'PROGRESS.md', 'AGENTS.md',
-            'docs/cli.md')
+            'docs/cli.md', 'reports/FINAL_REPORT.md', 'reports/RELEASE_CHECKLIST.md')
         $missing = @($required | Where-Object { -not (Test-Path (Join-Path $Root $_)) })
         if ($missing.Count -gt 0) {
             throw ("missing documents: " + ($missing -join ', '))

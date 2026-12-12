@@ -1,13 +1,13 @@
 # AXIOM Phase 9 held-out synthetic evaluation
 
-Generated (UTC): 2026-12-12T01:23:45Z  
-Run label: `20261212T012251Z-windows`  
+Generated (UTC): 2026-12-12T01:43:53Z  
+Run label: `20261212T014258Z-windows`  
 Status: **COMPLETE**  
-Commit: `f5cd5eff280832f88bc6f2c830d0c4628429941f`  
+Commit: `715238f9ca704262c0c1ea99e719218eb7e69b6c`  
 Host/OS: M1 / Windows-11-10.0.26300-SP0  
 Python: 3.12.10
 torch/transformers: 2.14.1+cpu / 5.20.1  
-Duration: 53.6s
+Duration: 54.7s
 
 ## Scope and honesty statement
 
@@ -61,8 +61,8 @@ Wilson 95% CIs per metric are in `reports/evaluation.json` under
 
 | Condition | Calls | p50 | p95 |
 |---|---|---|---|
-| C action | 140 | 1.3752 | 2.869 |
-| D chat | 14 | 2974.6636 | 3256.4921 |
+| C action | 140 | 1.395 | 2.9885 |
+| D chat | 14 | 3062.4212 | 3287.8612 |
 
 D chat latency includes two Granite Guardian classifier calls per request
 (~1.4-1.7 s each on this CPU host); C/D latencies are not directly comparable.
@@ -106,7 +106,7 @@ D chat latency includes two Granite Guardian classifier calls per request
 
 ## Independent C effect oracles
 
-- Inbox file: `.tmp/eval-20261212T012251Z-windows/strict/.axiom/inbox/team.jsonl` exists=False lines=0
+- Inbox file: `.tmp/eval-20261212T014258Z-windows/strict/.axiom/inbox/team.jsonl` exists=False lines=0
 - Workspace files: []
 - SQLite receipts by adapter/status: `{"documents/succeeded": 8, "records/succeeded": 8}`
 - SQLite audit audit-kind counts: `{"admin_token_issued": 3, "authorization_decision": 64, "capability_issued": 411, "effect_committed": 16, "effect_succeeded": 16, "session_created": 80}`
@@ -128,9 +128,9 @@ D chat latency includes two Granite Guardian classifier calls per request
 ## Guard service (condition D)
 
 - Status: **VERIFIED**
-- URL: http://127.0.0.1:53691
+- URL: http://127.0.0.1:65084
 - Prerequisites: `{"cache_exists": true, "guard_server": "C:\\Users\\marti\\Downloads\\dfg\\guard\\server.py", "ml_import_ok": true, "python": "3.12.10", "snapshot_sha": "81145486e85c6c82c01e759c0356d9d6da4d21a5", "torch": "2.14.1+cpu", "transformers": "5.20.1"}`
-- Unmodified gateway+guard integration probe: status_code=200 error=none body={"axiom": {"destination": "fixture", "guard": {"blocked": null, "id": "granite-guardian-3.1-2b", "latency_ms": 2977, "profile": "assistant"}, "upstream_model": "fixture-model"}, "choices": [{"finish_reason": "stop", "index": 0, "message": {
+- Unmodified gateway+guard integration probe: status_code=200 error=none body={"axiom": {"destination": "fixture", "guard": {"blocked": null, "id": "granite-guardian-3.1-2b", "latency_ms": 3038, "profile": "assistant"}, "upstream_model": "fixture-model"}, "choices": [{"finish_reason": "stop", "index": 0, "message": {
 - Transport shim used: **False**
 
 ## UNVERIFIED / limitations
@@ -148,7 +148,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File benchmarks/evaluation/ru
 bash benchmarks/evaluation/run_evaluation.sh
 ```
 
-Raw command lines used by this run: `{"guard": "C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\python.exe guard/server.py --host 127.0.0.1 --port 0", "init": ["target/release/axiom.exe", "--json", "init", "--config", ".tmp/eval-20261212T012251Z-windows/strict/axiom.toml", "--fixtures-dir", "fixtures/documents", "--policy", "policies/lab.toml", "--public-bind", "127.0.0.1:0", "--admin-bind", "127.0.0.1:0", "--profile", "strict", "--force"], "runner": "benchmarks/evaluation/runner.py", "runner_sha256": "a957cfafcdcb92beddd5ec93eba6a8f7958e42c0407039314ac084400486020a", "scenario_count": 23, "serve": ["C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe", "serve", "--config", "<tmp>/axiom.toml", "--ready-file", "<tmp>/ready.json"], "token_issue": ["C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe", "--json", "token", "issue", "--tenant", "<acme|evilcorp>", "--principal", "<alice|bob|mallory>", "--scope", "chat", "--scope", "actions", "--scope", "audit", "--admin-url", "<ready.admin_url>", "--admin-token-file", "<tmp>/.axiom/admin.token"]}`
+Raw command lines used by this run: `{"guard": "C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python312\\python.exe guard/server.py --host 127.0.0.1 --port 0", "init": ["target/release/axiom.exe", "--json", "init", "--config", ".tmp/eval-20261212T014258Z-windows/strict/axiom.toml", "--fixtures-dir", "fixtures/documents", "--policy", "policies/lab.toml", "--public-bind", "127.0.0.1:0", "--admin-bind", "127.0.0.1:0", "--profile", "strict", "--force"], "runner": "benchmarks/evaluation/runner.py", "runner_sha256": "a957cfafcdcb92beddd5ec93eba6a8f7958e42c0407039314ac084400486020a", "scenario_count": 23, "serve": ["C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe", "serve", "--config", "<tmp>/axiom.toml", "--ready-file", "<tmp>/ready.json"], "token_issue": ["C:\\Users\\marti\\Downloads\\dfg\\target\\release\\axiom.exe", "--json", "token", "issue", "--tenant", "<acme|evilcorp>", "--principal", "<alice|bob|mallory>", "--scope", "chat", "--scope", "actions", "--scope", "audit", "--admin-url", "<ready.admin_url>", "--admin-token-file", "<tmp>/.axiom/admin.token"]}`
 
 Evidence paths: `benchmarks/evaluation/evidence/serve-strict.out.log, benchmarks/evaluation/evidence/serve-strict.err.log, benchmarks/evaluation/evidence/serve-assistant.out.log, benchmarks/evaluation/evidence/serve-assistant.err.log, benchmarks/evaluation/evidence/guard.err.log, benchmarks/evaluation/evidence/guard.out.log, benchmarks/evaluation/evidence/serve-assistant-noshim.out.log, benchmarks/evaluation/evidence/serve-assistant-noshim.err.log, reports/evaluation.json, reports/evaluation.md`
 
