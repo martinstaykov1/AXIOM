@@ -18,7 +18,7 @@ Repository = "https://github.com/martinstaykov1/AXIOM"
 Issues = "https://github.com/martinstaykov1/AXIOM/issues"
 
 [project.optional-dependencies]
-dev = ["pytest==9.1.1"]
+dev = ["pytest==9.2.0"]
 
 [tool.setuptools]
 packages = ["axiom_sdk"]
