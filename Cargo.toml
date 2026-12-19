@@ -59,7 +59,7 @@ http = "=1.6.0"
 
 # --- observability / CLI ---
 tracing = "=0.1.44"
-tracing-subscriber = { version = "=0.3.23", features = ["env-filter", "fmt", "json"] }
+tracing-subscriber = { version = "=0.3.24", features = ["env-filter", "fmt", "json"] }
 clap = { version = "=4.6.10", features = ["derive", "env"] }
 
 # --- dev ---
