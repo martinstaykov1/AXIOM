@@ -58,7 +58,7 @@ base64 = "=0.23.1"
 http = "=1.6.0"
 
 # --- observability / CLI ---
-tracing = "=0.1.44"
+tracing = "=0.1.45"
 tracing-subscriber = { version = "=0.3.23", features = ["env-filter", "fmt", "json"] }
 clap = { version = "=4.6.10", features = ["derive", "env"] }
 
