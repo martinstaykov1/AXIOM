@@ -70,7 +70,7 @@ tempfile = "=3.27.0"
 # cfg-gated on `target_env = "gnu"` without `target_os = "linux"`. Pin the last
 # good release until the upstream cfg is fixed; tokio's socket2 requirement
 # (^0.6) still resolves. Tracked as a known dependency pin in EVIDENCE.md.
-socket2 = { version = "=0.6.5", features = ["all"] }
+socket2 = { version = "=0.6.7", features = ["all"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
